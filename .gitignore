@@ -43,3 +43,6 @@
 # The downloadable app: made by `npm run dist:release`
 /desktop/vendor/
 /desktop/dist-release/
+
+# Local tool folders
+/.serena/
