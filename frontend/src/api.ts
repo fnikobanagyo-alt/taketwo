@@ -9,7 +9,7 @@ export type VoiceSettings = { stability: number; similarity: number; style: numb
 export const DEFAULT_VS: VoiceSettings = { stability: 0.5, similarity: 0.75, style: 0, mic_match: true, studio_finish: true };
 export type Job = { id: string; status: string; progress: number; message: string; error?: string | null; cancel?: boolean };
 export type Profile = {
-  id: string; name: string; language: string; status: "queued" | "analyzing" | "ready" | "error"; error?: string;
+  id: string; name: string; language: string; accent?: string; status: "queued" | "analyzing" | "ready" | "error"; error?: string;
   original_file: string; original_duration?: number; truncated?: boolean; duration?: number; snr_db?: number;
   denoised?: boolean; self_similarity?: number; usable_speech_seconds?: number; speech_rate_wps?: number;
   variants?: Variant[]; active_variant?: number; ref_text_override?: Record<string, string>; tips?: string[];
@@ -116,9 +116,9 @@ export const api = {
   profiles: () => req<Profile[]>("GET", "/api/profiles"),
   profile: (id: string) => req<Profile>("GET", `/api/profiles/${id}`),
   createProfile: (fd: FormData) => req<Profile>("POST", "/api/profiles", fd),
-  patchProfile: (id: string, patch: Partial<{ name: string; description: string; active_variant: number; ref_text: string; default_engine: string }>) =>
+  patchProfile: (id: string, patch: Partial<{ name: string; description: string; active_variant: number; ref_text: string; default_engine: string; accent: string }>) =>
     req<Profile>("PATCH", `/api/profiles/${id}`, patch),
-  reanalyze: (id: string, denoise: boolean, target_window: number, studio?: boolean) => req("POST", `/api/profiles/${id}/reanalyze`, { denoise, target_window, studio }),
+  reanalyze: (id: string, denoise: boolean, target_window: number, studio?: boolean, language?: string) => req("POST", `/api/profiles/${id}/reanalyze`, { denoise, target_window, studio, language }),
   deleteProfile: (id: string) => req("DELETE", `/api/profiles/${id}`),
   upgradeAll: () => req<{ queued: string[] }>("POST", "/api/profiles/upgrade-all", { mode: "refresh", only_outdated: true }),
   refreshProfile: (id: string) => req<Job>("POST", `/api/profiles/${id}/refresh`),
@@ -178,6 +178,24 @@ export const LANGS: Record<string, string> = {
   en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese",
   ru: "Russian", zh: "Chinese", ja: "Japanese", ko: "Korean",
 };
+
+export const ACCENTS: Record<string, string[]> = {
+  en: ["American", "British", "Australian", "Canadian", "Irish", "Scottish", "Indian", "South African", "New Zealand"],
+  es: ["Spain", "Mexican", "Latin American", "Argentine"],
+  pt: ["Brazilian", "European"],
+  fr: ["France", "Canadian", "Belgian", "Swiss"],
+  de: ["Germany", "Austrian", "Swiss"],
+  zh: ["Mainland", "Taiwanese"],
+};
+
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+/** A voice's language in words. "" (not detected yet) stays ""; Whisper can detect codes outside LANGS. */
+export function langName(code: string) {
+  if (!code) return "";
+  try { return LANGS[code] ?? languageNames.of(code) ?? code; } catch { return code; }
+}
+/** The accent label, only while it fits the voice's language (re-analysing can change that). */
+export const accentOf = (p: Profile) => (p.accent && ACCENTS[p.language]?.includes(p.accent) ? p.accent : "");
 
 export function wordCount(t: string) {
   return (t.match(/[\p{L}\p{N}']+/gu) ?? []).length;

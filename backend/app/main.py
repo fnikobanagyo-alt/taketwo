@@ -392,8 +392,9 @@ def _run_analysis(pid: str, src: Path, denoise: bool, window: float, studio_mode
         p["status"] = "analyzing"
         pipeline.drop_preview(p)
         db.put_profile(p)
+        wanted = p.get("language")  # "" = tell the language from the recording
         try:
-            a = reference.analyze(src, PROFILES_DIR / pid, language=p.get("language") or "en", denoise=denoise, target_window=window, progress=progress, studio_mode=studio_mode)
+            a = reference.analyze(src, PROFILES_DIR / pid, language=wanted or None, denoise=denoise, target_window=window, progress=progress, studio_mode=studio_mode)
         except Exception as e:
             p = db.get_profile(pid)
             p.update(status="error", error=str(e))
@@ -412,6 +413,8 @@ def _run_analysis(pid: str, src: Path, denoise: bool, window: float, studio_mode
             studio=a["studio"], room_echo_db=a["room_echo_db"], room_echo_after_db=a["room_echo_after_db"],
             pipeline_version=PIPELINE_VERSION,
         )
+        if not wanted and not p.get("language"):  # never overwrite a language someone chose
+            p["language"] = a.get("language") or "en"
         db.put_profile(p)
 
     job = worker.submit("analyze", fn, ref=pid, label="Analyzing voice")
@@ -447,9 +450,10 @@ def list_profiles():
 
 @app.post("/api/profiles")
 async def create_profile(
-    name: str = Form(...), language: str = Form("en"), denoise: bool = Form(False), studio: bool = Form(True),
-    file: UploadFile = File(...),
+    name: str = Form(...), language: str = Form(""), accent: str = Form(""), denoise: bool = Form(False),
+    studio: bool = Form(True), file: UploadFile = File(...),
 ):
+    accent = _clean_accent(accent)
     pid = uuid.uuid4().hex[:12]
     pdir = PROFILES_DIR / pid
     pdir.mkdir(parents=True)
@@ -458,7 +462,7 @@ async def create_profile(
     with src.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     dur = _probe_duration(src)
-    p = {"id": pid, "name": name.strip() or "Untitled voice", "language": language, "status": "queued",
+    p = {"id": pid, "name": name.strip() or "Untitled voice", "language": language, "accent": accent, "status": "queued",
          "original_file": src.name, "original_duration": dur, "truncated": bool(dur and dur > MAX_REFERENCE_SECONDS)}
     db.put_profile(p)
     p["studio"] = studio
@@ -492,12 +496,20 @@ def get_analysis(pid: str):
     return JSONResponse(json.loads(f.read_text()))
 
 
+def _clean_accent(accent: str) -> str:
+    """An accent is a label for finding voices; it never changes the audio."""
+    if len(accent.strip()) > 40:
+        raise HTTPException(400, "Accent can be at most 40 characters")
+    return accent.strip()
+
+
 class ProfilePatch(BaseModel):
     name: str | None = None
     description: str | None = None
     active_variant: int | None = None
     ref_text: str | None = None
     default_engine: str | None = None
+    accent: str | None = None
 
 
 @app.patch("/api/profiles/{pid}")
@@ -509,6 +521,8 @@ def patch_profile(pid: str, body: ProfilePatch):
         p["name"] = body.name.strip()[:60]
     if body.description is not None:
         p["description"] = body.description.strip()[:300]
+    if body.accent is not None:
+        p["accent"] = _clean_accent(body.accent)
     stale = False
     if body.active_variant is not None:
         if not 0 <= body.active_variant < len(p.get("variants", [])):
@@ -549,11 +563,16 @@ class Reanalyze(BaseModel):
     denoise: bool = False
     target_window: float = 12.0
     studio: bool | None = None
+    language: str | None = None  # None = keep; "" = detect again
 
 
 @app.post("/api/profiles/{pid}/reanalyze")
 def reanalyze(pid: str, body: Reanalyze):
     p = db.get_profile(pid) or _404()
+    if body.language is not None:  # the only way to change it: the transcript is redone in that language
+        if not re.fullmatch(r"([a-z]{2,3})?", body.language):
+            raise HTTPException(400, "Language must be a 2 or 3 letter code, or empty to detect it")
+        p["language"] = body.language
     p["status"] = "queued"
     db.put_profile(p)
     studio_mode = p.get("studio", False) if body.studio is None else body.studio
