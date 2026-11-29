@@ -118,6 +118,12 @@ export function UpdateCard() {
         <button className="btn btn-ghost btn-sm" onClick={() => setHidFor(sig)}>Later</button>
       </div>
     </>);
+  } else if (engine || uiChanged) {  // after "Later": one small button stays until the update is applied
+    return (
+      <button className="no-drag btn btn-secondary btn-sm mx-3 justify-center gap-1.5" onClick={engine ? restart : () => location.reload()}>
+        <ArrowUp size={13} /> {engine ? "Restart to update" : "Reload to update"}
+      </button>
+    );
   }
   if (!body) return null;
   return <section aria-live="polite" className="no-drag mx-3 rounded-xl border border-line-strong bg-surface p-3 text-[12.5px] shadow-soft">{body}</section>;
