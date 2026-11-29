@@ -1,7 +1,6 @@
 @import "@fontsource-variable/instrument-sans";
-@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
@@ -78,8 +77,7 @@
 
 @theme inline {
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, serif;
-  --font-home: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --color-bg: var(--bg);
   --color-panel: var(--panel);
@@ -138,12 +136,14 @@ html.desktop .app-main { background: var(--bg); }
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* headings: Instrument Serif, the accent word in solid ember italic */
-.display, .display-home { font-family: var(--font-home); font-weight: 400; letter-spacing: -0.01em; }
-.display em, .display-home em { color: var(--ember-ink); }
+/* headings: Fraunces, soft; the accent words in a softer ember italic */
+.display, .display-home { font-family: var(--font-serif); font-weight: 360; letter-spacing: -0.022em; font-variation-settings: "SOFT" 50; }
+.display em, .display-home em { color: var(--ember-ink); font-weight: 340; letter-spacing: -0.015em; font-variation-settings: "SOFT" 100; }
+/* the question under the greeting sits smaller so the greeting reads first */
+.display-home em { font-size: 0.72em; }
 .ember-ink { color: var(--ember-ink); }
 .wordmark { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.025em; }
-.wordmark em { font-family: var(--font-serif); font-weight: 500; font-size: 1.14em; letter-spacing: 0; }
+.wordmark em { font-family: var(--font-serif); font-weight: 420; font-size: 1.04em; letter-spacing: -0.01em; font-variation-settings: "SOFT" 100; }
 
 @keyframes orb-spin { to { transform: rotate(360deg); } }
 @keyframes orb-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
