@@ -278,4 +278,3 @@ kbd.key { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 5px; 
 .vt th[aria-sort] .dir { opacity: 1; }
 .vt .muted { color: var(--fg-3); }
 @media (max-width: 1260px) { .vt .opt { display: none; } }
-.sheet:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
