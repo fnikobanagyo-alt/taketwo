@@ -153,3 +153,46 @@ class StartTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "isn't a version"):
             updates.start()
         self.assertEqual(self.submitted, [])
+
+
+class NewChangesTests(unittest.TestCase):
+    """Commits merged into this checkout after the engine started are announced, without any network."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        git(self.repo, "init", "-q", "-b", "main")
+        self.commit("backend/app/x.py", "boot")
+        self.p = patch.object(config, "ROOT", self.repo)
+        self.p.start()
+        self.boot = updates._boot
+        updates._boot = updates._head()
+
+    def tearDown(self):
+        self.p.stop()
+        updates._boot = self.boot
+        self.tmp.cleanup()
+
+    def commit(self, path, msg):
+        f = self.repo / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(msg)
+        git(self.repo, "add", "."); git(self.repo, "commit", "-qm", msg)
+
+    def test_nothing_new_means_no_notice(self):
+        self.assertIsNone(updates.state()["changes"])
+
+    def test_interface_only_change_needs_no_restart(self):
+        self.commit("frontend/src/a.tsx", "Bigger buttons")
+        self.assertEqual(updates.state()["changes"], {"subjects": ["Bigger buttons"], "engine": False})
+
+    def test_engine_change_asks_for_a_restart_and_lists_newest_first(self):
+        self.commit("frontend/src/a.tsx", "Bigger buttons")
+        self.commit("backend/app/x.py", "Detect the language")
+        self.assertEqual(updates.state()["changes"], {"subjects": ["Detect the language", "Bigger buttons"], "engine": True})
+
+    def test_a_copy_without_git_shows_nothing(self):
+        updates._boot = None
+        self.assertIsNone(updates.new_changes())
+        with tempfile.TemporaryDirectory() as plain, patch.object(config, "ROOT", Path(plain)):
+            self.assertIsNone(updates._head())
