@@ -29,19 +29,20 @@ The loop appends one entry per session at the bottom: date, step id, what was bu
 | S19 Real synthesis smoke | done (`22ade0f`, pushed; one attempt, 2 takes of 10, exit 0; no quality claim, Franz listens) |
 | S20 Blind A/B harness | done (not rendered: waits for Franz's OK) |
 | S21 Final gate run | run again on `30f414f`: G1, G2, G3, G4, G6, G7, G8 pass; G5 fails (no `report.json`) |
+| S22 Smoke runs and final gate run | done (2026-11-29 on `ff55528`: all 8 gates pass; both smoke reports carry commit `ff55528`) |
 
 ## Gate status
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G1 | pass at `30f414f` | S18 entry below: exit 0, 39 result lines, 409 passed, 0 failed, 6 ignored |
-| G2 | pass at `30f414f` | S18 entry below: exit 0 |
-| G3 | pass at `30f414f` | S18 entry below: `G3 PASS`, exit 0 |
-| G4 | pass at `30f414f` | S18 entry below: exit 0 (22 unit + 7 integration tests) |
-| G5 | not met at `30f414f` (studio experiment: attempt 1 of 2, 0 takes, failed in the analysis) | S18 entry below: no `rust/out/smoke/report.json`; the S19 result (studio off) is kept in `rust/out/smoke-s19/` |
-| G6 | pass at `30f414f` | Run 46027445383: `build (cuda)` success, `check` success; `cuda,flash-attn` still running when read (reported separately) |
-| G7 | pass at `30f414f` | S18 entry below: `AB SELFTEST PASS`, render refused |
-| G8 | pass at `30f414f` | S18 entry below: `G8 PASS`, exit 0 |
+| G1 | pass at `ff55528` | 2026-11-29 entry: exit 0, 39 result lines, 409 passed, 0 failed, 6 ignored |
+| G2 | pass at `ff55528` | 2026-11-29 entry: exit 0, `Ran 33 tests`, `OK` |
+| G3 | pass at `ff55528` | 2026-11-29 entry: `G3 PASS`, exit 0 |
+| G4 | pass at `ff55528` | 2026-11-29 entry: exit 0 (22 unit + 7 integration tests) |
+| G5 | pass at `ff55528` | Run A `rust/out/smoke/report.json` (studio off, 2 takes of 10, clean) and run B `rust/out/smoke-studio/report.json` (`studio_requested` true, `studio` true, `room_echo_after_db` -32.5), both with commit `ff55528` |
+| G6 | pass at `ff55528` | Run 46035538493: `build (cuda)` success; `check` and `build (cuda,flash-attn)` success (info) |
+| G7 | pass at `ff55528` | 2026-11-29 entry: `AB SELFTEST PASS`, render refused |
+| G8 | pass at `ff55528` | 2026-11-29 entry: `G8 PASS`, exit 0 |
 
 ## Baseline for G8 (recorded 2026-11-27, before any Rust was written)
 
@@ -2592,3 +2593,10 @@ Acceptance commands (the lead runs them in a plain shell; `WT` is the worktree; 
 - `cd "$WT" && grep -Eq 'S22.*done' rust/PLAN.md rust/PROGRESS.md; lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(879[0-589])'; pgrep -fl 'rust-taketwo/rust/target/'` (S22 marked done; the last two show nothing of ours)
 
 **When this is accepted,** the final report must say: studio restoration ran through the Rust engine on a synthetic `say` voice only; Franz's voice was cloned on the plain path; nobody has listened yet; Windows has never run on an NVIDIA GPU.
+
+### 2026-11-29, lead (Opus 5.5), S22 and the final gate run
+- HEAD `ff55528`. Franz's app on 8766 idle (`"running":null`, `"queued":0`) before every run; only GETs of `/api/status` were sent.
+- G7 exit 0 (`AB SELFTEST PASS`; render refused: waits for Franz's OK, 480 takes at most). G8 exit 0 (`G8 PASS`; data differences printed as information). G6 exit 0 (`G6 PASS`: run 46035538493 `build (cuda)` success; `check` and `build (cuda,flash-attn)` success, info). G2 exit 0 (`Ran 33 tests`, `OK`). G1 exit 0 (39 result lines, 409 passed, 0 failed, 6 ignored). G3 exit 0 (`G3 PASS`). G4 exit 0 (22 unit and 7 integration tests).
+- G5: `SMOKE_STUDIO=0 rust/scripts/synth_smoke.sh` exited 1 with "already 2 attempts ... (at most 2); not starting", the script's own cap. No model was run. Judged on the existing reports, which both record commit `ff55528` (HEAD), so the evidence is for this code: run A studio off, attempt 2, 2 takes of 10, outcome clean, 10.13 s of audio, peak 4.78 GB, WAV and SRT present; run B studio on, `studio_requested` true, `studio` true, `room_echo_after_db` -32.5, 2 takes of 10, outcome clean, 9.09 s, peak 7.69 GB. G5 pass. No quality claim: Franz listens.
+- Private-file check on `main...rust/taketwo` (629 files): no `data/`, `eval/`, `docs/`, `backups/`, `rust/out/`, `rust/ab/private/`, `CLAUDE.md` or `AGENTS.md`; no absolute home path. Audio in the diff: 12 test inputs only, 8 seeded synthetic signals in `rust/golden/audio/` and 4 macOS `say` clips in `rust/golden/encoder/` (`record_encoder.py`: never a voice of Franz's); G1 needs them. None of 142 of Franz's voice names and script titles (from read-only GETs) occurs in the diff (one hit, "Daniel", is the `say` voice). `check_private.py`: 0 matches.
+- Not done: the blind A/B (waits for Franz's OK); listening on a real NVIDIA PC.
