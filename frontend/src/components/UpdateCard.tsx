@@ -113,7 +113,7 @@ export function UpdateCard() {
       )}
       <p className="mt-1 text-fg-2">{engine ? "Restart TakeTwo to use them. Your voices and narrations are not touched." : "Restart TakeTwo to see them."}</p>
       <div className="mt-2.5 flex items-center gap-1.5">
-        <button className="btn btn-primary btn-sm" onClick={engine ? restart : () => location.reload()}>"Restart to update"</button>
+        <button className="btn btn-primary btn-sm" onClick={engine ? restart : () => location.reload()}>Restart to update</button>
         {changes.length > 1 && <button className="btn btn-ghost btn-sm" aria-expanded={notes} onClick={() => setNotes(!notes)}>What's new</button>}
         <button className="btn btn-ghost btn-sm" onClick={() => setHidFor(sig)}>Later</button>
       </div>
