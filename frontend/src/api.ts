@@ -65,7 +65,7 @@ export type UpdateState = {
   check: { checked_at: number; latest: string | null; notes: string; url: string; error: string | null } | null;
   job: { id: string; status: "queued" | "running" | "done" | "error" | "cancelled"; progress: number; message: string; error?: string | null } | null;
   /** commits merged into this copy since the engine started (absent from older engines and the Rust engine) */
-  changes?: { subjects: string[]; engine: boolean } | null;
+  changes?: { subjects: string[]; engine: boolean; pending?: boolean } | null;
 };
 export type Settings = {
   default_engine: string; max_chunk_chars: number; max_attempts: number; compare_takes: number; max_wer: number; min_speaker_similarity: number;
@@ -170,7 +170,7 @@ export const api = {
   updateStart: () => req<UpdateState>("POST", "/api/update/start"),
   updateCancel: () => req<UpdateState>("POST", "/api/update/cancel"),
   updateRestart: () => req<{ restarting: boolean }>("POST", "/api/update/restart"),
-  health: () => req<{ ok: boolean; version: string }>("GET", "/api/health"),
+  health: () => req<{ ok: boolean; version: string; build?: string | null; pid?: number }>("GET", "/api/health"),
   saveSettings: (patch: Partial<Settings>) => req<Settings>("PUT", "/api/settings", patch),
 };
 

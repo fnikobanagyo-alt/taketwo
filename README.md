@@ -21,7 +21,19 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new, [CONTRIBUTING.md](CONTRIBUTING.
 > use it to impersonate, deceive or harass anyone. Follow the laws where you live and label synthetic speech
 > where that is expected.
 
-## What you need
+## Download the app
+For a Mac with Apple Silicon and macOS 14 or newer. You don't need Homebrew, Python, git or Node.
+
+1. Download **TakeTwo-mac-arm64.zip** from the [Releases page](https://github.com/fnikobanagyo-alt/taketwo/releases), unzip it and move **TakeTwo** to Applications.
+2. The first time, macOS says "TakeTwo" Not Opened because the app isn't signed with an Apple developer account. Press **Done**, open **System Settings → Privacy & Security**, scroll to the Security section and press **Open Anyway** next to TakeTwo, then confirm. You only do this once.
+3. The first launch sets TakeTwo up and downloads about 1 GB (the splash screen shows progress). Voice models download the first time they're needed (about 2 GB for your first voice, more for your first narration), so keep a connection and about 10 GB free.
+4. **Updates arrive on every merge to main.** When one is ready, the sidebar shows **Restart to update**. TakeTwo downloads it, restarts, and goes back to the previous version by itself if the new one doesn't start.
+
+Your library (voices, scripts, narrations) lives in `~/Library/Application Support/TakeTwo Library` and is never touched by updates. Help → Open data folder shows it. The program files are in `~/Library/Application Support/TakeTwo Engine`; delete that folder to reinstall.
+
+The app carries its own `uv` and a GPLv3 build of `ffmpeg` (see [NOTICE](NOTICE)).
+
+## What you need (installing from source)
 - A Mac with **Apple Silicon** (M1 or newer), **macOS 14+**. Developed on an M4 Pro with 24 GB of memory; the models use about 6 GB.
 - About **10 GB of free disk space**: roughly 1 GB of Python packages and 6.2 GB of models (Qwen3-TTS 4.3 GB,
   Whisper 1.5 GB, Sidon 0.5 GB), plus room for recordings. Models download from Hugging Face the first time
@@ -41,7 +53,7 @@ cd taketwo
 ```
 
 The first run takes several minutes. Your browser opens when it's ready. Later runs start in seconds and
-pick up updates after `git pull`. To check the requirements without installing anything: `./start.sh --check`.
+pick up updates after `git pull`. A git copy updates itself to tagged releases only; for the latest main, run `git pull && ./start.sh`. To check the requirements without installing anything: `./start.sh --check`.
 
 **Optional desktop app.** It uses this folder's engine, so keep the folder where it is:
 
@@ -94,8 +106,17 @@ Model licences are separate from TakeTwo's. Check the model's page before commer
 | Old settings cause trouble | A damaged file is moved to `data/settings.json.broken` and defaults are used |
 | Anything else | Desktop app log: `~/Library/Logs/TakeTwo/engine.log` |
 
+## Publishing the app
+Every push to main that passes the checks runs the `publish-edge` job in `.github/workflows/check.yml`. It builds
+the interface and replaces `taketwo-engine.tar.gz` and `manifest.json` on the rolling `edge` pre-release
+(`scripts/pack_engine.py` makes both). The app checks `manifest.json` at launch. `edge` is a pre-release, so
+`releases/latest` stays the tagged version that git copies follow.
+
+The app itself (the window) changes rarely. Build it with `cd desktop && npm run dist:release`, then attach
+`desktop/dist-release/TakeTwo-mac-arm64.zip` to the `edge` release or a versioned release by hand.
+
 ## Updates
-When a new release is out, a card in the sidebar offers it. **Update** waits for running work to finish, moves
+(Git copies.) When a new release is out, a card in the sidebar offers it. **Update** waits for running work to finish, moves
 this copy to the release, reinstalls parts if needed and asks you to restart. Your library is never touched. If
 anything fails it stays on the old version. A copy with its own edits, or one not installed with git, is not
 updated automatically: run `git pull && ./start.sh` yourself. The desktop app's window shell only changes when

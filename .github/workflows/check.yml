@@ -37,3 +37,40 @@ jobs:
         run: cd frontend && npm ci --silent
       - name: Run checks on a temporary library
         run: backend/.venv/bin/python -B scripts/check.py
+
+  # Publishes the engine bundle the downloadable app installs, on every push to main that passes the checks.
+  # This Linux run strips mlx above, so green here doesn't prove the engine starts on a Mac; the app's shell
+  # falls back to the previous engine when a new one doesn't start. The manifest is uploaded last, so an
+  # app never sees a manifest whose tarball isn't there yet. `edge` is a pre-release: releases/latest stays
+  # the tagged version that git copies follow.
+  publish-edge:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50  # enough history for "what's new" since the previous edge
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the interface
+        run: cd frontend && npm ci --silent && npm run build
+      - name: Pack the engine bundle
+        run: |
+          prev=$(gh release download edge --pattern manifest.json --output - 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sha",""))' 2>/dev/null || true)
+          python3 scripts/pack_engine.py --out dist-edge --since "$prev"
+      - name: Publish to the edge pre-release
+        run: |
+          gh release view edge >/dev/null 2>&1 || gh release create edge --prerelease --target "$GITHUB_SHA" \
+            --title "TakeTwo edge (updates on every merge)" \
+            --notes "Rolling pre-release that the TakeTwo app updates itself from. It is replaced on every merge to main. Download TakeTwo-mac-arm64.zip to install the app."
+          gh release upload edge dist-edge/taketwo-engine.tar.gz --clobber
+          gh release upload edge dist-edge/manifest.json --clobber

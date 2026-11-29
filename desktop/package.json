@@ -9,7 +9,8 @@
     "start": "electron .",
     "dist": "node write-config.js && electron-builder --mac dir --arm64",
     "predist": "../start.sh --setup && ../backend/.venv/bin/python -B ../scripts/check.py",
-    "prestart": "node write-config.js"
+    "prestart": "node write-config.js",
+    "dist:release": "node fetch-vendor.js && electron-builder --config builder.release.json --mac zip --arm64"
   },
   "build": {
     "appId": "studio.voiceforge.app",

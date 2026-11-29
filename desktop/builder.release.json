@@ -1,0 +1,23 @@
+{
+  "appId": "studio.voiceforge.app",
+  "productName": "TakeTwo",
+  "directories": { "output": "dist-release", "buildResources": "build" },
+  "files": ["main.js", "preload.js", "splash.html"],
+  "extraResources": [
+    { "from": "vendor", "to": "vendor" },
+    { "from": "../backend/app/install.py", "to": "install.py" }
+  ],
+  "mac": {
+    "category": "public.app-category.music",
+    "icon": "build/icon.png",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "darkModeSupport": true,
+    "electronLanguages": ["en"],
+    "target": [{ "target": "zip", "arch": ["arm64"] }],
+    "artifactName": "TakeTwo-mac-arm64.${ext}",
+    "extendInfo": {
+      "NSMicrophoneUsageDescription": "TakeTwo records voice samples to clone voices."
+    }
+  }
+}
