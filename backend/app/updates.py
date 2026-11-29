@@ -5,17 +5,21 @@ The update runs as a worker job, so it waits for narrations ahead of it, then fa
 checkout to the release tag and runs `start.sh --setup`. If setup fails, the checkout goes back to
 where it was. It refuses checkouts with local changes or commits, so a developer's tree is never touched.
 The library (data/) is ignored by git and never changed.
+
+The downloadable app has no git: with TAKETWO_INSTALLED=1 the same card is fed by install.py, which fetches
+the engine bundle CI publishes on every merge to main (see install.py). No git command runs in that mode.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import threading
 import time
 import urllib.request
 
-from . import config, db, worker
+from . import config, db, install, worker
 
 LATEST_URL = "https://api.github.com/repos/fnikobanagyo-alt/taketwo/releases/latest"  # fixed: never from settings or responses
 RELEASES_URL = "https://github.com/fnikobanagyo-alt/taketwo/releases"
@@ -25,6 +29,21 @@ TAG = re.compile(r"^v(\d{1,4})\.(\d{1,4})\.(\d{1,4})$")
 _lock = threading.Lock()
 _check: dict | None = None  # last check result
 _installed: str | None = None  # version installed and waiting for a restart
+
+
+def installed_mode() -> bool:
+    return os.environ.get("TAKETWO_INSTALLED") == "1"
+
+
+def git_mode() -> bool:
+    return not installed_mode() and (config.ROOT / ".git").exists()  # git itself can pop up an installer dialog on a bare Mac
+
+
+def running_sha() -> str | None:
+    try:
+        return json.loads((config.ROOT / "VERSION.json").read_text()).get("sha")
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def parse(v: str) -> tuple[int, int, int] | None:
@@ -42,6 +61,15 @@ def check() -> dict:
     """Ask GitHub for the latest release. Offline, no releases yet, or odd replies all mean "no update"."""
     global _check
     result = {"checked_at": time.time(), "latest": None, "notes": "", "url": RELEASES_URL, "error": None}
+    if installed_mode():
+        try:
+            m = install.fetch_manifest()
+            result.update(latest=m["sha"][:7], manifest=m)
+        except install.InstallError as e:
+            result["error"] = str(e)
+        with _lock:
+            _check = result
+        return result
     try:
         rel = _fetch_latest()
         tag = str(rel.get("tag_name", ""))
@@ -75,6 +103,8 @@ def blocking_reason() -> str | None:
 
 
 def _head() -> str | None:
+    if not git_mode():
+        return None
     try:
         return _git("rev-parse", "HEAD", timeout=5)
     except (RuntimeError, OSError, subprocess.TimeoutExpired):
@@ -99,6 +129,12 @@ def state() -> dict:
     with _lock:
         c = dict(_check) if _check else None
     latest = c and c.get("latest")
+    if installed_mode():
+        m = c and c.get("manifest")
+        offer = bool(m and m["sha"] != running_sha() and m["sha"] not in install.bad() and not _installed)
+        changes = {"subjects": m["subjects"], "engine": True, "pending": True} if offer else None
+        return {"current": running_sha() and running_sha()[:7] or config.APP_VERSION, "check": c and {k: v for k, v in c.items() if k != "manifest"},
+                "available": False, "dismissed": False, "installed": _installed, "job": _job(), "changes": changes}
     newer = bool(latest and parse(latest) and parse(latest) > parse(config.APP_VERSION))
     return {"current": config.APP_VERSION, "check": c, "available": newer and not _installed,
             "dismissed": db.get_settings().get("update_dismissed") == latest, "installed": _installed, "job": _job(),
@@ -118,6 +154,8 @@ _boot = _head()  # the commit this engine loaded its code from
 
 def preflight() -> str | None:
     """A plain reason this copy can't update itself, or None."""
+    if installed_mode():
+        return None
     if not (config.ROOT / ".git").exists():
         return f"This copy wasn't installed with git. Download the new version from {RELEASES_URL}."
     try:
@@ -156,17 +194,48 @@ def _run_update(tag: str, progress, cancel) -> None:
     progress(1.0, f"{tag[1:]} is installed. Restart TakeTwo to use it.")
 
 
+def _run_installed_update(progress, cancel) -> None:
+    global _installed
+    m = (_check or {}).get("manifest")
+    if not m:
+        raise RuntimeError("No update is known yet.")
+    progress(0.05, "Downloading")
+    sha = install.install_bundle(m, lambda line: progress(0.5, line[:120]))
+    if cancel():
+        return
+    install.switch(sha, running_sha())
+    _installed = sha[:7]
+    progress(1.0, f"{_installed} is installed. Restart TakeTwo to use it.")
+
+
+def restart_target() -> tuple[str, str] | None:
+    """Installed mode: the python and folder of the engine to start next (None = unchanged)."""
+    cur = install.current() if installed_mode() else None
+    return (str(install.python_for(cur)), str(install.engine_dir(cur) / "backend")) if cur else None
+
+
+def confirm_boot() -> None:
+    """This engine started: it is no longer on trial, so it won't be rolled back."""
+    if installed_mode() and (sha := running_sha()):
+        install.confirm(sha)
+
+
 _start_lock = threading.Lock()
 
 
 def start() -> dict:
     with _start_lock:  # check and queue in one step, so two quick clicks queue one update
         s = state()
-        if not s["available"]:
+        if installed_mode():
+            if not s["changes"]:
+                raise ValueError("No newer version to install.")
+        elif not s["available"]:
             raise ValueError("No newer version to install.")
         j = s["job"]
         if j and j["status"] in ("queued", "running"):
             return j
+        if installed_mode():
+            return worker.submit("update", _run_installed_update, ref="update", label="Updating TakeTwo")
         reason = preflight()
         if reason:
             raise ValueError(reason)

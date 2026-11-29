@@ -17,6 +17,7 @@ export function UpdateCard() {
   const [restarting, setRestarting] = useState(false);
   const [uiChanged, setUiChanged] = useState(false);
   const [hidFor, setHidFor] = useState<string | null>(null);
+  const [auto, setAuto] = useState(false);  // installed copy: download first, then restart by itself
   const busy = u?.job?.status === "queued" || u?.job?.status === "running";
 
   useEffect(() => {
@@ -44,7 +45,15 @@ export function UpdateCard() {
     toast("TakeTwo didn't come back. Quit and open it again.");
   };
 
+  useEffect(() => {
+    if (!auto || !u) return;
+    if (u.installed) { setAuto(false); restart(); }
+    else if (u.job?.status === "error") setAuto(false);
+  }, [auto, u]);  // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!u) return null;
+  const pending = !!u.changes?.pending;
+  const apply = pending ? () => { act(api.updateStart()); setAuto(true); } : u.changes?.engine ? restart : () => location.reload();
   const v = u.check?.latest ?? "";
   const job = u.job;
   const changes = u.changes?.subjects ?? [];
@@ -76,7 +85,7 @@ export function UpdateCard() {
       <Progress value={job.progress} className="mt-2" />
       <p className="mt-2 text-fg-2">Your voices and narrations are not touched.</p>
     </>);
-  } else if (job?.status === "error" && u.available) {
+  } else if (job?.status === "error" && (u.available || pending)) {
     body = (<>
       <Head icon={<AlertCircle size={13} />} tone="danger">Update didn't finish</Head>
       <p className="mt-1 text-fg-2">{job.error} You're still on {u.current}.</p>
@@ -113,14 +122,14 @@ export function UpdateCard() {
       )}
       <p className="mt-1 text-fg-2">{engine ? "Restart TakeTwo to use them. Your voices and narrations are not touched." : "Restart TakeTwo to see them."}</p>
       <div className="mt-2.5 flex items-center gap-1.5">
-        <button className="btn btn-primary btn-sm" onClick={engine ? restart : () => location.reload()}>Restart to update</button>
+        <button className="btn btn-primary btn-sm" onClick={apply}>Restart to update</button>
         {changes.length > 1 && <button className="btn btn-ghost btn-sm" aria-expanded={notes} onClick={() => setNotes(!notes)}>What's new</button>}
         <button className="btn btn-ghost btn-sm" onClick={() => setHidFor(sig)}>Later</button>
       </div>
     </>);
   } else if (engine || uiChanged) {  // after "Later": one small button stays until the update is applied
     return (
-      <button className="no-drag btn btn-secondary btn-sm mx-3 justify-center gap-1.5" onClick={engine ? restart : () => location.reload()}>
+      <button className="no-drag btn btn-secondary btn-sm mx-3 justify-center gap-1.5" onClick={apply}>
         <ArrowUp size={13} /> Restart to update
       </button>
     );

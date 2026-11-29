@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import threading
@@ -136,7 +137,9 @@ def _404(what="Not found"):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "name": "TakeTwo", "formerly": "VoiceForge", "version": APP_VERSION, "loaded_engine": engines._loaded["id"]}
+    updates.confirm_boot()  # answering means this engine started, so it is off trial
+    return {"ok": True, "name": "TakeTwo", "formerly": "VoiceForge", "version": APP_VERSION, "build": updates.running_sha(), "pid": os.getpid(),
+            "loaded_engine": engines._loaded["id"]}
 
 
 # Same voice and same script while it is queued or rendering: the second copy is refused.
@@ -227,7 +230,11 @@ def update_restart():
 
     def _exec():
         time.sleep(0.6)  # let this reply reach the window first
-        os.execv(sys.executable, [sys.executable, *sys.orig_argv[1:]])
+        target = updates.restart_target()  # installed copy: the new engine's own python and folder
+        if target:
+            os.chdir(target[1])
+        py = target[0] if target else sys.executable
+        os.execv(py, [py, *sys.orig_argv[1:]])
 
     threading.Thread(target=_exec, daemon=True).start()
     return {"restarting": True}

@@ -5,3 +5,10 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Voice models are not included. They are downloaded from Hugging Face on first use and keep their own
 licences; check them before commercial use (Fish Audio S2 Pro, for example, is non-commercial).
+
+The downloadable Mac app also carries third-party programs, fetched by desktop/fetch-vendor.js:
+- uv 0.13.4 (Astral), Apache-2.0 or MIT, https://github.com/astral-sh/uv
+- ffmpeg and ffprobe 9.1 static arm64 builds by Martin Riedl, https://ffmpeg.martin-riedl.de. These builds are
+  configured with --enable-gpl --enable-version3, so they are licensed under the GNU GPL version 3. FFmpeg source:
+  https://ffmpeg.org/releases/ . Build script: https://git.martin-riedl.de/ffmpeg/build-script . TakeTwo runs
+  them as separate programs and does not link them.
