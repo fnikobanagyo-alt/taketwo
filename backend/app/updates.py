@@ -74,13 +74,35 @@ def blocking_reason() -> str | None:
     return None
 
 
+def _head() -> str | None:
+    try:
+        return _git("rev-parse", "HEAD", timeout=5)
+    except (RuntimeError, OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def new_changes() -> dict | None:
+    """Commits that landed in this checkout after the engine started (an agent merging into main).
+    `engine` says whether they touch backend/ (a restart picks those up); interface-only changes need a reload."""
+    head = _head()
+    if not (_boot and head and head != _boot):
+        return None
+    try:
+        engine = bool(_git("diff", "--name-only", _boot, head, "--", "backend/", timeout=5))
+        subjects = _git("log", "--format=%s", "-8", f"{_boot}..{head}", timeout=5).splitlines()
+    except (RuntimeError, OSError, subprocess.TimeoutExpired):
+        return None
+    return {"subjects": subjects, "engine": engine}
+
+
 def state() -> dict:
     with _lock:
         c = dict(_check) if _check else None
     latest = c and c.get("latest")
     newer = bool(latest and parse(latest) and parse(latest) > parse(config.APP_VERSION))
     return {"current": config.APP_VERSION, "check": c, "available": newer and not _installed,
-            "dismissed": db.get_settings().get("update_dismissed") == latest, "installed": _installed, "job": _job()}
+            "dismissed": db.get_settings().get("update_dismissed") == latest, "installed": _installed, "job": _job(),
+            "changes": new_changes()}
 
 
 # ------------------------------------------------------------------ the update itself
@@ -89,6 +111,9 @@ def _git(*args: str, timeout: float = 120) -> str:
     if out.returncode:
         raise RuntimeError((out.stderr or out.stdout).strip()[-400:] or f"git {args[0]} failed")
     return out.stdout.strip()
+
+
+_boot = _head()  # the commit this engine loaded its code from
 
 
 def preflight() -> str | None:

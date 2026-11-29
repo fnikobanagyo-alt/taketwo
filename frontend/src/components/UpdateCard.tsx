@@ -3,18 +3,29 @@ import { AlertCircle, ArrowUp, Check, Clock, Loader2, X } from "lucide-react";
 import { api, type UpdateState } from "../api";
 import { Progress, useToast } from "./ui";
 
-/** Sidebar card for a new TakeTwo release: available → queued → updating → installed (restart), or failed. */
+// index.html names the interface bundle; a new build (an agent merging into main) gives it a new name
+const bundle = (html: string) => html.match(/\/assets\/index-[\w-]+\.js/)?.[0] ?? null;
+const RUNNING = bundle(document.head.innerHTML);  // null in `npm run dev`, which reloads itself
+
+/** Sidebar card for a new TakeTwo release: available → queued → updating → installed (restart), or failed.
+ *  Also for changes merged into this copy since it opened: restart for engine changes, reload for interface ones. */
 export function UpdateCard() {
   const toast = useToast();
   const [u, setU] = useState<UpdateState | null>(null);
   const [notes, setNotes] = useState(false);
   const [later, setLater] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  const [uiChanged, setUiChanged] = useState(false);
+  const [hidFor, setHidFor] = useState<string | null>(null);
   const busy = u?.job?.status === "queued" || u?.job?.status === "running";
 
   useEffect(() => {
     let live = true;
-    const load = () => api.update().then((s) => live && setU(s)).catch(() => {});
+    const load = () => {
+      api.update().then((s) => live && setU(s)).catch(() => {});
+      if (RUNNING) fetch("/", { cache: "no-store" }).then((r) => r.text())
+        .then((h) => live && setUiChanged(!!bundle(h) && bundle(h) !== RUNNING)).catch(() => {});
+    };
     load();
     const t = setInterval(load, busy ? 3000 : 60000);
     return () => { live = false; clearInterval(t); };
@@ -36,6 +47,9 @@ export function UpdateCard() {
   if (!u) return null;
   const v = u.check?.latest ?? "";
   const job = u.job;
+  const changes = u.changes?.subjects ?? [];
+  const engine = !!u.changes?.engine;
+  const sig = `${changes[0] ?? ""}|${engine}|${uiChanged}`;  // "Later" hides this set, not the next one
   let body: React.ReactNode = null;
 
   if (restarting) {
@@ -86,6 +100,22 @@ export function UpdateCard() {
       <div className="mt-2.5 flex items-center gap-1.5">
         <button className="btn btn-primary btn-sm" onClick={() => act(api.updateStart())}>Update</button>
         <button className="btn btn-ghost btn-sm" aria-expanded={notes} onClick={() => setNotes(!notes)}>What's new</button>
+      </div>
+    </>);
+  } else if ((engine || uiChanged) && hidFor !== sig) {
+    body = (<>
+      <Head icon={<ArrowUp size={13} />}>New changes are ready</Head>
+      {changes[0] && <p className="mt-1 text-fg">{changes[0]}</p>}
+      {notes && (
+        <ul className="mt-2 list-disc space-y-1 border-t border-line pl-4 pt-2 text-fg-2">
+          {changes.slice(1).map((l, i) => <li key={i}>{l}</li>)}
+        </ul>
+      )}
+      <p className="mt-1 text-fg-2">{engine ? "Restart TakeTwo to use them. Your voices and narrations are not touched." : "Reload the window to see them."}</p>
+      <div className="mt-2.5 flex items-center gap-1.5">
+        <button className="btn btn-primary btn-sm" onClick={engine ? restart : () => location.reload()}>{engine ? "Restart now" : "Reload"}</button>
+        {changes.length > 1 && <button className="btn btn-ghost btn-sm" aria-expanded={notes} onClick={() => setNotes(!notes)}>What's new</button>}
+        <button className="btn btn-ghost btn-sm" onClick={() => setHidFor(sig)}>Later</button>
       </div>
     </>);
   }

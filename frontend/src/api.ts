@@ -64,6 +64,8 @@ export type UpdateState = {
   current: string; available: boolean; dismissed: boolean; installed: string | null;
   check: { checked_at: number; latest: string | null; notes: string; url: string; error: string | null } | null;
   job: { id: string; status: "queued" | "running" | "done" | "error" | "cancelled"; progress: number; message: string; error?: string | null } | null;
+  /** commits merged into this copy since the engine started (absent from older engines and the Rust engine) */
+  changes?: { subjects: string[]; engine: boolean } | null;
 };
 export type Settings = {
   default_engine: string; max_chunk_chars: number; max_attempts: number; compare_takes: number; max_wer: number; min_speaker_similarity: number;
