@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioWaveform, Check, Circle, Ellipsis, FileAudio, Loader2, Mic2, Plus, RefreshCw, Search, Sparkles, Square, Trash2, Upload, Wand2 } from "lucide-react";
-import { api, fmtTime, LANGS, timeAgo, type Profile } from "../api";
+import { ACCENTS, accentOf, api, fmtTime, langName, LANGS, timeAgo, type Profile } from "../api";
 import { narrationCounts, splitName } from "../lib/groups";
 import VoiceOrb from "../lib/orb";
 import Player from "../components/Player";
@@ -10,6 +10,8 @@ import VoicePreview from "../components/VoicePreview";
 
 const MAX_SECONDS = 300;
 const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const langOptions = Object.entries(LANGS).map(([value, label]) => ({ value, label }));
+const accentOptions = (language: string) => [{ value: "", label: "Not set" }, ...(ACCENTS[language] ?? []).map((a) => ({ value: a, label: a }))];
 
 export default function VoicesPage({ id }: { id?: string }) {
   if (id === "new") return <NewVoice />;
@@ -19,9 +21,9 @@ export default function VoicesPage({ id }: { id?: string }) {
 
 // ------------------------------------------------------------------ list
 
-type SortKey = "name" | "delivery" | "wpm" | "s" | "uses" | "created";
+type SortKey = "name" | "language" | "delivery" | "wpm" | "s" | "uses" | "created";
 const COLS: { k: SortKey; t: string; opt?: boolean; r?: boolean; desc?: boolean }[] = [
-  { k: "name", t: "Voice" }, { k: "delivery", t: "Delivery", opt: true }, { k: "wpm", t: "Pace", r: true, desc: true },
+  { k: "name", t: "Voice" }, { k: "language", t: "Language" }, { k: "delivery", t: "Delivery", opt: true }, { k: "wpm", t: "Pace", r: true, desc: true },
   { k: "s", t: "Clean speech", r: true, desc: true }, { k: "uses", t: "Narrations", r: true, desc: true }, { k: "created", t: "Added", opt: true, r: true, desc: true },
 ];
 const deliveryOf = (p: Profile) => (p.variants?.find((v) => v.index === p.active_variant) ?? p.variants?.[0])?.delivery ?? "";
@@ -35,6 +37,7 @@ function VoiceList() {
   const [uses, setUses] = useState<Map<string, number>>(new Map());
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<"all" | "cloned" | "designed">("all");
+  const [langPick, setLangPick] = useState("");
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "uses", dir: -1 });
   const [renaming, setRenaming] = useState<Profile | null>(null);
   const [version, setVersion] = useState(0);
@@ -73,6 +76,7 @@ function VoiceList() {
   const val = (p: Profile): string | number => {
     switch (sort.k) {
       case "name": return splitName(p.name).name.toLowerCase();
+      case "language": return `${langName(p.language)}\t${accentOf(p)}`.toLowerCase(); // tab sorts first: by language, then accent
       case "delivery": return deliveryOf(p);
       case "wpm": return (p.speech_rate_wps ?? 0) * 60;
       case "s": return p.usable_speech_seconds ?? 0;
@@ -81,12 +85,18 @@ function VoiceList() {
     }
   };
   const needle = q.trim().toLowerCase();
+  const langCounts = new Map<string, number>(); // "" = not detected yet: not a language to filter by
+  for (const p of all) if (p.language) langCounts.set(p.language, (langCounts.get(p.language) ?? 0) + 1);
+  const lang = langCounts.has(langPick) ? langPick : ""; // the last voice in a language may be deleted
+  const langFilter = [{ value: "", label: "All languages" },
+    ...[...langCounts].map(([k, n]) => ({ value: k, label: `${langName(k)} (${n})` })).sort((a, b) => a.label.localeCompare(b.label))];
   const list = all
     .filter((p) => kind === "all" || (kind === "designed") === !!p.designed)
-    .filter((p) => !needle || `${p.name} ${p.description ?? ""}`.toLowerCase().includes(needle))
+    .filter((p) => !lang || p.language === lang)
+    .filter((p) => !needle || `${p.name} ${p.description ?? ""} ${langName(p.language)} ${accentOf(p)}`.toLowerCase().includes(needle))
     .sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * sort.dir || (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0));
   const langs = [...new Set(all.map((p) => p.language))];
-  const tally = list.length === all.length ? `${plural(all.length, "voice")}${langs.length === 1 ? `, all ${LANGS[langs[0]] ?? langs[0]}` : ""}` : `${list.length} of ${all.length} voices`;
+  const tally = list.length === all.length ? `${plural(all.length, "voice")}${langs.length === 1 && langs[0] ? `, all ${langName(langs[0])}` : ""}` : `${list.length} of ${all.length} voices`;
 
   return (
     <div className="max-w-[1180px] px-10 pb-16 pt-6 text-[13.5px] leading-[1.45]">
@@ -120,7 +130,7 @@ function VoiceList() {
           action={<button className="btn btn-primary" onClick={() => go({ page: "voices", id: "new" })}><Plus size={15} /> Clone a voice</button>} />
       ) : (<>
         <div className="mb-3.5 mt-[26px] flex flex-wrap items-center gap-3">
-          <div className="relative w-[300px] max-[860px]:w-full">
+          <div className="relative w-[300px] max-[1260px]:w-[220px] max-[860px]:w-full">
             <Search size={15} className="pointer-events-none absolute left-3 top-[10px] text-fg-3" />
             <input className="field !pl-9" type="search" placeholder="Search voices" aria-label="Search voices" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
@@ -132,6 +142,7 @@ function VoiceList() {
               </button>
             ))}
           </div>
+          <Select label="Filter by language" className="w-44" value={lang} onChange={setLangPick} options={langFilter} />
           <span className="ml-auto text-[12.5px] tabular-nums text-fg-2" role="status">{tally}</span>
         </div>
         <table className="vt">
@@ -153,8 +164,8 @@ function VoiceList() {
           <tbody>
             {list.map((p) => <VoiceRow key={p.id} p={p} uses={uses.get(p.id) ?? 0} onRename={() => setRenaming(p)} onDelete={() => removeVoice(p)} />)}
             {!list.length && (
-              <tr><td colSpan={7} className="!h-auto px-[18px] py-10 text-center text-fg-2" style={{ maxWidth: "none" }}>
-                No voice matches “{q}”. <button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setKind("all"); }}>Clear search</button>
+              <tr><td colSpan={COLS.length + 1} className="!h-auto px-[18px] py-10 text-center text-fg-2" style={{ maxWidth: "none" }}>
+                No voice matches {needle ? `“${q}”` : "these filters"}. <button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setKind("all"); setLangPick(""); }}>Clear search</button>
               </td></tr>
             )}
           </tbody>
@@ -182,6 +193,11 @@ function VoiceRow({ p, uses, onRename, onDelete }: { p: Profile; uses: number; o
               : <div className="-mt-[3px] text-[12.5px]"><span className="chip bg-accent-soft text-ember-ink"><Loader2 size={11} className="mr-1 animate-spin" /> Analyzing the recording…</span></div>}
           </div>
         </div>
+      </td>
+      <td>
+        {langName(p.language)}
+        {/* beside the language when there is room, under it in a narrow window so names stay readable */}
+        {accentOf(p) && <span className="muted max-[1260px]:-mt-[3px] max-[1260px]:block max-[1260px]:text-[12.5px]"><span className="max-[1260px]:hidden"> · </span>{accentOf(p)}</span>}
       </td>
       <td className="opt">{ready ? cap(d) : ""}</td>
       <td className="r tabular-nums">{ready ? `${Math.round((p.speech_rate_wps ?? 0) * 60)} wpm` : ""}</td>
@@ -254,7 +270,8 @@ function RenameVoice({ p, onClose, onSaved }: { p: Profile | null; onClose: () =
 function NewVoice() {
   const toast = useToast();
   const [name, setName] = useState("");
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState("");  // "" = detect from the recording
+  const [accent, setAccent] = useState("");
   const [denoise, setDenoise] = useState(false);
   const [studio, setStudio] = useState(true);
   const [file, setFile] = useState<File | null>(null);
@@ -280,6 +297,7 @@ function NewVoice() {
     const fd = new FormData();
     fd.append("name", name || "Untitled voice");
     fd.append("language", language);
+    fd.append("accent", accent);
     fd.append("denoise", String(denoise));
     fd.append("studio", String(studio));
     fd.append("file", file);
@@ -335,14 +353,21 @@ function NewVoice() {
       </div>
 
       <div className="mt-6 grid grid-cols-3 gap-4">
-        <div className="col-span-2">
+        <div className={ACCENTS[language] ? "" : "col-span-2"}>
           <label className="label" htmlFor="voice-name">Voice name</label>
           <input id="voice-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Christopher, documentary narration" />
         </div>
         <div>
           <span className="label">Language</span>
-          <Select label="Language" value={language} onChange={setLanguage} options={Object.entries(LANGS).map(([k, v]) => ({ value: k, label: v }))} />
+          <Select label="Language" value={language} onChange={(v) => { setLanguage(v); setAccent(""); }} options={[{ value: "", label: "Detect from recording" }, ...langOptions]} />
+          {!language && <p className="mt-1.5 text-[12px] text-fg-3">TakeTwo listens to the first 30 seconds to tell the language.</p>}
         </div>
+        {ACCENTS[language] && (
+          <div>
+            <span className="label">Accent</span>
+            <Select label="Accent" value={accent} onChange={setAccent} options={accentOptions(language)} />
+          </div>
+        )}
       </div>
       <div className="mt-6">
         <span className="label">Recording quality</span>
@@ -487,6 +512,10 @@ function VoiceDetail({ id }: { id: string }) {
     try { await api.patchProfile(id, x); await load(); toast(msg); } catch (e) { toast((e as Error).message, "error"); }
   };
   const reanalyze = async () => { await api.reanalyze(id, denoise, windowSec); setNonce((n) => n + 1); toast("Re-analyzing voice…", "info"); };
+  const changeLanguage = async (language: string) => {
+    try { await api.reanalyze(id, denoise, windowSec, undefined, language); dirtyRef.current = false; setNonce((n) => n + 1); toast("Re-analyzing voice…", "info"); }
+    catch (e) { toast((e as Error).message, "error"); }
+  };
   const del = async () => { if (await ask(`Delete “${p.name}”?`, "This removes the voice and its recordings from TakeTwo and can't be undone. Narrations you already made stay in History.", "Delete voice")) { await api.deleteProfile(id); toast(`Deleted ${p.name}`); go({ page: "voices" }); } };
 
   return (
@@ -500,7 +529,7 @@ function VoiceDetail({ id }: { id: string }) {
           <VoiceOrb seed={p.id} size={76} active={busy} />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <span className="eyebrow">{p.designed ? "Designed voice" : "Cloned voice"} · {LANGS[p.language] ?? p.language}</span>
+              <span className="eyebrow">{p.designed ? "Designed voice" : "Cloned voice"}</span>
               {p.studio && <span className="chip chip-ember text-[#1a0f07]"><Sparkles size={10} /> Studio restored</span>}
             </div>
             <div className="flex items-center gap-3">
@@ -549,6 +578,8 @@ function VoiceDetail({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {!busy && <VoiceLanguage p={p} onReanalyze={changeLanguage} onAccent={(accent) => patch({ accent }, "Accent saved")} />}
 
       {p.status === "ready" && p.variants && (
         <>
@@ -628,6 +659,37 @@ function VoiceDetail({ id }: { id: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The voice's language and accent. The language changes only by re-analyzing: the transcript is redone in it. */
+function VoiceLanguage({ p, onReanalyze, onAccent }: { p: Profile; onReanalyze: (language: string) => void; onAccent: (accent: string) => void }) {
+  const [next, setNext] = useState<string | null>(null);  // null = not changing
+  const name = langName(p.language);
+  return (
+    <section className="card mt-5 p-5" aria-label="Language and accent">
+      <div className="flex min-h-[38px] flex-wrap items-center gap-3 text-[13.5px]">
+        <span>Language: <b className="font-medium">{name || "Not detected yet"}</b></span>
+        {next === null ? (
+          <button className="btn btn-ghost btn-sm" onClick={() => setNext(LANGS[p.language] ? p.language : "")}>Change</button>
+        ) : (<>
+          <Select label="New language" className="w-48" value={next} onChange={setNext} options={[{ value: "", label: "Detect again" }, ...langOptions]} />
+          <button className="btn btn-primary btn-sm" onClick={() => { setNext(null); onReanalyze(next); }}><RefreshCw size={13} /> {next ? `Re-analyze in ${LANGS[next]}` : "Re-analyze and detect"}</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setNext(null)}>Cancel</button>
+        </>)}
+      </div>
+      {next !== null && <p className="mt-2 text-[12px] text-fg-3">TakeTwo transcribes the recording again and picks fresh reference clips, so transcript edits are reset.</p>}
+      {name && !LANGS[p.language] && (
+        <p className="mt-2 flex gap-2 text-[12.5px] text-warn-ink"><AlertTriangle size={15} className="shrink-0" /> TakeTwo narrates in 10 languages. This voice sounds like {name}; narration may not work well.</p>
+      )}
+      {ACCENTS[p.language] && (
+        <div className="mt-4">
+          <span className="label">Accent</span>
+          <Select label="Accent" className="w-56" value={accentOf(p)} onChange={onAccent} options={accentOptions(p.language)} />
+          <p className="mt-1.5 text-[12px] text-fg-3">A label for finding voices. The accent you hear comes from the recording.</p>
+        </div>
+      )}
+    </section>
   );
 }
 

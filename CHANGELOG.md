@@ -7,6 +7,8 @@ What changed in each version of TakeTwo. The first line under a version is what 
 The first TakeTwo release: review every doubtful part by ear, compare takes, and get told about new versions.
 
 ### Added
+- **Voice language and accent.** Cloning can tell the language from the recording, a voice's language can be
+  changed by re-analyzing it, and an optional accent label helps sort, filter and search your voices.
 - **Review room.** One waveform of the finished narration with the parts that need review shaded, above one
   list of the script's parts. Each doubtful part says why and what was measured, with **Sounds fine** (undoable),
   **Re-speak** and **Edit words**. Optional keyboard shortcuts: Space, N/P, A, R, E.

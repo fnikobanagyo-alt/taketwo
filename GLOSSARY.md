@@ -39,3 +39,7 @@ _Avoid_: Approve, dismiss, accept
 **Earlier take**:
 A part's previous kept take, held after a re-speak so the two can be heard side by side and either one kept.
 _Avoid_: Backup, version
+
+**Accent**:
+A label on a voice, such as British or Mexican, for sorting and finding it. It never changes the audio: the accent you hear comes from the recording.
+_Avoid_: Dialect, style

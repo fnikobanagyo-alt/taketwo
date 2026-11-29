@@ -277,4 +277,4 @@ kbd.key { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 5px; 
 .vt .dir { opacity: 0; }
 .vt th[aria-sort] .dir { opacity: 1; }
 .vt .muted { color: var(--fg-3); }
-@media (max-width: 1260px) { .vt .opt { display: none; } }
+@media (max-width: 1260px) { .vt .opt { display: none; } .vt th, .vt td { padding: 0 10px; } }

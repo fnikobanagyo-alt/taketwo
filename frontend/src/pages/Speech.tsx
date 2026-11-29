@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
-import { api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, timeAgo, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
+import { accentOf, api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useToast } from "../components/ui";
@@ -150,7 +150,8 @@ export default function SpeechPage({ id }: { id?: string }) {
     );
 
   const voiceOptions = (profiles ?? []).map((p) => ({
-    value: p.id, label: splitName(p.name).name, hint: splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`,
+    value: p.id, label: splitName(p.name).name,
+    hint: [langName(p.language), accentOf(p), splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`].filter(Boolean).join(" · "),
     icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
   const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
