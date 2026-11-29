@@ -3,6 +3,8 @@
 /backups/
 /eval/
 *.wav
+# S14 golden clips are synthetic (macOS say), not from the library
+!/rust/golden/encoder/*.wav
 *.mp3
 *.m4a
 *.flac
@@ -29,3 +31,11 @@
 /desktop/dist/
 *.tsbuildinfo
 .DS_Store
+
+# Rust port: made on each computer, or private
+/rust/target/
+/rust/.baseline/
+/rust/.models/
+/rust/.tools/
+/rust/out/
+/rust/ab/private/
