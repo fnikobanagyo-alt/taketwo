@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ChevronDown, FileUp, Info, Loader2, Mic2, Play, RotateCcw, Sparkles, Trash2 } from "lucide-react";
-import { api, ApiError, DEFAULT_VS, fmtDuration, timeAgo, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
+import { api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, timeAgo, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useToast } from "../components/ui";
 import GenerationView from "../components/GenerationView";
+import Strip from "../components/Strip";
 import VoicePreview from "../components/VoicePreview";
 import { go } from "../App";
 
-import { DRAFT_KEY, DRAFT_TITLE_KEY } from "../lib/groups";
+import { DRAFT_KEY, DRAFT_TITLE_KEY, splitName } from "../lib/groups";
 const MAX_WORDS = 10_000;
 // rough wall-clock seconds of rendering (incl. QC) per second of audio, per engine
 const RENDER_FACTOR: Record<string, number> = { "qwen3-tts-1.7b": 1.7, "qwen3-tts-0.6b": 1.1, voxcpm2: 4.5, chatterbox: 1.4, "chatterbox-multilingual": 1.5, "fish-s2-pro": 3, omnivoice: 1.4 };
@@ -23,7 +24,10 @@ export default function SpeechPage({ id }: { id?: string }) {
   const [text, setText] = useState(() => { try { return localStorage.getItem(DRAFT_KEY) ?? ""; } catch { return ""; } });
   const [title, setTitle] = useState(() => { try { return localStorage.getItem(DRAFT_TITLE_KEY) ?? ""; } catch { return ""; } });
   const [showTone, setShowTone] = useState(false);
+  const [showModel, setShowModel] = useState(false);
   const [already, setAlready] = useState<Found | null>(null);
+  const [alreadyPart, setAlreadyPart] = useState<number | null>(null);
+  const [gen, setGen] = useState<Generation | null>(null);
   const [params, setParams] = useState<Record<string, number>>({});
   const [speed, setSpeed] = useState(1);
   const [vs, setVs] = useState<VoiceSettings>(DEFAULT_VS);
@@ -57,6 +61,23 @@ export default function SpeechPage({ id }: { id?: string }) {
     }, 600);
     return () => clearTimeout(t);
   }, [text, profileId]);
+  useEffect(() => {
+    setAlreadyPart(null);
+    if (already?.outcome === "needs_listen") api.generation(already.id).then((g) => setAlreadyPart(g.review?.[0]?.part ?? null)).catch(() => {});
+  }, [already]);
+  // the narration started here, followed while it speaks so the footer can show its parts
+  useEffect(() => {
+    setGen(null);
+    if (!genId) return;
+    let alive = true, t: number;
+    const tick = () => api.generation(genId).then((g) => {
+      if (!alive) return;
+      setGen(g);
+      if (g.job || g.status === "running" || g.status === "queued") t = window.setTimeout(tick, 1500);
+    }).catch(() => { if (alive) t = window.setTimeout(tick, 3000); });
+    tick();
+    return () => { alive = false; clearTimeout(t); };
+  }, [genId]);
   useEffect(() => setParams({}), [engineId]);
   // voice settings are remembered per voice, like ElevenLabs
   useEffect(() => {
@@ -76,9 +97,12 @@ export default function SpeechPage({ id }: { id?: string }) {
   const renderSec = audioSec * (RENDER_FACTOR[engineId] ?? 2);
   const parts = Math.max(1, Math.ceil(text.length / (settings?.max_chunk_chars ?? 220)));
   const over = words > MAX_WORDS;
+  const running = !!gen && (!!gen.job || gen.status === "running" || gen.status === "queued");
+  const parts_ = gen?.chunks ?? [];
+  const doneParts = parts_.filter((c) => c.status === "ok" || c.status === "flagged").length;
 
   const start = useCallback(async () => {
-    if (!profile || !engine || !text.trim() || over) return;
+    if (!profile || !engine || !text.trim() || over || running) return;
     setBusy(true);
     try {
       const g = await api.generate({ profile_id: profile.id, text, title: title.trim() || undefined, engine: engine.id, language: profile.language, params, speed, voice_settings: vs });
@@ -97,7 +121,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     } finally {
       setBusy(false);
     }
-  }, [profile, engine, text, title, over, params, speed, vs, toast]);
+  }, [profile, engine, text, title, over, running, params, speed, vs, toast]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); start(); } };
@@ -126,21 +150,26 @@ export default function SpeechPage({ id }: { id?: string }) {
     );
 
   const voiceOptions = (profiles ?? []).map((p) => ({
-    value: p.id, label: p.name, hint: p.description || `${Math.round(p.usable_speech_seconds ?? 0)}s clean speech`,
-    icon: <VoiceOrb seed={p.id} size={24} />, trailing: <VoicePreview profile={p} size={24} />,
+    value: p.id, label: splitName(p.name).name, hint: splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`,
+    icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
   const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
 
+  const delivery = (profile?.variants?.find((v) => v.index === profile.active_variant) ?? profile?.variants?.[0])?.delivery ?? "balanced";
+  const wpm = Math.round((profile?.speech_rate_wps ?? 2.6) * 60);
+  const said = already ? new Date(already.created * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+  const attempts = settings?.max_attempts ?? 4;
+
   return (
-    <div className="flex min-h-full">
+    <div className="-mt-3 flex min-h-full flex-1 text-[13.5px] leading-[1.45]">
       {/* ---------------------------------------------------------- editor */}
-      <div className="min-w-0 flex-1 px-10 pb-16 pt-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h1 className="display text-[34px] leading-none">Text to <em className="ember-ink">Speech</em></h1>
-          <div className="flex gap-1">
+      <div className="flex min-w-0 max-w-[840px] flex-1 flex-col px-10 pb-8 pt-9 max-[1260px]:pr-7">
+        <div className="flex items-end justify-between gap-6">
+          <h1 className="display text-[36px] leading-[1.1]">Text to <em>Speech</em></h1>
+          <div className="flex gap-2">
             <input ref={fileRef} type="file" accept=".txt,.md,.markdown,.srt,text/*" className="hidden" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
             <button className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}><FileUp size={14} /> Import script</button>
-            <button className="btn btn-ghost btn-sm" disabled={!text && !title} onClick={() => {
+            <button className="btn btn-ghost btn-sm" disabled={running || (!text && !title)} onClick={() => {
               const was = { text, title };
               setText(""); setTitle("");
               toast("Script cleared", "info", { action: { label: "Undo", run: () => { setText(was.text); setTitle(was.title); } } });
@@ -149,20 +178,23 @@ export default function SpeechPage({ id }: { id?: string }) {
         </div>
 
         <div
-          className={`card relative flex flex-col overflow-hidden transition focus-within:border-[var(--focus)] focus-within:ring-4 focus-within:ring-accent-soft ${drag ? "border-accent ring-4 ring-accent-soft" : ""}`}
+          className={`sheet mt-6 flex flex-1 flex-col rounded-[14px] border bg-surface shadow-soft ${drag ? "border-accent" : "border-line"}`}
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); }}
         >
-          <label htmlFor="script-title" className="sr-only">Title</label>
-          <input id="script-title" className="w-full border-b border-line bg-transparent px-7 pb-3 pt-5 text-[18px] font-medium text-fg outline-none placeholder:text-fg-3"
-            placeholder="Title (optional): how this narration is named in History" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+          <div className="flex h-[52px] items-center gap-3 border-b border-line px-[22px]">
+            <label htmlFor="script-title" className="text-[12.5px] font-medium text-fg-2">Title</label>
+            <input id="script-title" className="h-full min-w-0 flex-1 bg-transparent focus-visible:!outline-none text-[15px] font-medium text-fg placeholder:font-normal placeholder:text-fg-3"
+              placeholder="Optional. Uses the first words if you leave it empty." value={title} maxLength={120} readOnly={running} onChange={(e) => setTitle(e.target.value)} />
+          </div>
           <label htmlFor="script-text" className="sr-only">Script</label>
           <textarea
             id="script-text"
-            className="min-h-[46vh] w-full flex-1 resize-none bg-transparent px-7 pb-4 pt-6 text-[16px] leading-[1.75] text-fg outline-none placeholder:text-fg-3"
-            placeholder={"Paste or drop your script here. Up to 10,000 words.\n\nLong scripts are split at sentence boundaries, and every part is checked for silence gaps, glitches, wrong words and voice drift before it goes into the final audio."}
+            className="block min-h-[300px] w-full flex-1 resize-none bg-transparent focus-visible:!outline-none px-[22px] pb-4 pt-5 text-[16px] leading-[1.65] text-fg placeholder:text-fg-3"
+            placeholder="Paste or drop your script here. Up to 10,000 words."
             value={text}
+            readOnly={running}
             onChange={(e) => setText(e.target.value)}
             onPaste={(e) => {
               const pasted = e.clipboardData.getData("text/plain");
@@ -175,35 +207,48 @@ export default function SpeechPage({ id }: { id?: string }) {
               toast(`Joined ${joined} line break${joined > 1 ? "s" : ""} that split sentences (from the copied text), so there are no odd pauses.`, "info");
             }}
           />
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface-2/50 px-5 py-3">
-            {profile && (
-              <div className="flex items-center gap-2 text-[13px]">
-                <VoiceOrb seed={profile.id} size={22} active={busy} />
-                <span className="font-medium">{profile.name}</span>
-                <VoicePreview profile={profile} size={22} />
-              </div>
-            )}
-            <WordMeter words={words} />
-            <span className="text-[12.5px] text-fg-3">{words ? <>≈ {fmtDuration(audioSec)} audio · {parts} {parts === 1 ? "part" : "parts"} · renders in ~{fmtDuration(renderSec)}</> : "Paste a script to see length and render time"}</span>
-            <div className="ml-auto flex items-center gap-3">
-              {over && <span className="flex items-center gap-1 text-[12.5px] text-danger-ink"><AlertTriangle size={13} /> Over 10,000 words: split into parts</span>}
-              <button className="btn btn-ember ember btn-lg" disabled={!text.trim() || !profile || busy || over} onClick={start}>
-                {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Narrate
-                <span className="kbd ml-1 border-[#1a0f07]/40">⌘↵</span>
-              </button>
+          {already && !running && (
+            <div className={`mx-3.5 mb-3.5 flex items-center gap-2.5 rounded-[10px] border py-[9px] pl-3 pr-[9px] text-[13px] ${alreadyPart ? "border-warn/40 bg-warn/[0.08]" : "border-line bg-surface-2"}`} role="status">
+              {alreadyPart && <TriangleAlert size={16} aria-hidden="true" className="shrink-0 text-warn-ink" />}
+              <span className="flex-1">You narrated this on {said} in {already.voice}.{alreadyPart ? <> <b>Part {alreadyPart} still needs review.</b></> : ""}</span>
+              <button className="btn btn-secondary btn-sm" onClick={() => go({ page: "history", id: already.id })}>{alreadyPart ? `Review part ${alreadyPart}` : "Open it"}</button>
             </div>
+          )}
+          <div className="flex min-h-16 flex-wrap items-center gap-x-[18px] gap-y-2.5 border-t border-line py-3 pl-[22px] pr-3.5 text-[13px] text-fg-2">
+            {running ? <>
+              <Strip parts={parts_.map((c) => c.dur ?? 1)} done={doneParts - 1} cur={gen?.status === "running" && doneParts < parts_.length ? doneParts : -1} />
+              <span className="tabular-nums" role="status">
+                Speaking part {Math.min(doneParts + 1, parts_.length || 1)} of {parts_.length || 1}
+                {parts_[doneParts]?.attempts?.length ? ` · take ${parts_[doneParts].attempts!.length + 1}` : ""}{gen?.eta ? ` · about ${fmtTime(gen.eta)} left` : ""}
+              </span>
+              <div className="ml-auto flex items-center gap-3">
+                <button className="btn btn-secondary" onClick={async () => { try { await api.cancel(genId!); } catch (e) { toast((e as Error).message, "error"); } }}>Stop</button>
+              </div>
+            </> : <>
+              <span className="tabular-nums"><b className={`font-medium ${over ? "text-danger-ink" : "text-fg"}`}>{words.toLocaleString()}</b> / 10,000 words</span>
+              {over ? <span role="status" className="text-danger-ink">{(words - MAX_WORDS).toLocaleString()} words over the limit. Split it into two narrations.</span>
+                : <span className="tabular-nums" role="status">{words ? <>About {fmtTime(audioSec)} of audio · {parts} {parts === 1 ? "part" : "parts"} · {fmtTime(renderSec)} to render</> : "Paste a script to see its length and render time."}</span>}
+              <div className="ml-auto flex items-center gap-3">
+                {profile && (
+                  <span className="flex max-w-[190px] items-center gap-[7px] font-medium text-fg">
+                    <VoiceOrb seed={profile.id} size={20} active={busy} />
+                    <span className="truncate" title={profile.name}><span className="sr-only">Voice: </span>{splitName(profile.name).name}</span>
+                  </span>
+                )}
+                <button className="btn btn-ember btn-lg !h-10 !rounded-[11px] !pl-[18px] !pr-4 !text-[14px]" disabled={!text.trim() || !profile || busy || over} onClick={start}>
+                  {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {already ? "Narrate again" : "Narrate"}
+                  <kbd className="key">⌘↵</kbd>
+                </button>
+              </div>
+            </>}
           </div>
         </div>
 
-        {already && (
-          <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-fg-2" role="status">
-            <Info size={14} className="shrink-0 text-ember-ink" />
-            You narrated this script in {already.voice} {timeAgo(already.created)}{already.status === "needs_review" ? " (it needs review)" : ""}.
-            <button className="btn btn-ghost btn-sm" onClick={() => go({ page: "history", id: already.id })}>Open it</button>
-          </p>
-        )}
+        <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
+          Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
+        </p>
         {engine && !engine.downloaded && (
-          <p className="mt-3 text-[12.5px] text-fg-3">{engine.name} downloads once ({engine.size_gb} GB) on first use, then works offline.</p>
+          <p className="mt-3 px-[22px] text-[12.5px] text-fg-3">{engine.name} downloads once ({engine.size_gb} GB) on first use, then works offline.</p>
         )}
 
         <div ref={resultRef} className="scroll-mt-6">
@@ -212,87 +257,93 @@ export default function SpeechPage({ id }: { id?: string }) {
       </div>
 
       {/* ---------------------------------------------------------- side panel */}
-      <aside className="sticky top-0 h-screen w-[330px] shrink-0 overflow-y-auto border-l border-line bg-panel/60 px-5 pb-24 pt-6">
+      <aside aria-label="Narration settings" className="sticky top-0 h-screen w-[328px] shrink-0 overflow-y-auto border-l border-line bg-panel px-5 pb-24 pt-6 max-[1260px]:w-[312px]">
         <div className="mb-5"><Segmented value={tab} onChange={setTab} options={[{ value: "settings", label: "Settings" }, { value: "history", label: "History" }]} /></div>
         {tab === "settings" ? (
-          <div className="space-y-6">
+          <div className="space-y-[22px]">
             <div>
               <span className="label" id="voice-label">Voice</span>
-              <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" />
+              <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
+              {profile && <p className="mt-[7px] text-[12.5px] tabular-nums text-fg-2">{fmtTime(profile.usable_speech_seconds ?? 0)} of clean speech · {delivery} delivery</p>}
             </div>
-            <div>
-              <span className="label">Model</span>
-              <Select value={engineId} options={engineOptions} onChange={setEngineId} label="Model" />
-              {engine && <p className="mt-2 text-[12px] leading-relaxed text-fg-3">{engine.description}</p>}
-            </div>
-            <div className="h-px bg-line" />
-            <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => `${v.toFixed(2)}×`} onChange={setSpeed} left="Slower" right="Faster" />
-            <div className="rounded-xl border border-line">
-              <button className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left" aria-expanded={showTone} aria-controls="tone" onClick={() => setShowTone((x) => !x)}>
-                <span className="min-w-0">
-                  <span className="block whitespace-nowrap text-[13px] font-medium">Delivery &amp; tone</span>
-                  <span className="mt-0.5 block text-[12px] leading-snug text-fg-2">
-                    {pct(vs.stability)} stable · {pct(vs.similarity)} similar{vs.style ? ` · style ${pct(vs.style)}` : ""}{vs.mic_match ? " · mic match" : ""}{vs.studio_finish ? " · studio finish" : ""}
-                  </span>
-                </span>
-                <ChevronDown size={14} className={`shrink-0 transition ${showTone ? "rotate-180" : ""}`} />
-              </button>
-              {showTone && (
-                <div id="tone" className="space-y-6 border-t border-line p-3.5">
-              <SliderRow label="Stability" value={vs.stability} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ stability: v })} left="More variable" right="More stable"
-                help="Lower gives a livelier, more varied read. Higher keeps every line even and consistent." />
-              <SliderRow label="Similarity" value={vs.similarity} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ similarity: v })} left="Low" right="High"
-                help={`Every part must match the voice fingerprint by at least ${Math.round((0.7 + 0.2 * vs.similarity) * 100)}% or it is re-recorded.`} />
-              <SliderRow label="Style exaggeration" value={vs.style} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ style: v })} left="None" right="Exaggerated"
-                help={styleHelp(vs.style, profile, engineId)} />
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-[13px] font-medium">Mic match</div>
-                  <p className="mt-0.5 text-[12px] leading-snug text-fg-3">EQ the result to the tone of the original recording (warmth, presence, air), so it sounds like the same mic.</p>
+            <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => <><b className="font-medium text-fg">{v.toFixed(2)}×</b> · about {Math.round(wpm * v)} wpm</>} onChange={setSpeed} left="Slower" mid="1.00×" right="Faster" />
+            <Disclosure id="tone" title="Delivery & tone" open={showTone} onToggle={() => setShowTone((x) => !x)}
+              summary={`${pct(vs.stability)} stable · ${pct(vs.similarity)} similar${vs.style ? ` · style ${pct(vs.style)}` : ""}${vs.mic_match ? " · mic match" : ""}${vs.studio_finish ? " · studio finish" : ""}`}>
+              <div className="space-y-[18px]">
+                <SliderRow label="Stability" value={vs.stability} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ stability: v })} left="More variable" right="More stable"
+                  help="Lower gives a livelier, more varied read. Higher keeps every line even and consistent." />
+                <SliderRow label="Similarity" value={vs.similarity} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ similarity: v })} left="Low" right="High"
+                  help={`Every part must match the voice fingerprint by at least ${Math.round((0.7 + 0.2 * vs.similarity) * 100)}% or it is re-recorded.`} />
+                <SliderRow label="Style exaggeration" value={vs.style} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ style: v })} left="None" right="Exaggerated"
+                  help={styleHelp(vs.style, profile, engineId)} />
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-[13px] font-medium">Mic match</div>
+                    <p className="mt-0.5 text-[12.5px] leading-snug text-fg-2">EQ the result to the tone of the original recording (warmth, presence, air), so it sounds like the same mic.</p>
+                  </div>
+                  <Switch on={vs.mic_match} onChange={(v) => updateVs({ mic_match: v })} label="Mic match" />
                 </div>
-                <Switch on={vs.mic_match} onChange={(v) => updateVs({ mic_match: v })} label="Mic match" />
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-[13px] font-medium">Studio finish</div>
+                    <p className="mt-0.5 text-[12.5px] leading-snug text-fg-2">Broadcast polish: rumble cut, de-essing and gentle compression for an even, radio-ready voice.</p>
+                  </div>
+                  <Switch on={vs.studio_finish} onChange={(v) => updateVs({ studio_finish: v })} label="Studio finish" />
+                </div>
+                {profile && !profile.studio && (
+                  <button onClick={() => go({ page: "voices", id: profile.id })} className="w-full rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-3 text-left text-[12.5px] leading-snug text-fg-2 transition hover:border-accent">
+                    <span className="font-medium text-fg">Hearing echo or a robotic edge?</span> This voice was cloned from the raw recording. Restore it to studio quality on its voice page →
+                  </button>
+                )}
               </div>
-              <div className="flex items-start justify-between gap-4">
+            </Disclosure>
+            <Disclosure id="model" title="Model" open={showModel} onToggle={() => setShowModel((x) => !x)}
+              summary={engine ? `${engine.name}${engine.recommended ? " · recommended" : ""}` : "Choose a model"}>
+              <div className="space-y-[18px]">
                 <div>
-                  <div className="text-[13px] font-medium">Studio finish</div>
-                  <p className="mt-0.5 text-[12px] leading-snug text-fg-3">Broadcast polish: rumble cut, de-essing and gentle compression for an even, radio-ready voice.</p>
+                  <label className="label" id="model-label">Model</label>
+                  <Select value={engineId} options={engineOptions} onChange={setEngineId} label="Model" />
+                  {engine && <p className="mt-2 text-[12.5px] leading-relaxed text-fg-2">{engine.description}</p>}
                 </div>
-                <Switch on={vs.studio_finish} onChange={(v) => updateVs({ studio_finish: v })} label="Studio finish" />
-              </div>
-              {profile && !profile.studio && (
-                <button onClick={() => go({ page: "voices", id: profile.id })} className="w-full rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-3 text-left text-[12px] leading-snug text-fg-2 transition hover:border-accent">
-                  <span className="font-medium text-fg">Hearing echo or a robotic edge?</span> This voice was cloned from the raw recording. Restore it to studio quality on its voice page →
-                </button>
-              )}
-                </div>
-              )}
-            </div>
-            <button className="btn btn-ghost btn-sm -ml-2" onClick={() => { setParams({}); setSpeed(1); updateVs(DEFAULT_VS); }}><RotateCcw size={13} /> Reset to defaults</button>
-            {engine && engine.params.length > 0 && (
-              <div className="rounded-xl border border-line">
-                <button className="flex w-full items-center justify-between px-3.5 py-2.5 text-[12.5px] text-fg-2" onClick={() => setShowAdv((x) => !x)}>
-                  Advanced model controls <ChevronDown size={14} className={`transition ${showAdv ? "rotate-180" : ""}`} />
-                </button>
-                {showAdv && (
-                  <div className="space-y-4 border-t border-line p-3.5">
-                    <p className="text-[12px] text-fg-3">Only change these to override the sliders above.</p>
-                    {engine.params.map((p) => (
-                      <SliderRow key={p.key} label={p.label} value={params[p.key] ?? p.default} min={p.min} max={p.max} step={p.step}
-                        fmt={(v) => (Number.isInteger(p.step) ? String(v) : v.toFixed(2)) + (params[p.key] == null ? " · auto" : "")}
-                        onChange={(v) => setParams({ ...params, [p.key]: v })} />
-                    ))}
+                {engine && engine.params.length > 0 && (
+                  <div>
+                    <button className="btn btn-secondary btn-sm" aria-expanded={showAdv} onClick={() => setShowAdv((x) => !x)}>Advanced model controls <ChevronDown size={13} className={`transition ${showAdv ? "rotate-180" : ""}`} /></button>
+                    {showAdv && (
+                      <div className="mt-3 space-y-4">
+                        <p className="text-[12.5px] text-fg-2">Only change these to override the sliders above.</p>
+                        {engine.params.map((p) => (
+                          <SliderRow key={p.key} label={p.label} value={params[p.key] ?? p.default} min={p.min} max={p.max} step={p.step}
+                            fmt={(v) => (Number.isInteger(p.step) ? String(v) : v.toFixed(2)) + (params[p.key] == null ? " · auto" : "")}
+                            onChange={(v) => setParams({ ...params, [p.key]: v })} />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
-            )}
-            <div className="rounded-xl border border-line bg-surface p-3.5 text-[12px] leading-relaxed text-fg-3">
-              Every part is checked: up to {settings?.max_attempts ?? 4} takes, ≤ {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off endings, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}.
-            </div>
+            </Disclosure>
+            <button className="btn btn-ghost btn-sm -ml-2.5" onClick={() => { setParams({}); setSpeed(1); updateVs(DEFAULT_VS); }}><RotateCcw size={13} /> Reset to defaults</button>
           </div>
         ) : (
           <SideHistory onOpen={setGenId} />
         )}
       </aside>
+    </div>
+  );
+}
+
+/** A collapsed section whose summary line shows the current values. */
+function Disclosure({ id, title, summary, open, onToggle, children }: { id: string; title: string; summary: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <div className="rounded-[11px] border border-line bg-surface">
+      <button className="flex w-full items-center gap-2.5 rounded-[11px] px-3 py-2.5 text-left" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        <span className="min-w-0 flex-1">
+          <b className="block text-[13px] font-medium">{title}</b>
+          <small className="mt-px block text-[12.5px] text-fg-2">{summary}</small>
+        </span>
+        <ChevronDown size={15} className={`shrink-0 text-fg-2 transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div id={id} className="border-t border-line px-3 pb-4 pt-3.5">{children}</div>}
     </div>
   );
 }
@@ -333,31 +384,16 @@ export function unwrapLines(t: string): { text: string; joined: number } {
   return { text: blocks.filter(Boolean).join("\n\n"), joined };
 }
 
-function WordMeter({ words }: { words: number }) {
-  const p = Math.min(1, words / MAX_WORDS);
-  const r = 7, c = 2 * Math.PI * r;
-  return (
-    <div className="flex items-center gap-2 text-[12.5px]" title="Words per narration (limit 10,000)">
-      <svg width="18" height="18" viewBox="0 0 18 18" className="-rotate-90">
-        <circle cx="9" cy="9" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="2.5" />
-        <circle cx="9" cy="9" r={r} fill="none" stroke={p >= 1 ? "var(--danger)" : "var(--accent)"} strokeWidth="2.5" strokeDasharray={c} strokeDashoffset={c * (1 - p)} strokeLinecap="round" />
-      </svg>
-      <span className={`font-mono tabular-nums ${words > MAX_WORDS ? "text-danger-ink" : "text-fg-2"}`}>{words.toLocaleString()}</span>
-      <span className="text-fg-3">/ 10,000 words</span>
-    </div>
-  );
-}
-
-function SliderRow({ label, value, min, max, step, fmt, onChange, help, left, right }: { label: string; value: number; min: number; max: number; step: number; fmt: (v: number) => string; onChange: (v: number) => void; help?: string; left?: string; right?: string }) {
+function SliderRow({ label, value, min, max, step, fmt, onChange, help, left, mid, right }: { label: string; value: number; min: number; max: number; step: number; fmt: (v: number) => ReactNode; onChange: (v: number) => void; help?: string; left?: string; mid?: string; right?: string }) {
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between">
         <span className="text-[13px] font-medium">{label}</span>
-        <span className="font-mono text-[12px] text-fg-2">{fmt(value)}</span>
+        <span className="text-[12.5px] tabular-nums text-fg-2">{fmt(value)}</span>
       </div>
-      <Slider value={value} min={min} max={max} step={step} onChange={onChange} />
-      {(left || right) && <div className="flex justify-between text-[12px] text-fg-3"><span>{left}</span><span>{right}</span></div>}
-      {help && <p className="mt-1 text-[12px] leading-snug text-fg-3">{help}</p>}
+      <Slider label={label} value={value} min={min} max={max} step={step} onChange={onChange} />
+      {(left || right) && <div className="flex justify-between text-[12px] text-fg-3"><span>{left}</span>{mid && <span>{mid}</span>}<span>{right}</span></div>}
+      {help && <p className="mt-1 text-[12.5px] leading-snug text-fg-2">{help}</p>}
     </div>
   );
 }

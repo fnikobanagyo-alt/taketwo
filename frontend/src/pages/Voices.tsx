@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowLeft, ArrowRight, AudioWaveform, Check, Circle, FileAudio, Loader2, Mic2, Plus, RefreshCw, Search, Sparkles, Square, Trash2, Upload, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioWaveform, Check, Circle, Ellipsis, FileAudio, Loader2, Mic2, Plus, RefreshCw, Search, Sparkles, Square, Trash2, Upload, Wand2 } from "lucide-react";
 import { api, fmtTime, LANGS, timeAgo, type Profile } from "../api";
+import { narrationCounts, splitName } from "../lib/groups";
 import VoiceOrb from "../lib/orb";
 import Player from "../components/Player";
-import { Empty, InlineEdit, PageHeader, Progress, Select, Slider, Switch, useConfirm, useToast } from "../components/ui";
+import { Empty, InlineEdit, Modal, PageHeader, Progress, Select, Slider, Switch, useConfirm, useOutside, useToast } from "../components/ui";
 import { go } from "../App";
 import VoicePreview from "../components/VoicePreview";
 
 const MAX_SECONDS = 300;
+const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
 
 export default function VoicesPage({ id }: { id?: string }) {
   if (id === "new") return <NewVoice />;
@@ -17,15 +19,29 @@ export default function VoicesPage({ id }: { id?: string }) {
 
 // ------------------------------------------------------------------ list
 
+type SortKey = "name" | "delivery" | "wpm" | "s" | "uses" | "created";
+const COLS: { k: SortKey; t: string; opt?: boolean; r?: boolean; desc?: boolean }[] = [
+  { k: "name", t: "Voice" }, { k: "delivery", t: "Delivery", opt: true }, { k: "wpm", t: "Pace", r: true, desc: true },
+  { k: "s", t: "Clean speech", r: true, desc: true }, { k: "uses", t: "Narrations", r: true, desc: true }, { k: "created", t: "Added", opt: true, r: true, desc: true },
+];
+const deliveryOf = (p: Profile) => (p.variants?.find((v) => v.index === p.active_variant) ?? p.variants?.[0])?.delivery ?? "";
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const addedOn = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
 function VoiceList() {
   const toast = useToast();
   const [ask, confirmDialog] = useConfirm();
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
+  const [uses, setUses] = useState<Map<string, number>>(new Map());
   const [q, setQ] = useState("");
+  const [kind, setKind] = useState<"all" | "cloned" | "designed">("all");
+  const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "uses", dir: -1 });
+  const [renaming, setRenaming] = useState<Profile | null>(null);
   const [version, setVersion] = useState(0);
   const [upBusy, setUpBusy] = useState(false);
   const [poke, setPoke] = useState(0);
   useEffect(() => { api.pipelineVersion().then((v) => setVersion(v.version)).catch(() => {}); }, []);
+  useEffect(() => { api.generations().then((g) => setUses(narrationCounts(g))).catch(() => {}); }, []);
   useEffect(() => {
     let alive = true;
     let t: number;
@@ -51,16 +67,35 @@ function VoiceList() {
     toast(`Deleted ${p.name}`);
     setPoke((n) => n + 1);
   };
-  const list = (profiles ?? []).filter((p) => (p.name + " " + (p.description ?? "")).toLowerCase().includes(q.toLowerCase()));
+
+  const all = profiles ?? [];
+  const kinds = { all: all.length, cloned: all.filter((p) => !p.designed).length, designed: all.filter((p) => p.designed).length };
+  const val = (p: Profile): string | number => {
+    switch (sort.k) {
+      case "name": return splitName(p.name).name.toLowerCase();
+      case "delivery": return deliveryOf(p);
+      case "wpm": return (p.speech_rate_wps ?? 0) * 60;
+      case "s": return p.usable_speech_seconds ?? 0;
+      case "uses": return uses.get(p.id) ?? 0;
+      default: return p.created;
+    }
+  };
+  const needle = q.trim().toLowerCase();
+  const list = all
+    .filter((p) => kind === "all" || (kind === "designed") === !!p.designed)
+    .filter((p) => !needle || `${p.name} ${p.description ?? ""}`.toLowerCase().includes(needle))
+    .sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * sort.dir || (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0));
+  const langs = [...new Set(all.map((p) => p.language))];
+  const tally = list.length === all.length ? `${plural(all.length, "voice")}${langs.length === 1 ? `, all ${LANGS[langs[0]] ?? langs[0]}` : ""}` : `${list.length} of ${all.length} voices`;
 
   return (
-    <div className="mx-auto max-w-6xl px-10 pb-16 pt-6">
+    <div className="max-w-[1180px] px-10 pb-16 pt-6 text-[13.5px] leading-[1.45]">
       {confirmDialog}
       <PageHeader
         title="Your" accent="voices"
-        subtitle="Every voice is learned from up to 5 minutes of audio: transcribed, fingerprinted and checked against every line it speaks."
+        subtitle="Clean speech is how much usable audio a voice was learned from, up to 5:00. Pace is how fast it naturally reads."
         actions={<>
-          <button className="btn btn-secondary" onClick={() => go({ page: "design" })}><Wand2 size={15} /> Design</button>
+          <button className="btn btn-secondary" onClick={() => go({ page: "design" })}><Wand2 size={15} /> Design a voice</button>
           <button className="btn btn-primary" onClick={() => go({ page: "voices", id: "new" })}><Plus size={15} /> Clone a voice</button>
         </>}
       />
@@ -69,19 +104,13 @@ function VoiceList() {
           <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(500px 200px at 0% 0%, var(--accent-soft), transparent 70%)" }} />
           <div className="relative max-w-2xl">
             <div className="flex items-center gap-2 text-[14px] font-semibold"><Sparkles size={15} className="text-ember-ink" /> {outdated.length} voice{outdated.length > 1 ? "s" : ""} can be updated</div>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-fg-3">
+            <p className="mt-1 text-[12.5px] leading-relaxed text-fg-2">
               {outdated.map((p) => p.name).join(", ")} {outdated.length > 1 ? "were" : "was"} cloned before the latest improvements: studio restoration, cleaner word endings, delivery tags and clone-spoken previews. Updating re-analyzes each recording and saves it; names, descriptions and model choices are kept.
             </p>
           </div>
           <div className="relative flex items-center gap-4">
-            <button className="btn btn-ember ember" disabled={upBusy} onClick={upgradeAll}>{upBusy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Update all</button>
+            <button className="btn btn-ember" disabled={upBusy} onClick={upgradeAll}>{upBusy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Update all</button>
           </div>
-        </div>
-      )}
-      {profiles && profiles.length > 3 && (
-        <div className="relative mb-5 max-w-sm">
-          <Search size={15} className="absolute left-3 top-3 text-fg-3" />
-          <input className="field !pl-10" placeholder="Search voices" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       )}
       {profiles === null ? (
@@ -89,46 +118,135 @@ function VoiceList() {
       ) : profiles.length === 0 ? (
         <Empty icon={<Mic2 size={22} />} title="No voices yet" body="Clone a voice from a recording, or design a brand-new one from a description."
           action={<button className="btn btn-primary" onClick={() => go({ page: "voices", id: "new" })}><Plus size={15} /> Clone a voice</button>} />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((p) => (
-            <div key={p.id} className="card group relative overflow-hidden p-5 text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-float">
-              <div className="flex items-start justify-between">
-                <VoiceOrb seed={p.id} size={52} active={p.status === "analyzing"} />
-                <div className="flex items-center gap-1.5">
-                  {p.status === "ready" && (p.pipeline_version ?? 0) < version && <span className="chip bg-accent-soft text-ember-ink">Update available</span>}
-                  <StatusChip p={p} />
-                  <button title={`Delete ${p.name}`} aria-label={`Delete ${p.name}`} onClick={() => removeVoice(p)}
-                    className="icon-btn relative z-10 h-7 w-7 hover:!text-danger-ink"><Trash2 size={14} /></button>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-2.5">
-                {/* the name is the card's link; its hit area covers the card, the buttons sit above it */}
-                <button onClick={() => go({ page: "voices", id: p.id })} className="truncate text-left text-[15px] font-semibold after:absolute after:inset-0 after:content-['']">{p.name}</button>
-                <span className="relative z-10"><VoicePreview profile={p} size={26} /></span>
-              </div>
-              <div className="mt-1 line-clamp-2 min-h-[36px] text-[12.5px] leading-relaxed text-fg-3">
-                {p.description || (p.status === "ready" ? `${Math.round(p.usable_speech_seconds ?? 0)}s of clean speech · ${Math.round((p.speech_rate_wps ?? 0) * 60)} wpm` : "Analyzing the recording…")}
-              </div>
-              <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12px] text-fg-3">
-                <span>{LANGS[p.language] ?? p.language}{p.designed ? " · designed" : " · cloned"}</span>
-                <span>{timeAgo(p.created)}</span>
-              </div>
-            </div>
-          ))}
-          <button onClick={() => go({ page: "voices", id: "new" })} className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong text-fg-3 transition hover:border-accent hover:text-fg">
-            <Plus size={20} /><span className="text-[13px]">Clone a new voice</span>
-          </button>
+      ) : (<>
+        <div className="mb-3.5 mt-[26px] flex flex-wrap items-center gap-3">
+          <div className="relative w-[300px] max-[860px]:w-full">
+            <Search size={15} className="pointer-events-none absolute left-3 top-[10px] text-fg-3" />
+            <input className="field !pl-9" type="search" placeholder="Search voices" aria-label="Search voices" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <div className="inline-flex rounded-[10px] bg-surface-3 p-0.5" role="group" aria-label="Kind of voice">
+            {(["all", "cloned", "designed"] as const).map((k) => (
+              <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-[11px] text-[12.5px] ${kind === k ? "bg-surface font-medium text-fg shadow-[0_1px_2px_rgba(40,25,10,0.1)]" : "text-fg-2 hover:text-fg"}`}>
+                {cap(k)} <span className={`tabular-nums ${kind === k ? "text-fg-2" : "text-fg-3"}`}>{kinds[k]}</span>
+              </button>
+            ))}
+          </div>
+          <span className="ml-auto text-[12.5px] tabular-nums text-fg-2" role="status">{tally}</span>
         </div>
+        <table className="vt">
+          <thead>
+            <tr>
+              {COLS.map((c) => {
+                const on = sort.k === c.k;
+                return (
+                  <th key={c.k} scope="col" className={`${c.r ? "r" : ""}${c.opt ? " opt" : ""}`} aria-sort={on ? (sort.dir > 0 ? "ascending" : "descending") : undefined}>
+                    <button onClick={() => setSort({ k: c.k, dir: on ? (-sort.dir as 1 | -1) : c.desc ? -1 : 1 })}>
+                      {c.t}{on && sort.dir > 0 ? <ArrowUp size={12} className="dir" /> : <ArrowDown size={12} className="dir" />}
+                    </button>
+                  </th>
+                );
+              })}
+              <th scope="col"><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((p) => <VoiceRow key={p.id} p={p} uses={uses.get(p.id) ?? 0} onRename={() => setRenaming(p)} onDelete={() => removeVoice(p)} />)}
+            {!list.length && (
+              <tr><td colSpan={7} className="!h-auto px-[18px] py-10 text-center text-fg-2" style={{ maxWidth: "none" }}>
+                No voice matches “{q}”. <button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setKind("all"); }}>Clear search</button>
+              </td></tr>
+            )}
+          </tbody>
+        </table>
+      </>)}
+      <RenameVoice p={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); setPoke((n) => n + 1); }} />
+    </div>
+  );
+}
+
+function VoiceRow({ p, uses, onRename, onDelete }: { p: Profile; uses: number; onRename: () => void; onDelete: () => void }) {
+  const ready = p.status === "ready";
+  const n = splitName(p.name, p.description);
+  const d = deliveryOf(p);
+  return (
+    <tr>
+      <td>
+        <div className="flex min-w-0 items-center gap-3">
+          <VoiceOrb seed={p.id} size={32} active={p.status === "analyzing"} />
+          <div className="min-w-0 overflow-hidden text-ellipsis">
+            <button className="inline-block min-w-6 truncate align-top font-medium leading-6 hover:underline hover:underline-offset-[3px]" title={n.name} onClick={() => go({ page: "voices", id: p.id })}>{n.name}</button>
+            {p.designed && <span className="ml-2 rounded-[5px] bg-surface-2 px-1.5 py-px text-[12px] text-fg-2">Designed</span>}
+            {ready ? (n.desc && <div className="-mt-[3px] overflow-hidden text-ellipsis text-[12.5px] text-fg-2" title={n.desc}>{n.desc}</div>)
+              : p.status === "error" ? <div className="-mt-[3px] overflow-hidden text-ellipsis text-[12.5px] text-fg-2" title={p.error}><span className="chip mr-1.5 bg-danger/12 text-danger-ink">Couldn't learn this voice</span>{p.error}</div>
+              : <div className="-mt-[3px] text-[12.5px]"><span className="chip bg-accent-soft text-ember-ink"><Loader2 size={11} className="mr-1 animate-spin" /> Analyzing the recording…</span></div>}
+          </div>
+        </div>
+      </td>
+      <td className="opt">{ready ? cap(d) : ""}</td>
+      <td className="r tabular-nums">{ready ? `${Math.round((p.speech_rate_wps ?? 0) * 60)} wpm` : ""}</td>
+      <td className="r tabular-nums">{ready ? fmtTime(p.usable_speech_seconds ?? 0) : ""}</td>
+      <td className={`r tabular-nums${uses || !ready ? "" : " muted"}`}>{ready ? uses || "None yet" : ""}</td>
+      <td className="r opt tabular-nums">{addedOn(p.created)}</td>
+      <td>
+        <div className="flex items-center justify-end gap-1">
+          {ready && <VoicePreview profile={p} size={30} />}
+          {ready && <button className="btn btn-link btn-sm" aria-label={`Use ${n.name}`} onClick={() => go({ page: "speech", id: p.id })}>Use</button>}
+          {p.status === "error" && <button className="btn btn-link btn-sm" onClick={() => go({ page: "voices", id: "new" })}>Try another recording</button>}
+          <RowMenu label={`More for ${n.name}`} items={[
+            { label: "Open voice", run: () => go({ page: "voices", id: p.id }) },
+            ...(ready ? [{ label: "Rename", run: onRename }] : []),
+            { label: "Delete voice…", run: onDelete, danger: true },
+          ]} />
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+/** A small action menu: closes on Escape, on a choice, and when focus or a click leaves it. */
+function RowMenu({ label, items }: { label: string; items: { label: string; run: () => void; danger?: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  useOutside(box, useCallback(() => setOpen(false), []));
+  useEffect(() => { if (open) box.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus(); }, [open]);
+  return (
+    <div ref={box} className="relative"
+      onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); btn.current?.focus(); } }}
+      onBlur={(e) => { if (open && e.relatedTarget && !box.current?.contains(e.relatedTarget as Node)) setOpen(false); }}>
+      <button ref={btn} className={`icon-btn ${open ? "!bg-surface-2 !text-fg" : ""}`} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Ellipsis size={16} /></button>
+      {open && (
+        <ul role="menu" className="absolute right-0 top-[34px] z-10 min-w-[168px] rounded-[11px] border border-line-strong bg-surface p-[5px] shadow-float">
+          {items.map((it) => (
+            <li key={it.label} role="none">
+              <button role="menuitem" className={`flex h-8 w-full items-center rounded-[7px] px-2.5 text-left hover:bg-surface-2 ${it.danger ? "text-danger-ink" : ""}`} onClick={() => { setOpen(false); it.run(); }}>{it.label}</button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
 }
 
-function StatusChip({ p }: { p: Profile }) {
-  if (p.status === "ready") return <span className="chip bg-ok/12 text-ok-ink"><Check size={11} /> Ready</span>;
-  if (p.status === "error") return <span className="chip bg-danger/12 text-danger-ink">Error</span>;
-  return <span className="chip bg-accent-soft text-ember-ink"><Loader2 size={11} className="animate-spin" /> Analyzing</span>;
+function RenameVoice({ p, onClose, onSaved }: { p: Profile | null; onClose: () => void; onSaved: () => void }) {
+  const toast = useToast();
+  const [name, setName] = useState("");
+  useEffect(() => { if (p) setName(p.name); }, [p]);
+  const save = async () => {
+    if (!p || !name.trim()) return;
+    try { await api.patchProfile(p.id, { name: name.trim() }); onSaved(); } catch (e) { toast((e as Error).message, "error"); }
+  };
+  return (
+    <Modal open={!!p} onClose={onClose} title="Rename voice">
+      <label className="label" htmlFor="rename-voice">Name</label>
+      <input id="rename-voice" className="field" autoFocus value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+      <div className="mt-6 flex justify-end gap-2">
+        <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" disabled={!name.trim()} onClick={save}>Save</button>
+      </div>
+    </Modal>
+  );
 }
 
 // ------------------------------------------------------------------ new voice
@@ -244,7 +362,7 @@ function NewVoice() {
           </div>
         )}
       </div>
-      <button className="btn btn-ember ember btn-lg mt-6 w-full" disabled={!file || busy} onClick={submit}>
+      <button className="btn btn-ember btn-lg mt-6 w-full" disabled={!file || busy} onClick={submit}>
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />} Analyze & clone voice
       </button>
     </div>
@@ -383,7 +501,7 @@ function VoiceDetail({ id }: { id: string }) {
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2">
               <span className="eyebrow">{p.designed ? "Designed voice" : "Cloned voice"} · {LANGS[p.language] ?? p.language}</span>
-              {p.studio && <span className="chip ember text-[#1a0f07]"><Sparkles size={10} /> Studio restored</span>}
+              {p.studio && <span className="chip chip-ember text-[#1a0f07]"><Sparkles size={10} /> Studio restored</span>}
             </div>
             <div className="flex items-center gap-3">
               <VoicePreview profile={p} size={38} />
@@ -470,7 +588,7 @@ function VoiceDetail({ id }: { id: string }) {
                         {v.delivery && <DeliveryChip d={v.delivery} />}
                         <span className="text-[12px] text-fg-3">{fmtTime(v.start)}–{fmtTime(v.end)} · {v.duration.toFixed(1)}s · quality {Math.round(Math.min(1, v.score / 1.3) * 100)}</span>
                       </div>
-                      {on ? <span className="chip ember text-[#1a0f07]">In use</span> : <button className="btn btn-secondary btn-sm" onClick={() => patch({ active_variant: v.index }, `Now using option ${v.index + 1}`)}>Use this clip</button>}
+                      {on ? <span className="chip chip-ember text-[#1a0f07]">In use</span> : <button className="btn btn-secondary btn-sm" onClick={() => patch({ active_variant: v.index }, `Now using option ${v.index + 1}`)}>Use this clip</button>}
                     </div>
                     <Player src={api.profileAudio(p.id, v.file)} height={34} compact />
                     <p className="mt-3 text-[12.5px] leading-relaxed text-fg-2">“{p.ref_text_override?.[String(v.index)] || v.text}”</p>
@@ -543,7 +661,7 @@ function StudioPanel({ p, onRun }: { p: Profile; onRun: (studio: boolean) => voi
           Clones copy the room and mic along with the voice, which can sound echoey or robotic. Studio restoration removes echo and noise and rebuilds crisp detail before cloning.
         </p>
       </div>
-      <button className="btn btn-ember ember" onClick={() => onRun(true)}><Sparkles size={15} /> Restore to studio quality</button>
+      <button className="btn btn-ember" onClick={() => onRun(true)}><Sparkles size={15} /> Restore to studio quality</button>
     </section>
   );
 }

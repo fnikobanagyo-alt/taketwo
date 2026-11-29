@@ -5,6 +5,7 @@ import { PlayerProvider, usePlayer } from "./lib/player";
 import { Progress, ToastProvider, useToast } from "./components/ui";
 import { onThemeChange } from "./lib/theme";
 import { Logo } from "./lib/logo";
+import { groupByScript } from "./lib/groups";
 import { UpdateCard } from "./components/UpdateCard";
 import HomePage from "./pages/Home";
 import SpeechPage from "./pages/Speech";
@@ -91,7 +92,7 @@ function Shell() {
       <Sidebar route={route} />
       <main className="app-main relative min-w-0 flex-1 overflow-y-auto" style={{ paddingBottom: track ? 76 : 0 }}>
         <div className="top-drag drag sticky top-0 z-30 h-3 w-full" />
-        <div key={route.page + (route.id ?? "") + themeKey} className="animate-rise">
+        <div key={route.page + (route.id ?? "") + themeKey} className={`animate-rise${route.page === "speech" ? " flex min-h-full flex-col" : ""}`}>
           {route.page === "home" && <HomePage />}
           {route.page === "speech" && <SpeechPage id={route.id} />}
           {route.page === "voices" && <VoicesPage id={route.id} />}
@@ -106,7 +107,21 @@ function Shell() {
   );
 }
 
+/** Scripts whose latest narration needs review, for the badge on History. Home tells us when a decision changes it. */
+function useReviewCount(page: Page) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const load = () => api.generations().then((g) => setN(groupByScript(g).filter((x) => x.latest.outcome === "needs_listen").length)).catch(() => {});
+    load();
+    const t = setInterval(load, 15000);
+    window.addEventListener("tt-review", load);
+    return () => { clearInterval(t); window.removeEventListener("tt-review", load); };
+  }, [page]);
+  return n;
+}
+
 function Sidebar({ route }: { route: Route }) {
+  const review = useReviewCount(route.page);
   const desktop = !!window.vfDesktop?.isDesktop;
   return (
     <aside className="app-sidebar grain relative flex w-[232px] shrink-0 flex-col border-r border-line bg-panel">
@@ -115,7 +130,7 @@ function Sidebar({ route }: { route: Route }) {
         <div className="wordmark text-[20px] leading-none" aria-label="TakeTwo">Take<em>Two</em></div>
       </div>
 
-      <button onClick={() => go({ page: "speech" })} className="btn btn-ember ember no-drag mx-4 mb-4 h-10">
+      <button onClick={() => go({ page: "speech" })} className="btn btn-ember no-drag mx-4 mb-4 h-10">
         <Sparkles size={15} /> New narration
       </button>
 
@@ -130,6 +145,9 @@ function Sidebar({ route }: { route: Route }) {
                   <NavItem key={page} on={on} onClick={() => go({ page })}>
                     <Icon size={16} strokeWidth={on ? 2.2 : 1.8} className={on ? "text-ember-ink" : ""} />
                     {label}
+                    {page === "history" && review > 0 && (
+                      <span className="ml-auto h-5 rounded-full bg-warn/[0.14] px-[7px] text-[12px] font-semibold leading-5 tabular-nums text-warn-ink" aria-label={`${review} need review`}>{review}</span>
+                    )}
                   </NavItem>
                 );
               })}

@@ -35,6 +35,11 @@
   --ok-ink: #117a4f;
   --warn-ink: #945600;
   --danger-ink: #b92c2c;
+  --seg-line: #8f877f; /* outline of a passed part and slider tracks: 3:1+ on the surface */
+  --on-warn: #1b1815;
+  /* the main button: one warm ember, lit from above */
+  --ember-fill: linear-gradient(180deg, #ff9a52 0%, #f26b1d 100%);
+  --ember-glow: 0 1px 2px rgba(120, 40, 0, 0.22), 0 6px 14px -8px rgba(242, 107, 29, 0.7);
   --focus: var(--ember-ink);
   color-scheme: light;
 }
@@ -63,6 +68,10 @@
   --ok-ink: var(--ok);
   --warn-ink: var(--warn);
   --danger-ink: var(--danger);
+  --seg-line: #7a7269;
+  --on-warn: #0b0a09;
+  --ember-fill: linear-gradient(180deg, #ffa766 0%, #ff8a3d 100%);
+  --ember-glow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -10px rgba(255, 138, 61, 0.65);
   --focus: var(--accent);
   color-scheme: dark;
 }
@@ -93,6 +102,8 @@
   --color-warn-ink: var(--warn-ink);
   --color-danger-ink: var(--danger-ink);
   --color-ember-ink: var(--ember-ink);
+  --color-seg-line: var(--seg-line);
+  --color-on-warn: var(--on-warn);
   --shadow-soft: var(--shadow);
   --shadow-float: var(--shadow-lg);
 }
@@ -110,7 +121,7 @@ body {
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
-textarea, input, select { outline: none; }
+
 
 /* desktop (Electron) window chrome */
 .drag { -webkit-app-region: drag; }
@@ -121,6 +132,7 @@ html.desktop .app-sidebar { background: color-mix(in srgb, var(--panel) 72%, tra
 html.desktop .app-main { background: var(--bg); }
 
 /* ------------------------------------------------------------------ signature */
+/* progress bars and selected-option marks (not buttons) keep the original sweep */
 .ember { background-image: linear-gradient(135deg, #ffc061 0%, #ff7a2f 48%, #e4486e 100%); }
 .grain::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
@@ -158,8 +170,13 @@ html.desktop .app-main { background: var(--bg); }
 .btn-lg { height: 44px; padding: 0 20px; font-size: 14.5px; border-radius: 12px; }
 .btn-primary { background: var(--invert); color: var(--invert-fg); }
 .btn-primary:hover:not(:disabled) { opacity: 0.88; }
-.btn-ember { color: #1a0f07; font-weight: 600; box-shadow: 0 6px 20px -6px rgba(255, 110, 50, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-.btn-ember:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 10px 28px -6px rgba(255, 110, 50, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-ember { background: var(--ember-fill); color: #1a0f07; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--ember-glow); }
+.btn-ember:hover:not(:disabled) { filter: brightness(1.07); }
+.btn-ember:disabled { background: var(--surface-3); color: var(--fg-3); box-shadow: none; opacity: 1; }
+/* ember text means "this does something": the quiet action in a row of many */
+.chip-ember { background: var(--ember-fill); }
+.btn-link { color: var(--ember-ink); font-weight: 550; }
+.btn-link:hover:not(:disabled) { background: var(--accent-soft); }
 .btn-secondary { background: var(--surface); border: 1px solid var(--line-strong); color: var(--fg); }
 .btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
 .btn-ghost { color: var(--fg-2); }
@@ -179,7 +196,7 @@ html.desktop .app-main { background: var(--bg); }
 }
 textarea.field { height: auto; padding: 10px 12px; line-height: 1.6; }
 .field::placeholder { color: var(--fg-3); }
-.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 10px; }
 .label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: var(--fg-2); }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
 .chip {
@@ -192,10 +209,10 @@ textarea.field { height: auto; padding: 10px 12px; line-height: 1.6; }
 }
 
 /* range slider */
-input[type="range"].slider { appearance: none; width: 100%; height: 20px; background: transparent; }
+input[type="range"].slider { appearance: none; width: 100%; height: 24px; background: transparent; }
 input[type="range"].slider::-webkit-slider-runnable-track {
   height: 4px; border-radius: 4px;
-  background: linear-gradient(to right, var(--fg) 0 var(--p, 50%), var(--surface-3) var(--p, 50%) 100%);
+  background: linear-gradient(to right, var(--fg) 0 var(--p, 50%), var(--seg-line) var(--p, 50%) 100%);
 }
 input[type="range"].slider::-webkit-slider-thumb {
   appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--surface);
@@ -204,16 +221,61 @@ input[type="range"].slider::-webkit-slider-thumb {
 input[type="range"].slider:active::-webkit-slider-thumb { transform: scale(1.15); }
 
 /* switch */
-.switch { position: relative; width: 36px; height: 21px; border-radius: 999px; background: var(--surface-3); transition: background 0.2s; flex-shrink: 0; }
+.switch { position: relative; width: 38px; height: 24px; border-radius: 999px; background: var(--seg-line); transition: background 0.2s; flex-shrink: 0; }
 .switch[data-on="true"] { background: var(--fg); }
 .switch::after {
-  content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 50%;
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
   background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
-.switch[data-on="true"]::after { transform: translateX(15px); background: var(--invert-fg); }
+.switch[data-on="true"]::after { transform: translateX(14px); background: var(--invert-fg); }
 html.desktop .top-drag { height: 30px; margin-bottom: -18px; background: linear-gradient(var(--bg) 55%, transparent); }
+
+/* The script as its parts, in order and to scale. Hollow: passed. Amber: needs review. Ember: being spoken. */
+.strip { display: flex; gap: 2px; height: 10px; }
+.strip > * { display: block; min-width: 4px; padding: 0; border: 1px solid var(--seg-line); border-radius: 3px; position: relative; overflow: hidden; }
+.strip .f { background: var(--warn); border-color: var(--warn); }
+.strip .d { background: var(--seg-line); }
+.strip .cur { background: var(--accent); border-color: var(--accent); }
+.strip.big { height: 34px; gap: 3px; }
+.strip.big > * { border-radius: 6px; background: var(--surface-2); }
+.strip.big > .f { background: var(--warn); }
+.strip.big > .d { background: color-mix(in srgb, var(--seg-line) 45%, var(--surface)); }
+.strip.big > .cur { background: var(--accent); }
+.strip.big button:hover { background: var(--surface-2); }
+.strip.big button.f:hover { background: var(--warn); filter: brightness(1.06); }
+.strip.big b { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 550; color: var(--fg-2); }
+.strip.big .f b { color: var(--on-warn); }
+.strip.big .d b { color: var(--fg); }
+.strip.big .cur b { color: #1a0f07; }
+.strip .playing::after, .strip .cur::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--fg) 26%, transparent); transform-origin: left; animation: sweep var(--secs, 4s) linear forwards; }
+.strip .cur::after { background: color-mix(in srgb, var(--surface) 30%, transparent); animation-iteration-count: infinite; }
+@keyframes sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+kbd.key { font: inherit; font-size: 12px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+.btn-ember kbd.key { border-color: color-mix(in srgb, #1a0f07 35%, transparent); background: transparent; color: inherit; }
+.btn:disabled kbd.key { border-color: transparent; }
+.strip.big { overflow-x: auto; }
+.strip.big > button { min-width: 24px; } /* a part is always a 24px target; very long scripts scroll sideways */
 
 /* nothing loops forever for people who asked for less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ------------------------------------------------------------------ voices table */
+.vt { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.vt th { height: 38px; padding: 0 14px; text-align: left; font-size: 12.5px; font-weight: 500; color: var(--fg-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.vt td { height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.vt tr:last-child td { border-bottom: 0; }
+.vt tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+/* the voice column takes what is left and truncates, so the table never grows wider than the window */
+.vt th:first-child, .vt td:first-child { padding-left: 18px; width: 100%; max-width: 0; }
+.vt .r { text-align: right; }
+.vt th button { display: inline-flex; align-items: center; gap: 4px; height: 26px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; font-weight: 500; }
+.vt th button:hover { color: var(--fg); background: var(--surface-2); }
+.vt th[aria-sort] button { color: var(--fg); font-weight: 600; }
+.vt .dir { opacity: 0; }
+.vt th[aria-sort] .dir { opacity: 1; }
+.vt .muted { color: var(--fg-3); }
+@media (max-width: 1260px) { .vt .opt { display: none; } }
+.sheet:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }

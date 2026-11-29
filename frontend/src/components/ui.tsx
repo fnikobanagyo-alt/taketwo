@@ -5,7 +5,7 @@ import { Check, ChevronDown, Pencil, X } from "lucide-react";
 export function PageHeader({ title, accent, subtitle, actions }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0 flex-1">
         <h1 className="display text-[40px] leading-[1.05] text-fg">
           {title} {accent && <em className="ember-ink">{accent}</em>}
         </h1>
@@ -17,11 +17,11 @@ export function PageHeader({ title, accent, subtitle, actions }: { title: string
 }
 
 // ------------------------------------------------------------------ slider
-export function Slider({ value, min, max, step, onChange, onCommit }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; onCommit?: (v: number) => void }) {
+export function Slider({ value, min, max, step, onChange, onCommit, label }: { label?: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; onCommit?: (v: number) => void }) {
   const p = ((value - min) / (max - min)) * 100;
   return (
     <input
-      type="range" className="slider" min={min} max={max} step={step} value={value}
+      type="range" className="slider" aria-label={label} min={min} max={max} step={step} value={value}
       style={{ ["--p" as string]: `${p}%` }}
       onChange={(e) => onChange(+e.target.value)}
       onPointerUp={(e) => onCommit?.(+(e.target as HTMLInputElement).value)}

@@ -77,7 +77,7 @@ export default function DesignPage() {
           </div>
         </details>
         <div className="mt-6 flex items-center gap-3">
-          <button className="btn btn-ember ember btn-lg" disabled={desc.trim().length < 8 || !!running} onClick={run}>
+          <button className="btn btn-ember btn-lg" disabled={desc.trim().length < 8 || !!running} onClick={run}>
             {running ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />} Design voices
           </button>
           <span className="text-[12px] text-fg-3">First use downloads the voice designer (3.1 GB).</span>
