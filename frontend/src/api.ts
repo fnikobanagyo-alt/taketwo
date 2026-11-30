@@ -3,7 +3,7 @@ export type Param = { key: string; label: string; default: number; min: number; 
 export type Engine = {
   id: string; name: string; repo: string; family: string; description: string; license: string; size_gb: number;
   languages: string[]; needs_ref_text: boolean; recommended: boolean; params: Param[]; custom: boolean;
-  downloaded: boolean; loaded: boolean; download?: { status: string; error?: string } | null; kind: "clone" | "design";
+  downloaded: boolean; loaded: boolean; download?: { status: string; error?: string } | null; kind: "clone" | "design"; follows_direction?: boolean;
 };
 export type Variant = { index: number; file: string; start: number; end: number; duration: number; score: number; text: string; expressiveness?: number; delivery?: "expressive" | "balanced" | "calm"; pitch_range?: number };
 export type VoiceSettings = { stability: number; similarity: number; style: number; mic_match: boolean; studio_finish: boolean };
@@ -32,6 +32,7 @@ export type Generation = {
   flagged?: number[]; retries?: number; render_seconds?: number; created: number; updated: number; job?: Job | null;
   title?: string; favorite?: boolean; speed?: number; voice_settings?: VoiceSettings; mic_eq?: number[] | null; final_scan?: { checked: number; attempted?: number[]; fixed: number[]; remaining?: number[] }; timeline?: { i: number; start: number; end: number }[];
   audio_rev?: number;
+  direction?: string; direction_warnings?: string[];
   queue?: { ahead: number; waiting_for: string[] };
   duplicate_notice?: { count: number; last: number } | null;
   /** Once done: "clean", or "needs_listen" when any part is doubtful. "done" alone never means every part passed. */
@@ -127,7 +128,7 @@ export const api = {
   integrations: () => req<{ script_found: boolean; apps: { id: string; name: string; connected: boolean; how: string; setup: string }[] }>("GET", "/api/integrations"),
   profileAudio: (id: string, name: string) => `/api/profiles/${id}/audio/${name}`,
 
-  generate: (body: { profile_id: string; text: string; title?: string; engine?: string; language?: string; params?: Record<string, number>; speed?: number; voice_settings?: VoiceSettings }) =>
+  generate: (body: { profile_id: string; text: string; title?: string; engine?: string; language?: string; params?: Record<string, number>; speed?: number; voice_settings?: VoiceSettings; direction?: string }) =>
     req<Generation>("POST", "/api/generations", body),
   generations: () => req<Generation[]>("GET", "/api/generations"),
   generation: (id: string) => req<Generation>("GET", `/api/generations/${id}`),

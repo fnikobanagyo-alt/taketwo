@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
+import { ChevronDown, Drama, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
 import { accentOf, api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
-import { Empty, Segmented, Select, Slider, Switch, useToast } from "../components/ui";
+import { Empty, Segmented, Select, Slider, Switch, useOutside, useToast } from "../components/ui";
 import GenerationView from "../components/GenerationView";
 import Strip from "../components/Strip";
 import VoicePreview from "../components/VoicePreview";
@@ -13,6 +13,50 @@ import { DRAFT_KEY, DRAFT_TITLE_KEY, splitName } from "../lib/groups";
 const MAX_WORDS = 10_000;
 // rough wall-clock seconds of rendering (incl. QC) per second of audio, per engine
 const RENDER_FACTOR: Record<string, number> = { "qwen3-tts-1.7b": 1.7, "qwen3-tts-0.6b": 1.1, voxcpm2: 4.5, chatterbox: 1.4, "chatterbox-multilingual": 1.5, "fish-s2-pro": 3, omnivoice: 1.4 };
+
+// Direction tags the engine understands (mirror of backend/app/direction.py)
+const TAGS: [string, string][] = [
+  ["whispers", "Whispered, breathy"], ["softly", "Soft and gentle"], ["excited", "Energetic, upbeat"], ["happy", "Smiling"],
+  ["sad", "Subdued"], ["angry", "Intense"], ["serious", "Firm"], ["calm", "Unhurried"], ["laughing", "Laughing as it speaks"],
+  ["fast", "A little faster"], ["slow", "Slower, deliberate"], ["pause", "A short silence (0.8 s)"], ["long pause", "A long silence (1.6 s)"],
+];
+const TAG_RE = new RegExp(`\\[\\s*(${TAGS.map((t) => t[0]).join("|")})\\s*\\]`, "i");
+
+function DirectionMenu({ disabled, onPick }: { disabled: boolean; onPick: (tag: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useOutside(ref, () => setOpen(false));
+  const items = () => [...(list.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? [])];
+  const move = (d: number) => { const els = items(); const at = els.indexOf(document.activeElement as HTMLButtonElement); els[(at + d + els.length) % els.length]?.focus(); };
+  useEffect(() => { if (open) requestAnimationFrame(() => items()[0]?.focus()); }, [open]);
+  const close = () => { setOpen(false); trigger.current?.focus(); };
+  return (
+    <div ref={ref} className="relative">
+      <button ref={trigger} type="button" className="btn btn-ghost btn-sm" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}><Drama size={14} /> Direction</button>
+      {open && (
+        <div ref={list} role="menu" aria-label="Direction tags"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") { e.preventDefault(); close(); }
+            else if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+            else if (e.key === "Tab") setOpen(false);
+          }}
+          className="animate-rise absolute right-0 z-50 mt-1.5 w-[300px] rounded-xl border border-line-strong bg-surface p-1.5 shadow-float">
+          <p className="px-2.5 pb-1.5 pt-1 text-[12px] leading-snug text-fg-3">Use sparingly. Tags work on models that follow direction (VoxCPM2).</p>
+          {TAGS.map(([tag, help]) => (
+            <button key={tag} type="button" role="menuitem" onClick={() => { onPick(tag); close(); }}
+              className="flex w-full items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition hover:bg-surface-2">
+              <code className="shrink-0 text-fg">[{tag}]</code><span className="min-w-0 truncate text-[12px] text-fg-3">{help}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function SpeechPage({ id }: { id?: string }) {
   const toast = useToast();
@@ -25,6 +69,7 @@ export default function SpeechPage({ id }: { id?: string }) {
   const catalog = useLanguages();
   const [text, setText] = useState(() => { try { return localStorage.getItem(DRAFT_KEY) ?? ""; } catch { return ""; } });
   const [title, setTitle] = useState(() => { try { return localStorage.getItem(DRAFT_TITLE_KEY) ?? ""; } catch { return ""; } });
+  const [direction, setDirection] = useState("");
   const [showTone, setShowTone] = useState(false);
   const [showModel, setShowModel] = useState(false);
   const [already, setAlready] = useState<Found | null>(null);
@@ -39,6 +84,7 @@ export default function SpeechPage({ id }: { id?: string }) {
   const [tab, setTab] = useState<"settings" | "history">("settings");
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const scriptRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -99,6 +145,15 @@ export default function SpeechPage({ id }: { id?: string }) {
   const language = lang || voiceLang;
   const langWord = langName(language);
   const speaks = (e: Engine) => e.languages.includes(language);
+  const directed = TAG_RE.test(text) || !!direction.trim();
+  const director = engines.find((e) => e.follows_direction && e.id === "voxcpm2") ?? engines.find((e) => e.follows_direction);
+  const insertTag = (tag: string) => {
+    const el = scriptRef.current;
+    const at = el?.selectionStart ?? text.length, to = el?.selectionEnd ?? at;
+    const ins = `[${tag}] `;
+    setText(text.slice(0, at) + ins + text.slice(to));
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + ins.length, at + ins.length); });
+  };
   // a downloaded model that speaks it, else the smallest that does
   const suggestion = engines.filter(speaks).sort((a, b) => Number(b.downloaded) - Number(a.downloaded) || a.size_gb - b.size_gb)[0];
   const words = useMemo(() => wordCount(text), [text]);
@@ -114,8 +169,9 @@ export default function SpeechPage({ id }: { id?: string }) {
     if (!profile || !engine || !text.trim() || over || running) return;
     setBusy(true);
     try {
-      const g = await api.generate({ profile_id: profile.id, text, title: title.trim() || undefined, engine: engine.id, language, params, speed, voice_settings: vs });
+      const g = await api.generate({ profile_id: profile.id, text, title: title.trim() || undefined, engine: engine.id, language, params, speed, voice_settings: vs, direction: direction.trim() || undefined });
       setGenId(g.id);
+      g.direction_warnings?.forEach((w) => toast(w, "info"));
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (e) {
       const dup = e instanceof ApiError && typeof e.detail === "object" && e.detail ? e.detail.duplicate_of : undefined;
@@ -130,7 +186,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     } finally {
       setBusy(false);
     }
-  }, [profile, engine, language, text, title, over, running, params, speed, vs, toast]);
+  }, [profile, engine, language, text, title, direction, over, running, params, speed, vs, toast]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); start(); } };
@@ -163,7 +219,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     hint: [langName(p.language), accentOf(p), splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`].filter(Boolean).join(" · "),
     icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
-  const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}{!speaks(e) && <span className="text-fg-3"> · doesn't speak {langWord}</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
+  const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}{e.follows_direction && <span className="text-fg-3"> · follows direction</span>}{!speaks(e) && <span className="text-fg-3"> · doesn't speak {langWord}</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
 
   const langOptions = Object.entries({ ...catalog, [language]: catalog[language] ?? langWord }).map(([value, label]) => ({ value, label: value === voiceLang ? `${label} · voice's language` : label }));
   const delivery = (profile?.variants?.find((v) => v.index === profile.active_variant) ?? profile?.variants?.[0])?.delivery ?? "balanced";
@@ -180,6 +236,7 @@ export default function SpeechPage({ id }: { id?: string }) {
           <div className="flex gap-2">
             <input ref={fileRef} type="file" accept=".txt,.md,.markdown,.srt,text/*" className="hidden" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
             <button className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}><FileUp size={14} /> Import script</button>
+            <DirectionMenu disabled={running} onPick={insertTag} />
             <button className="btn btn-ghost btn-sm" disabled={running || (!text && !title)} onClick={() => {
               const was = { text, title };
               setText(""); setTitle("");
@@ -201,6 +258,7 @@ export default function SpeechPage({ id }: { id?: string }) {
           </div>
           <label htmlFor="script-text" className="sr-only">Script</label>
           <textarea
+            ref={scriptRef}
             id="script-text"
             className="block min-h-[300px] w-full flex-1 resize-none bg-transparent focus-visible:!outline-none px-[22px] pb-4 pt-5 text-[16px] leading-[1.65] text-fg placeholder:text-fg-3"
             placeholder="Paste or drop your script here. Up to 10,000 words."
@@ -261,6 +319,12 @@ export default function SpeechPage({ id }: { id?: string }) {
             {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(suggestion.id)}>Use {suggestion.name}</button>}
           </p>
         )}
+        {engine && directed && !engine.follows_direction && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-[22px] text-[12.5px] text-warn-ink" role="status">
+            <span>{engine.name.replace(/ \(.*/, "")} ignores direction.{director ? ` ${director.name.replace(/ \(.*/, "")} follows it${director.downloaded ? "" : ` (${director.size_gb} GB download)`}.` : ""}</span>
+            {director && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(director.id)}>Use {director.name.replace(/ \(.*/, "")}</button>}
+          </p>
+        )}
         <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
           Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
         </p>
@@ -289,6 +353,11 @@ export default function SpeechPage({ id }: { id?: string }) {
               <p className="mt-[7px] text-[12.5px] text-fg-2">The language of the script. It is also the language each take is checked in.</p>
             </div>
             <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => <><b className="font-medium text-fg">{v.toFixed(2)}×</b> · about {Math.round(wpm * v)} wpm</>} onChange={setSpeed} left="Slower" mid="1.00×" right="Faster" />
+            <div>
+              <label className="label" htmlFor="direction-line">Direction</label>
+              <input id="direction-line" className="field w-full" maxLength={80} placeholder="e.g. warm bedtime storyteller, unhurried" value={direction} onChange={(e) => setDirection(e.target.value)} />
+              <p className="mt-[7px] text-[12.5px] text-fg-2">How every part should sound. Only models that follow direction use it.</p>
+            </div>
             <Disclosure id="tone" title="Delivery & tone" open={showTone} onToggle={() => setShowTone((x) => !x)}
               summary={`${pct(vs.stability)} stable · ${pct(vs.similarity)} similar${vs.style ? ` · style ${pct(vs.style)}` : ""}${vs.mic_match ? " · mic match" : ""}${vs.studio_finish ? " · studio finish" : ""}`}>
               <div className="space-y-[18px]">
