@@ -123,8 +123,10 @@ function useReviewCount(page: Page) {
 function Sidebar({ route }: { route: Route }) {
   const review = useReviewCount(route.page);
   const desktop = !!window.vfDesktop?.isDesktop;
+  const { track } = usePlayer();
   return (
-    <aside className="app-sidebar grain relative flex w-[232px] shrink-0 flex-col border-r border-line bg-panel">
+    // the player bar spans the window bottom, so the sidebar's footer moves up with it, as the page does
+    <aside className="app-sidebar grain relative flex w-[232px] shrink-0 flex-col border-r border-line bg-panel" style={{ paddingBottom: track ? 76 : 0 }}>
       <div className={`drag flex items-center gap-2.5 px-5 ${desktop ? "pb-5 pt-12" : "py-5"}`}>
         <Logo size={32} />
         <div className="wordmark text-[20px] leading-none" aria-label="TakeTwo">Take<em>Two</em></div>

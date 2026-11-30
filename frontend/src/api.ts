@@ -10,7 +10,7 @@ export type VoiceSettings = { stability: number; similarity: number; style: numb
 export const DEFAULT_VS: VoiceSettings = { stability: 0.5, similarity: 0.75, style: 0, mic_match: true, studio_finish: true };
 export type Job = { id: string; status: string; progress: number; message: string; error?: string | null; cancel?: boolean };
 export type Profile = {
-  id: string; name: string; language: string; accent?: string; status: "queued" | "analyzing" | "ready" | "error"; error?: string;
+  id: string; name: string; language: string; accent?: string; category?: string; status: "queued" | "analyzing" | "ready" | "error"; error?: string;
   original_file: string; original_duration?: number; truncated?: boolean; duration?: number; snr_db?: number;
   denoised?: boolean; self_similarity?: number; usable_speech_seconds?: number; speech_rate_wps?: number;
   variants?: Variant[]; active_variant?: number; ref_text_override?: Record<string, string>; tips?: string[];
@@ -118,7 +118,7 @@ export const api = {
   profiles: () => req<Profile[]>("GET", "/api/profiles"),
   profile: (id: string) => req<Profile>("GET", `/api/profiles/${id}`),
   createProfile: (fd: FormData) => req<Profile>("POST", "/api/profiles", fd),
-  patchProfile: (id: string, patch: Partial<{ name: string; description: string; active_variant: number; ref_text: string; default_engine: string; accent: string }>) =>
+  patchProfile: (id: string, patch: Partial<{ name: string; description: string; active_variant: number; ref_text: string; default_engine: string; accent: string; category: string }>) =>
     req<Profile>("PATCH", `/api/profiles/${id}`, patch),
   reanalyze: (id: string, denoise: boolean, target_window: number, studio?: boolean, language?: string) => req("POST", `/api/profiles/${id}/reanalyze`, { denoise, target_window, studio, language }),
   deleteProfile: (id: string) => req("DELETE", `/api/profiles/${id}`),
@@ -213,6 +213,24 @@ export function langName(code: string) {
 }
 /** The accent label, only while it fits the voice's language (re-analysing can change that). */
 export const accentOf = (p: Profile) => (p.accent && ACCENTS[p.language]?.includes(p.accent) ? p.accent : "");
+
+/** What a voice is for, in the order the voice picker groups them. */
+export const CATEGORIES = ["Narration", "Educational", "Conversational", "Social Media", "Entertainment", "Advertisement", "Characters"] as const;
+const GUESS: [string, RegExp][] = [
+  ["Narration", /narrat|storytell|documentar|audiobook/i],
+  ["Social Media", /social|viral|short.?form|tiktok|youtube/i],
+  ["Educational", /educat|informative|teach|explain|science|professor|lecture/i],
+  ["Entertainment", /news|radio|sport|announc|host|podcast|entertain/i],
+  ["Advertisement", /advert|commercial|promo/i],
+  ["Characters", /character|cartoon|villain|game/i],
+  ["Conversational", /casual|conversational|friendly|relaxed|chill/i],
+];
+/** The chosen category, else one guessed from the voice's name and description, else "Other". */
+export function categoryOf(p: Profile) {
+  if (p.category && (CATEGORIES as readonly string[]).includes(p.category)) return p.category;
+  const text = `${p.name} ${p.description ?? ""}`;
+  return GUESS.find(([, re]) => re.test(text))?.[0] ?? "Other";
+}
 
 export function wordCount(t: string) {
   return (t.match(/[\p{L}\p{N}']+/gu) ?? []).length;

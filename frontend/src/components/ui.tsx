@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Pencil, X } from "lucide-react";
+import { Check, ChevronDown, Pencil, Search, X } from "lucide-react";
 
 // ------------------------------------------------------------------ page header
 export function PageHeader({ title, accent, subtitle, actions }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -36,10 +36,17 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
 }
 
 // ------------------------------------------------------------------ select (custom popover)
-export type Option = { value: string; label: ReactNode; hint?: ReactNode; icon?: ReactNode; disabled?: boolean; trailing?: ReactNode };
+/** `group` puts a heading above each run of options with the same group; `text` is what search matches when `label` is not a string. */
+export type Option = { value: string; label: ReactNode; hint?: ReactNode; icon?: ReactNode; disabled?: boolean; trailing?: ReactNode; group?: string; text?: string };
 
-export function Select({ value, options, onChange, placeholder, className = "", menuWidth, label }: { value: string; options: Option[]; onChange: (v: string) => void; placeholder?: string; className?: string; menuWidth?: number; label?: string }) {
+const words = (o: Option) => [o.text ?? o.label, o.hint, o.group].filter((x) => typeof x === "string").join(" ").toLowerCase();
+
+export function Select({ value, options, onChange, placeholder, className = "", menuWidth, label, searchable }: { value: string; options: Option[]; onChange: (v: string) => void; placeholder?: string; className?: string; menuWidth?: number; label?: string; searchable?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? options.filter((o) => words(o).includes(needle)) : options;
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -51,7 +58,7 @@ export function Select({ value, options, onChange, placeholder, className = "", 
     const at = els.indexOf(document.activeElement as HTMLButtonElement);
     els[at < 0 ? Math.max(0, els.findIndex((e) => e.dataset.value === value)) : (at + d + els.length) % els.length]?.focus();
   };
-  useEffect(() => { if (open) requestAnimationFrame(() => focusOpt(0)); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setQ(""); requestAnimationFrame(() => (searchable ? search.current?.focus() : focusOpt(0))); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => { setOpen(false); trigger.current?.focus(); };
   return (
     <div ref={ref} className={`relative ${className}`}>
@@ -67,16 +74,27 @@ export function Select({ value, options, onChange, placeholder, className = "", 
         <ChevronDown size={15} aria-hidden="true" className={`pointer-events-none shrink-0 text-fg-3 transition ${open ? "rotate-180" : ""}`} />
       </div>
       {open && (
-        <div ref={list} id={id} role="listbox" aria-label={label}
+        <div
           onKeyDown={(e) => {
             if (e.key === "Escape") { e.preventDefault(); close(); }
             else if (e.key === "ArrowDown") { e.preventDefault(); focusOpt(1); }
             else if (e.key === "ArrowUp") { e.preventDefault(); focusOpt(-1); }
             else if (e.key === "Tab") setOpen(false);
           }}
-          className="animate-rise absolute left-0 z-50 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 shadow-float" style={{ width: menuWidth ?? "100%" }}>
-          {options.map((o) => (
-            <div key={o.value} className={`flex items-center gap-1 rounded-lg transition hover:bg-surface-2 ${o.value === value ? "bg-surface-2" : ""}`}>
+          className="animate-rise absolute left-0 z-50 mt-1.5 rounded-xl border border-line-strong bg-surface p-1.5 shadow-float" style={{ width: menuWidth ?? "100%" }}>
+          {searchable && (
+            <label className="mb-1 flex h-9 items-center gap-2 rounded-lg bg-surface-2 px-2.5 text-[13px]">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-fg-3" />
+              <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label={`Search ${label ?? "options"}`} aria-controls={id}
+                onKeyDown={(e) => { const first = shown.find((o) => !o.disabled); if (e.key === "Enter" && first) { e.preventDefault(); onChange(first.value); close(); } }}
+                className="min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-3" />
+            </label>
+          )}
+          <div ref={list} id={id} role="listbox" aria-label={label} className="max-h-80 overflow-y-auto">
+          {shown.length === 0 && <div className="px-2.5 py-2 text-[13px] text-fg-3">No matches</div>}
+          {shown.map((o, i) => (<div key={o.value}>
+            {o.group && o.group !== shown[i - 1]?.group && <div role="presentation" className="eyebrow px-2.5 pb-1 pt-2.5">{o.group}</div>}
+            <div className={`flex items-center gap-1 rounded-lg transition hover:bg-surface-2 ${o.value === value ? "bg-surface-2" : ""}`}>
               <button type="button" role="option" aria-selected={o.value === value} data-value={o.value} disabled={o.disabled}
                 onClick={() => { onChange(o.value); close(); }}
                 className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] disabled:opacity-40">
@@ -89,7 +107,8 @@ export function Select({ value, options, onChange, placeholder, className = "", 
               </button>
               {o.trailing && <span className="pr-1.5">{o.trailing}</span>}
             </div>
-          ))}
+          </div>))}
+          </div>
         </div>
       )}
     </div>

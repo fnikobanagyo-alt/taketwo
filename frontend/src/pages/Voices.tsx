@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioWaveform, Check, Circle, Ellipsis, FileAudio, Loader2, Mic2, Plus, RefreshCw, Search, Sparkles, Square, Trash2, Upload, Wand2 } from "lucide-react";
-import { ACCENTS, accentOf, api, fmtTime, langName, timeAgo, useLanguages, type Engine, type Profile } from "../api";
+import { ACCENTS, accentOf, api, CATEGORIES, categoryOf, fmtTime, langName, timeAgo, useLanguages, type Engine, type Profile } from "../api";
 import { narrationCounts, splitName } from "../lib/groups";
 import VoiceOrb from "../lib/orb";
 import Player from "../components/Player";
@@ -93,7 +93,7 @@ function VoiceList() {
   const list = all
     .filter((p) => kind === "all" || (kind === "designed") === !!p.designed)
     .filter((p) => !lang || p.language === lang)
-    .filter((p) => !needle || `${p.name} ${p.description ?? ""} ${langName(p.language)} ${accentOf(p)}`.toLowerCase().includes(needle))
+    .filter((p) => !needle || `${p.name} ${p.description ?? ""} ${langName(p.language)} ${accentOf(p)} ${categoryOf(p)}`.toLowerCase().includes(needle))
     .sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * sort.dir || (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0));
   const langs = [...new Set(all.map((p) => p.language))];
   const tally = list.length === all.length ? `${plural(all.length, "voice")}${langs.length === 1 && langs[0] ? `, all ${langName(langs[0])}` : ""}` : `${list.length} of ${all.length} voices`;
@@ -585,7 +585,7 @@ function VoiceDetail({ id }: { id: string }) {
         )}
       </div>
 
-      {!busy && <VoiceLanguage p={p} onReanalyze={changeLanguage} onAccent={(accent) => patch({ accent }, "Accent saved")} />}
+      {!busy && <VoiceLanguage p={p} onReanalyze={changeLanguage} onAccent={(accent) => patch({ accent }, "Accent saved")} onCategory={(category) => patch({ category }, "Category saved")} />}
 
       {p.status === "ready" && p.variants && (
         <>
@@ -669,7 +669,7 @@ function VoiceDetail({ id }: { id: string }) {
 }
 
 /** The voice's language and accent. The language changes only by re-analyzing: the transcript is redone in it. */
-function VoiceLanguage({ p, onReanalyze, onAccent }: { p: Profile; onReanalyze: (language: string) => void; onAccent: (accent: string) => void }) {
+function VoiceLanguage({ p, onReanalyze, onAccent, onCategory }: { p: Profile; onReanalyze: (language: string) => void; onAccent: (accent: string) => void; onCategory: (category: string) => void }) {
   const [next, setNext] = useState<string | null>(null);  // null = not changing
   const cat = useLanguages();
   const langOptions = Object.entries(cat).map(([value, label]) => ({ value, label }));
@@ -678,13 +678,13 @@ function VoiceLanguage({ p, onReanalyze, onAccent }: { p: Profile; onReanalyze: 
   const name = langName(p.language);
   const speaks = engines.filter((e) => e.kind !== "design" && e.languages.includes(p.language)).map((e) => e.name);
   return (
-    <section className="card mt-5 p-5" aria-label="Language and accent">
+    <section className="card mt-5 p-5" aria-label="Language, accent and category">
       <div className="flex min-h-[38px] flex-wrap items-center gap-3 text-[13.5px]">
         <span>Language: <b className="font-medium">{name || "Not detected yet"}</b></span>
         {next === null ? (
           <button className="btn btn-ghost btn-sm" onClick={() => setNext(cat[p.language] ? p.language : "")}>Change</button>
         ) : (<>
-          <Select label="New language" className="w-48" value={next} onChange={setNext} options={[{ value: "", label: "Detect again" }, ...langOptions]} />
+          <Select label="New language" searchable className="w-48" value={next} onChange={setNext} options={[{ value: "", label: "Detect again" }, ...langOptions]} />
           <button className="btn btn-primary btn-sm" onClick={() => { setNext(null); onReanalyze(next); }}><RefreshCw size={13} /> {next ? `Re-analyze in ${cat[next]}` : "Re-analyze and detect"}</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setNext(null)}>Cancel</button>
         </>)}
@@ -700,6 +700,12 @@ function VoiceLanguage({ p, onReanalyze, onAccent }: { p: Profile; onReanalyze: 
           <p className="mt-1.5 text-[12px] text-fg-3">A label for finding voices. The accent you hear comes from the recording.</p>
         </div>
       )}
+      <div className="mt-4">
+        <span className="label">Category</span>
+        <Select label="Category" className="w-56" value={CATEGORIES.includes(p.category as never) ? p.category! : ""} onChange={onCategory}
+          options={[{ value: "", label: categoryOf({ ...p, category: "" }) === "Other" ? "Not set" : `Automatic · ${categoryOf({ ...p, category: "" })}` }, ...CATEGORIES.map((c) => ({ value: c, label: c }))]} />
+        <p className="mt-1.5 text-[12px] text-fg-3">What the voice is for. The voice picker on Text to Speech groups voices by it.</p>
+      </div>
     </section>
   );
 }

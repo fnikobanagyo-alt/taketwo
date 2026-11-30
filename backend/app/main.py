@@ -510,10 +510,10 @@ def get_analysis(pid: str):
     return JSONResponse(json.loads(f.read_text()))
 
 
-def _clean_accent(accent: str) -> str:
-    """An accent is a label for finding voices; it never changes the audio."""
+def _clean_accent(accent: str, what: str = "Accent") -> str:
+    """An accent or a category is a label for finding voices; it never changes the audio."""
     if len(accent.strip()) > 40:
-        raise HTTPException(400, "Accent can be at most 40 characters")
+        raise HTTPException(400, f"{what} can be at most 40 characters")
     return accent.strip()
 
 
@@ -524,6 +524,7 @@ class ProfilePatch(BaseModel):
     ref_text: str | None = None
     default_engine: str | None = None
     accent: str | None = None
+    category: str | None = None
 
 
 @app.patch("/api/profiles/{pid}")
@@ -537,6 +538,8 @@ def patch_profile(pid: str, body: ProfilePatch):
         p["description"] = body.description.strip()[:300]
     if body.accent is not None:
         p["accent"] = _clean_accent(body.accent)
+    if body.category is not None:
+        p["category"] = _clean_accent(body.category, "Category")
     stale = False
     if body.active_variant is not None:
         if not 0 <= body.active_variant < len(p.get("variants", [])):

@@ -409,6 +409,8 @@ async fn language_and_accent() {
     assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "Accent can be at most 40 characters"})));
     let r = send(&e.app, "PATCH", &format!("/api/profiles/{pid}"), Some(json!({"accent": " Scottish "}))).await;
     assert_eq!((r.status, json_of(&r)["accent"].as_str()), (200, Some("Scottish")));
+    let r = send(&e.app, "PATCH", &format!("/api/profiles/{pid}"), Some(json!({"category": " Narration "}))).await;
+    assert_eq!((r.status, json_of(&r)["category"].as_str()), (200, Some("Narration")));
     for bad in ["EN", "e", "engl", "e1"] {
         let r = send(&e.app, "POST", &format!("/api/profiles/{pid}/reanalyze"), Some(json!({"language": bad}))).await;
         assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "Language must be a 2 or 3 letter code, or empty to detect it"})), "{bad}");

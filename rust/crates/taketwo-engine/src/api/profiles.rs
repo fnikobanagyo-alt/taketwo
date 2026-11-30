@@ -155,10 +155,10 @@ pub(super) fn missing(name: &str) -> Value {
     json!({"type": "missing", "loc": ["body", name], "msg": "Field required", "input": null})
 }
 
-/// main.py `_clean_accent`: an accent is a label for finding voices; it never changes the audio.
-fn clean_accent(accent: &str) -> Result<String, Response> {
-    let a = py::strip(accent);
-    if py::len(a) > 40 { Err(detail(400, "Accent can be at most 40 characters")) } else { Ok(a.to_string()) }
+/// main.py `_clean_accent`: an accent or a category is a label for finding voices; it never changes the audio.
+fn clean_label(value: &str, what: &str) -> Result<String, Response> {
+    let a = py::strip(value);
+    if py::len(a) > 40 { Err(detail(400, &format!("{what} can be at most 40 characters"))) } else { Ok(a.to_string()) }
 }
 
 /// `POST /api/profiles` (multipart: name, language = "" (detect), accent = "", denoise = false, studio = true, file).
@@ -246,7 +246,7 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
         cleanup(&upload);
         return invalid(errors);
     }
-    let accent = match clean_accent(fields.get("accent").map_or("", String::as_str)) {
+    let accent = match clean_label(fields.get("accent").map_or("", String::as_str), "Accent") {
         Ok(a) => a,
         Err(r) => {
             cleanup(&upload);
@@ -300,7 +300,7 @@ pub(super) async fn get_profile(State(st): St, Path(pid): Path<String>) -> Respo
     }
 }
 
-/// `PATCH /api/profiles/{pid}` (ProfilePatch: name, description, active_variant, ref_text, default_engine, accent).
+/// `PATCH /api/profiles/{pid}` (ProfilePatch: name, description, active_variant, ref_text, default_engine, accent, category).
 pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: Bytes) -> Response {
     let mut f = match Fields::parse(&body) {
         Ok(f) => f,
@@ -315,6 +315,7 @@ pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: 
     let ref_text = f.text("ref_text", false);
     let default_engine = f.text("default_engine", false);
     let accent = f.text("accent", false);
+    let category = f.text("category", false);
     if let Some(r) = finish_422(Vec::new(), Some(&f)) {
         return r;
     }
@@ -333,8 +334,14 @@ pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: 
         p.insert("description".into(), py::strip(&d).chars().take(300).collect::<String>().into());
     }
     if let Some(a) = accent {
-        match clean_accent(&a) {
+        match clean_label(&a, "Accent") {
             Ok(a) => p.insert("accent".into(), a.into()),
+            Err(r) => return r,
+        };
+    }
+    if let Some(c) = category {
+        match clean_label(&c, "Category") {
+            Ok(c) => p.insert("category".into(), c.into()),
             Err(r) => return r,
         };
     }

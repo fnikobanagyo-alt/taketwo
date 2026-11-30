@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Drama, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
-import { accentOf, api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
+import { accentOf, api, CATEGORIES, categoryOf, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useOutside, useToast } from "../components/ui";
@@ -252,8 +252,9 @@ export default function SpeechPage({ id }: { id?: string }) {
       </div>
     );
 
-  const voiceOptions = (profiles ?? []).map((p) => ({
-    value: p.id, label: splitName(p.name).name,
+  const order = (p: Profile) => { const i = (CATEGORIES as readonly string[]).indexOf(categoryOf(p)); return i < 0 ? CATEGORIES.length : i; };
+  const voiceOptions = [...(profiles ?? [])].sort((a, b) => order(a) - order(b)).map((p) => ({
+    value: p.id, label: splitName(p.name).name, text: p.name, group: categoryOf(p),
     hint: [langName(p.language), accentOf(p), splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`].filter(Boolean).join(" · "),
     icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
@@ -381,12 +382,12 @@ export default function SpeechPage({ id }: { id?: string }) {
           <div className="space-y-[22px]">
             <div>
               <span className="label" id="voice-label">Voice</span>
-              <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
+              <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" searchable className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
               {profile && <p className="mt-[7px] text-[12.5px] tabular-nums text-fg-2">{fmtTime(profile.usable_speech_seconds ?? 0)} of clean speech · {delivery} delivery</p>}
             </div>
             <div>
               <span className="label">Language</span>
-              <Select value={language} options={langOptions} onChange={setLang} label="Language" />
+              <Select value={language} options={langOptions} onChange={setLang} label="Language" searchable />
               <p className="mt-[7px] text-[12.5px] text-fg-2">The language of the script, and the language each take is checked in. The voice's own language keeps its recorded accent; another language aims for fluent speech and the accent may shift.</p>
             </div>
             <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => <><b className="font-medium text-fg">{v.toFixed(2)}×</b> · about {Math.round(wpm * v)} wpm</>} onChange={setSpeed} left="Slower" mid="1.00×" right="Faster" />

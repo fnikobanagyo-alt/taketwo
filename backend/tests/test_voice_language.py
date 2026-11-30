@@ -134,6 +134,8 @@ class AccentTests(VoiceCase):
         self.assertEqual(db.get_profile(pid)["accent"], "British")
         self.assertEqual(edit(name="Bea").json()["accent"], "British")  # omitted: untouched
         self.assertEqual(edit(accent="").json()["accent"], "")
+        self.assertEqual(edit(category=" Narration ").json()["category"], "Narration")
+        self.assertEqual(edit(category="x" * 41).json()["detail"], "Category can be at most 40 characters")
 
     def test_patch_never_changes_the_language(self):
         pid = self.clone(language="en").json()["id"]
