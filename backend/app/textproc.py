@@ -75,7 +75,7 @@ def unwrap_lines(t: str) -> str:
 
 
 def split_sentences(paragraph: str) -> list[str]:
-    parts = re.split(r'(?<=[.!?])["\')\]]?\s+(?=["\'(\[]?[A-Za-z0-9])', paragraph)
+    parts = re.split(r'(?<=[.!?])["\')\]]?\s+(?=["\'(\[\uE000-\uE0FF]?[A-Za-z0-9])', paragraph)
     # Re-join false splits after abbreviations / initials.
     out: list[str] = []
     for p in parts:
@@ -146,6 +146,8 @@ def _split_long(sentence: str, max_chars: int) -> list[str]:
 class Chunk:
     text: str
     pause_after: str  # "sentence" | "paragraph" | "end"
+    direction: str | None = None  # how to speak this part (see direction.py)
+    pause_ms: int | None = None  # explicit silence after this part, from a [pause] tag or a mid-sentence direction change
 
 
 def chunk_text(text: str, max_chars: int = 220) -> list[Chunk]:

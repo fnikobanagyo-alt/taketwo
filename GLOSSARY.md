@@ -46,3 +46,7 @@ _Avoid_: Backup, version
 **Accent**:
 A label on a voice, such as British or Mexican, for sorting and finding it. It never changes the audio: the accent you hear comes from the recording.
 _Avoid_: Dialect, style
+
+**Direction**:
+How a part should be spoken (whispers, excited...), from a direction tag in the script or the narration's direction line. Only models that follow direction use it; tags are never spoken.
+_Avoid_: Delivery tag, emotion tag

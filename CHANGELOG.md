@@ -7,6 +7,10 @@ What changed in each version of TakeTwo. The first line under a version is what 
 The first TakeTwo release: review every doubtful part by ear, compare takes, and get told about new versions.
 
 ### Added
+- **Direction tags.** `[whispers]`, `[excited]`, `[pause]` and more in a script, a Direction button on Text to
+  Speech, and an optional Direction line for the whole narration. Followed by VoxCPM2 (a whisper is quiet and
+  breathy, not unvoiced); other models ignore it and TakeTwo says so. Tags are never spoken or captioned. Not yet
+  heard on a real narration.
 - **More narration languages, including Filipino.** A Language control on Text to Speech (it follows the voice
   until you change it), 30 languages in one list for cloning, the voice page and the Voices filter, and each
   model lists the languages it really speaks. When the chosen model doesn't speak the language, TakeTwo says so

@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import catalog, db, engines, languages, pipeline, reference, tools, updates, worker
-from .textproc import clean_text
+from . import direction as dirn
 from .tools import attachment_header
 from .config import APP_VERSION, IDLE_UNLOAD_SECONDS, PIPELINE_VERSION, DESIGNS_DIR, FRONTEND_DIST, GENERATIONS_DIR, MAX_REFERENCE_SECONDS, PROFILES_DIR, TRANSCRIPTS_DIR
 
@@ -712,6 +712,7 @@ class GenRequest(BaseModel):
     speed: float = 1.0
     voice_settings: dict = {}
     title: str | None = None
+    direction: str = ""
 
 
 def _client(request: Request | None) -> str:
@@ -777,7 +778,10 @@ def create_generation(req: GenRequest, request: Request = None):
     words = len(req.text.split())
     if words > MAX_SCRIPT_WORDS:
         raise HTTPException(400, f"Script is {words:,} words. The limit is {MAX_SCRIPT_WORDS:,} per narration; split it into parts.")
-    cleaned = clean_text(req.text, s.get("pronunciations"), s.get("strip_citations", True))
+    line = req.direction.strip()
+    if len(line) > 80 or re.search(r"[()\[\]<>]", line):
+        raise HTTPException(400, "The direction line can be at most 80 characters and cannot hold brackets.")
+    cleaned = dirn.clean(req.text, s.get("pronunciations"), s.get("strip_citations", True))
     with _create_lock:  # check and add in one step, so two quick clicks cannot both get in
         dup = _active_duplicate(p["id"], cleaned)
         if dup:
@@ -790,7 +794,7 @@ def create_generation(req: GenRequest, request: Request = None):
                 "duplicate_of": dup["gid"], "status": dup["status"], "title": dup["title"]})
         try:
             g = pipeline.create_generation(p, req.text, engine, req.language or p.get("language") or "en", req.params, s, req.speed,
-                                           req.voice_settings, title=req.title, source=_client(request))
+                                           req.voice_settings, title=req.title, source=_client(request), direction=line)
         except ValueError as e:
             raise HTTPException(400, str(e))
         job = _submit_generation(g["id"], source="mcp") if g.get("source") == "mcp" else _submit_generation(g["id"])
@@ -816,7 +820,7 @@ def search_generations(q: str = "", voice: str = "", status: str = "", same_scri
     (queued, running, done, needs_review, cancelled, interrupted, error). same_script matches the
     whole script after cleanup, as the Composer's "already narrated" notice does."""
     s = db.get_settings()
-    want = clean_text(same_script, s.get("pronunciations"), s.get("strip_citations", True)).strip() if same_script.strip() else ""
+    want = dirn.clean(same_script, s.get("pronunciations"), s.get("strip_citations", True)).strip() if same_script.strip() else ""
     out = []
     for g in db.list_generations():
         if g.get("deleted_at"):

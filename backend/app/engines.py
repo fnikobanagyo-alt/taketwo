@@ -56,6 +56,7 @@ class EngineSpec:
     params: list[Param] = field(default_factory=list)
     custom: bool = False
     kind: str = "clone"  # clone | design
+    follows_direction: bool = False  # understands a direction (whispers, excited...): see direction.py
 
     def public(self) -> dict:
         d = asdict(self)
@@ -79,12 +80,13 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     ),
     EngineSpec(
         "voxcpm2", "VoxCPM2 (2B, 48 kHz)", "mlx-community/VoxCPM2-8bit", "voxcpm2",
-        "Studio-quality 48 kHz output, very high speaker similarity using reference + continuation cloning. 30 languages.",
+        "Studio-quality 48 kHz output, very high speaker similarity using reference + continuation cloning. 30 languages. Follows direction (whispers, excited...).",
         "Apache-2.0", 3.2, VOXCPM2_LANGS, True, True,
         [
             Param("cfg_value", "Guidance (CFG)", 2.0, 1.0, 4.0, 0.1, "Higher = sticks closer to the reference voice."),
             Param("inference_timesteps", "Diffusion steps", 12, 4, 30, 1, "Higher = cleaner audio, slower."),
         ],
+        follows_direction=True,
     ),
     EngineSpec(
         "qwen3-tts-0.6b", "Qwen3-TTS 0.6B (fast)", "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16", "qwen3",
@@ -113,17 +115,18 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     ),
     EngineSpec(
         "fish-s2-pro", "Fish Audio S2 Pro", "mlx-community/fish-audio-s2-pro-8bit", "fish",
-        "Top-tier expressive cloning with inline [tags] like [whisper] [sigh]. Free for personal / non-commercial use only.",
+        "Top-tier expressive cloning with inline [tags] like [whisper] [sigh]. Free for personal / non-commercial use only. Direction support is experimental (untested here).",
         "Fish Audio Research License (non-commercial)", 6.7, FISH_LANGS, True, False,
         [
             Param("temperature", "Temperature", 0.7, 0.1, 1.2, 0.05),
             Param("top_p", "Top-p", 0.8, 0.5, 1.0, 0.01),
         ],
+        follows_direction=True,
     ),
     EngineSpec(
         "omnivoice", "OmniVoice", "mlx-community/OmniVoice-bf16", "omnivoice",
         "Non-autoregressive engine. Slightly closer voice match in our tests, but its length is fixed before it speaks, so it needs more retakes. 600+ languages.",
-        "Apache-2.0", 1.6, ALL_LANGS, True, False,
+        "CC-BY-NC (non-commercial)", 1.6, ALL_LANGS, True, False,
         [
             Param("num_steps", "Decoding steps", 32, 8, 64, 1),
             Param("guidance_scale", "Guidance", 2.0, 1.0, 4.0, 0.1),
@@ -316,6 +319,19 @@ def synthesis_report() -> dict:
     return dict(_last_synthesis)
 
 
+def apply_direction(fam: str, kw: dict, direction: str | None, ref_wav: Path) -> dict:
+    """Add a direction to one engine's call. Other engines ignore it (the text never holds tags)."""
+    if not direction:
+        return kw
+    if fam == "voxcpm2":
+        # Reference-only mode: with a prompt transcript the "(description)" lands after it and the take is cut short.
+        kw = {k: v for k, v in kw.items() if k not in ("prompt_audio", "prompt_text")}
+        kw.update(text=f"({direction}){kw['text']}", ref_audio=str(ref_wav))
+    elif fam == "fish":
+        kw["instruct"] = direction
+    return kw
+
+
 @worker.phase("synthesis")
 def synthesize(
     engine_id: str,
@@ -326,6 +342,7 @@ def synthesize(
     params: dict,
     seed: int,
     expected_seconds: float,
+    direction: str | None = None,
 ) -> tuple[np.ndarray, int]:
     """One synthesis call for one chunk. Returns (mono float32 audio, sample_rate)."""
     import mlx.core as mx
@@ -382,6 +399,7 @@ def synthesize(
         if "temperature" in p:
             kw["temperature"] = float(p["temperature"])
 
+    kw = apply_direction(fam, kw, direction, ref_wav)
     _last_synthesis.clear()
     if fam == "qwen3":
         from . import qwen_compat

@@ -84,9 +84,18 @@ ditto dist/mac-arm64/TakeTwo.app /Applications/TakeTwo.app
 | Qwen3-TTS 0.6B | Faster |
 | Chatterbox / Multilingual | Very stable, MIT |
 | Fish Audio S2 Pro | Expressive, **non-commercial** licence |
-| OmniVoice | Fixed length, Apache-2.0 |
+| OmniVoice | Fixed length, **non-commercial** model licence (CC-BY-NC) |
 
 Model licences are separate from TakeTwo's. Check the model's page before commercial use.
+
+## Direction tags
+Put a tag in the script to change how the rest of that sentence is spoken: `[whispers]`, `[softly]`, `[excited]`,
+`[happy]`, `[sad]`, `[angry]`, `[serious]`, `[calm]`, `[laughing]`, `[fast]`, `[slow]`. `[pause]` (0.8 s) and
+`[long pause]` (1.6 s) add silence. The **Direction** button on Text to Speech inserts one, and the Direction
+field sets a line for every part ("warm bedtime storyteller"). Tags are never spoken. Only models that follow
+direction use them (VoxCPM2; Fish S2 Pro is untested); the others ignore them, and TakeTwo says so. A
+whisper from VoxCPM2 is quiet and breathy but still voiced, and a directed part may sound less like the
+reference, so voice match and pitch are noted rather than failed for it. Use tags sparingly.
 
 ## Privacy and safety
 - Voices, scripts and audio stay in `data/` on your Mac. Nothing is uploaded. Model downloads and the Models

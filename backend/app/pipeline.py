@@ -35,6 +35,7 @@ from . import worker
 from . import audio as au
 from . import db, delivery, ending_guard, engines, ml, studio
 from .config import GENERATIONS_DIR, PROFILES_DIR
+from . import direction as dirn
 from .textproc import ABBREVIATIONS, chunk_text, clean_text, fix_entities, split_sentences, word_count
 
 
@@ -156,11 +157,15 @@ def _first_word_missing(text: str, heard: str) -> bool:
 
 
 @worker.phase("quality_check")
-def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float, wps: float, s: dict, language: str, noise_max: float = 0.09, transcript: dict | None = None) -> dict:
-    """Score one take. Returns dict with cleaned audio + metrics + issues."""
+def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float, wps: float, s: dict, language: str, noise_max: float = 0.09, transcript: dict | None = None, directed: bool = False) -> dict:
+    """Score one take. Returns dict with cleaned audio + metrics + issues.
+
+    A directed take (whispered, excited...) is meant to sound unlike the voice's normal reading, so
+    voice drift is only recorded under `advisory`, and the score ignores it."""
     issues: list[str] = []
+    advisory: list[str] = []
     if len(a) < sr * 0.3:
-        return {"audio": a, "sr": sr, "issues": ["empty"], "score": 99.0, "wer": 1.0, "sim": 0.0, "max_gap": 0.0, "dur": 0.0}
+        return {"audio": a, "sr": sr, "issues": ["empty"], "score": 99.0, "wer": 1.0, "sim": 0.0, "max_gap": 0.0, "dur": 0.0, "advisory": []}
 
     # --- ASR on the untouched take.
     tr = transcript if transcript is not None else ml.transcribe(a, sr, language=language, words=True)
@@ -227,7 +232,7 @@ def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float,
     sim = ml.cosine(ml.speaker_embedding(a, sr), fp) if dur > 1.0 else self_sim
     rel_sim = sim / max(self_sim, 1e-3)
     if rel_sim < s["min_speaker_similarity"]:
-        issues.append("voice_drift")
+        (advisory if directed else issues).append("voice_drift")
 
     # --- artifacts
     nb = au.noise_bursts(a, sr)
@@ -240,7 +245,7 @@ def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float,
 
     score = (
         4.0 * w
-        + 3.0 * max(0.0, s["min_speaker_similarity"] - rel_sim)
+        + (0.0 if directed else 3.0 * max(0.0, s["min_speaker_similarity"] - rel_sim))
         + (1.5 if "long_silence" in issues else 0)
         + (1.0 if "too_long" in issues or "too_short" in issues else 0)
         + 4.0 * max(0.0, nb - noise_max + 0.09)
@@ -254,7 +259,7 @@ def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float,
     return {
         "audio": a, "sr": sr, "issues": issues, "score": round(float(score), 4), "wer": round(w, 3),
         "sim": round(float(rel_sim), 3), "max_gap": round(rep.max_internal, 2), "dur": round(dur, 2),
-        "gaps": rep.internal_gaps, "heard": tr["text"], "raw_audio": raw_audio, "words": words,
+        "gaps": rep.internal_gaps, "advisory": advisory, "heard": tr["text"], "raw_audio": raw_audio, "words": words,
         "ending": {**end, "raw_duration": raw_dur, "last_word_end": last_word_end},
     }
 
@@ -408,6 +413,7 @@ def render_chunk(gen: dict, ci: int, profile: dict, s: dict, regen_round: int = 
     used_seeds = set(ch.get("used_seeds", [])) | {a["seed"] for a in ch.get("attempts", [])}
     speak, guarded = ending_guard.synthesis_text(
         ch["text"], spec.family, gen["language"], enabled=s.get("experimental_qwen_ending_guard") is True)
+    directed = ch.get("direction") and spec.follows_direction and ch["direction"] or None  # only models that follow direction hear it
     for k in range(max_takes):
         if cancel():
             raise Cancelled()
@@ -458,11 +464,12 @@ def render_chunk(gen: dict, ci: int, profile: dict, s: dict, regen_round: int = 
                     save_json(gdir / f"rejected_context_{ci:03d}.json", {"attempts": attempts, "transcript": exc.transcript})
                 continue
         else:
-            raw, sr = engines.synthesize(gen["engine"], speak, ref_wav, ref_text, gen["language"], p, seed, expected_seconds=expected_seconds)
+            raw, sr = engines.synthesize(gen["engine"], speak, ref_wav, ref_text, gen["language"], p, seed, expected_seconds=expected_seconds,
+                                         direction=directed)
             synthesis = engines.synthesis_report()
         if cancel():
             raise Cancelled()
-        ev = evaluate(raw, sr, ch["text"], fp, self_sim, wps, s, gen["language"], noise_max=nmax, transcript=transcript)
+        ev = evaluate(raw, sr, ch["text"], fp, self_sim, wps, s, gen["language"], noise_max=nmax, transcript=transcript, directed=bool(directed))
         ev.update(context=context, full_raw=full_raw if guarded else None, seed=seed)
         if cancel():  # a stop during a long take must not wait for the whole part
             raise Cancelled()
@@ -477,26 +484,30 @@ def render_chunk(gen: dict, ci: int, profile: dict, s: dict, regen_round: int = 
             # and among good takes the livelier one wins (more so with Style turned up)
             ev["liveliness"] = round(pro["pitch_st"] / ref_pitch, 2)
             want = 0.85 + 0.15 * vs["style"]
-            ev["score"] = round(ev["score"] + 1.5 * max(0.0, want - ev["liveliness"]), 4)
+            if not directed:
+                ev["score"] = round(ev["score"] + 1.5 * max(0.0, want - ev["liveliness"]), 4)
             if ev["liveliness"] < 0.65:
-                ev["issues"].append("flat")
+                (ev["advisory"] if directed else ev["issues"]).append("flat")
         if pro and pitch_targets and pro.get("pitch_hz"):
             # pitch level: takes of one voice drifted by up to 5.5 semitones and all passed
-            ev["pitch_hz"] = round(pro["pitch_hz"], 1)
-            off = max(abs(12 * np.log2(ev["pitch_hz"] / t)) for t in pitch_targets)
-            ev["score"] = round(ev["score"] + 0.5 * off, 4)  # among failing takes the closest pitch wins
+            # a directed part's pitch is not a target for its neighbours, so it is not stored
+            hz = round(pro["pitch_hz"], 1)
+            off = max(abs(12 * np.log2(hz / t)) for t in pitch_targets)
+            if not directed:
+                ev["pitch_hz"] = hz
+                ev["score"] = round(ev["score"] + 0.5 * off, 4)  # among failing takes the closest pitch wins
             if off > float(s.get("max_pitch_offset_st", 2.0)):
-                ev["issues"].append("off_pitch")
+                (ev["advisory"] if directed else ev["issues"]).append("off_pitch")
         hard = [i for i in ev["issues"] if i in HARD_ISSUES]
         attempts.append(
             {"seed": seed, "temperature": p.get("temperature"), "wer": ev["wer"], "sim": ev["sim"], "max_gap": ev["max_gap"],
              "dur": ev["dur"], "issues": ev["issues"], "score": ev["score"], "secs": round(time.time() - t0, 1),
-             "liveliness": ev.get("liveliness"), "pitch_hz": ev.get("pitch_hz"), "ref": vidx,
+             "liveliness": ev.get("liveliness"), "pitch_hz": ev.get("pitch_hz"), "ref": vidx, "advisory": ev.get("advisory", []),
              "heard": ev.get("heard", ""), "ending": ev.get("ending"), "synthesis": synthesis,
              "expected_seconds": expected_seconds, "ending_guard": context}
         )
         # among clean takes, prefer the one closest to the real voice
-        ev["pick"] = ev["score"] - (0.6 * ev["sim"] if not hard else 0.0)
+        ev["pick"] = ev["score"] - (0.6 * ev["sim"] if not hard and not directed else 0.0)
         ev["has_hard"] = bool(hard)
         if best is None or (ev["has_hard"], ev["pick"]) < (best["has_hard"], best["pick"]):
             best = ev
@@ -518,10 +529,11 @@ def render_chunk(gen: dict, ci: int, profile: dict, s: dict, regen_round: int = 
         used_seeds.add(seed)
         expected_seconds = max(1., word_count(ch["text"]) / wps) * budget
         t0 = time.time()
-        raw, sr = engines.synthesize(gen["engine"], ch["text"], ref_wav, ref_text, gen["language"], p, seed, expected_seconds=expected_seconds)
+        raw, sr = engines.synthesize(gen["engine"], ch["text"], ref_wav, ref_text, gen["language"], p, seed, expected_seconds=expected_seconds,
+                                     direction=directed)
         if cancel():
             raise Cancelled()
-        best = evaluate(raw, sr, ch["text"], fp, self_sim, wps, s, gen["language"], noise_max=nmax)
+        best = evaluate(raw, sr, ch["text"], fp, self_sim, wps, s, gen["language"], noise_max=nmax, directed=bool(directed))
         best["issues"].append("ending_unverified")
         best["score"] += 2.5
         best.update(context=None, full_raw=None, seed=seed)
@@ -562,7 +574,7 @@ def render_chunk(gen: dict, ci: int, profile: dict, s: dict, regen_round: int = 
         (gdir / context_fname).unlink(missing_ok=True)
     ch.update(
         status="flagged" if hard else "ok", file=fname, sr=sr, attempts=attempts, wer=best["wer"], sim=best["sim"],
-        dur=round(len(a) / sr, 2), issues=hard, heard=best.get("heard", ""),
+        dur=round(len(a) / sr, 2), issues=hard, advisory=best.get("advisory") or [], heard=best.get("heard", ""),
         raw_file=raw_fname, ending=best.get("ending"),
         audio_revision=int(ch.get("audio_revision", 0)) + 1, used_seeds=sorted(used_seeds), duration_budget=budget,
         pitch_hz=best.get("pitch_hz"), words=[{**w, "start": round(w["start"], 3), "end": round(w["end"], 3)} for w in words] if words else None,
@@ -585,7 +597,8 @@ def assemble(gen: dict, s: dict) -> None:
         parts.append(au.resample(a, sr, sr_out))
         idx.append(ch["i"])
         pauses.append(
-            {"sentence": s["sentence_pause_ms"], "paragraph": s["paragraph_pause_ms"], "end": 0}[ch["pause_after"]]
+            ch["pause_ms"] if ch.get("pause_ms") is not None
+            else {"sentence": s["sentence_pause_ms"], "paragraph": s["paragraph_pause_ms"], "end": 0}[ch["pause_after"]]
         )
     if not parts:
         return
@@ -675,11 +688,12 @@ def retime(gen: dict, speed: float) -> None:
 
 
 def create_generation(profile: dict, text: str, engine: str, language: str, params: dict, s: dict, speed: float = 1.0, voice_settings: dict | None = None,
-                      title: str | None = None, source: str = "api") -> dict:
+                      title: str | None = None, source: str = "api", direction: str = "") -> dict:
     import uuid
 
-    cleaned = clean_text(text, s.get("pronunciations"), s.get("strip_citations", True))
-    chunks = chunk_text(cleaned, int(s["max_chunk_chars"]))
+    marked, warnings = dirn.mark(text)
+    chunks = dirn.plan(chunk_text(clean_text(marked, s.get("pronunciations"), s.get("strip_citations", True)), int(s["max_chunk_chars"])), direction)
+    cleaned = dirn.clean(text, s.get("pronunciations"), s.get("strip_citations", True))
     if not chunks:
         raise ValueError("Nothing to say: the script is empty after cleanup.")
     gid = uuid.uuid4().hex[:12]
@@ -691,8 +705,11 @@ def create_generation(profile: dict, text: str, engine: str, language: str, para
         "voice_settings": {**delivery.DEFAULT_VOICE_SETTINGS, **{k: v for k, v in (voice_settings or {}).items() if k in delivery.DEFAULT_VOICE_SETTINGS}},
         "title": (title or "").strip()[:120] or " ".join(cleaned.split()[:8]) + ("…" if len(cleaned.split()) > 8 else ""),
         "source": source if source in ("app", "mcp", "api") else "api",
-        "text": text, "cleaned_text": cleaned, "status": "queued", "progress": 0.0, "message": "Queued",
-        "chunks": [{"i": i, "text": c.text, "pause_after": c.pause_after, "status": "pending"} for i, c in enumerate(chunks)],
+        "text": text, "cleaned_text": cleaned, "direction": direction, "direction_warnings": warnings,
+        "script_tagged": text if dirn.has_tags(text) else None, "status": "queued", "progress": 0.0, "message": "Queued",
+        "chunks": [{"i": i, "text": c.text, "pause_after": c.pause_after, "status": "pending",
+                    **({"direction": c.direction} if c.direction else {}), **({"pause_ms": c.pause_ms} if c.pause_ms is not None else {})}
+                   for i, c in enumerate(chunks)],
         "settings": {k: s[k] for k in ("max_chunk_chars", "max_attempts", "compare_takes", "max_wer", "min_speaker_similarity", "max_internal_silence", "sentence_pause_ms", "paragraph_pause_ms", "target_lufs", "seed")},
     }
     return db.put_generation(gen)
@@ -869,7 +886,7 @@ def final_scan(gen: dict) -> list[int]:
 
 def clean_replacement(text: str, gen: dict, s: dict) -> str:
     """Cleaned text for a re-spoken part. Raises ValueError when it cannot be spoken as one part."""
-    cleaned = clean_text(text, s.get("pronunciations"), s.get("strip_citations", True))
+    cleaned = dirn.clean(text, s.get("pronunciations"), s.get("strip_citations", True))  # tags are never spoken
     if not cleaned.strip():
         raise ValueError("The new text is empty after cleanup.")
     limit = int((gen.get("settings") or {}).get("max_chunk_chars") or s["max_chunk_chars"])
