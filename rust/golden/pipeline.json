@@ -4659,5 +4659,430 @@
    "code": "vi",
    "name": "Vietnamese"
   }
+ ],
+ "transcripts": [
+  {
+   "filename": "Interview Take 3.MP3",
+   "language": null,
+   "samples": 48123,
+   "transcript": {
+    "text": " Hello there. How are you? Fine!",
+    "language": "en",
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 2.0,
+      "text": " Hello there. How are you?",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": [
+       {
+        "word": " Hello",
+        "start": 0.1,
+        "end": 0.4,
+        "p": 0.9
+       },
+       {
+        "word": " there.",
+        "start": 0.5,
+        "end": 0.8,
+        "p": 0.9
+       },
+       {
+        "word": " How",
+        "start": 0.9,
+        "end": 1.2,
+        "p": 0.9
+       },
+       {
+        "word": " are",
+        "start": 1.3,
+        "end": 1.6,
+        "p": 0.9
+       },
+       {
+        "word": " you?",
+        "start": 1.7,
+        "end": 2.0,
+        "p": 0.9
+       }
+      ]
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": " Fine!",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": [
+       {
+        "word": " Fine!",
+        "start": 0.1,
+        "end": 0.4,
+        "p": 0.9
+       }
+      ]
+     }
+    ]
+   },
+   "new": {
+    "name": "Interview Take 3",
+    "file": "original.mp3",
+    "status": "queued"
+   },
+   "done": {
+    "name": "Interview Take 3",
+    "file": "original.mp3",
+    "status": "done",
+    "text": " Hello there. How are you? Fine!",
+    "language": "en",
+    "duration": 3.01,
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 2.0,
+      "text": " Hello there. How are you?",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": " Fine!",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.1,
+      "end": 0.8,
+      "text": "Hello there."
+     },
+     {
+      "start": 0.9,
+      "end": 2.0,
+      "text": "How are you?"
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": "Fine!"
+     }
+    ],
+    "words": 6
+   }
+  },
+  {
+   "filename": "long.wav",
+   "language": "de",
+   "samples": 160000,
+   "transcript": {
+    "text": " x",
+    "language": "de",
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 8.4,
+      "text": " Ein sehr langer Satz ohne Ende der immer weiter geht und weiter und noch weiter bis er lang genug ist fertig",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": [
+       {
+        "word": " Ein",
+        "start": 0.1,
+        "end": 0.4,
+        "p": 0.9
+       },
+       {
+        "word": " sehr",
+        "start": 0.5,
+        "end": 0.8,
+        "p": 0.9
+       },
+       {
+        "word": " langer",
+        "start": 0.9,
+        "end": 1.2,
+        "p": 0.9
+       },
+       {
+        "word": " Satz",
+        "start": 1.3,
+        "end": 1.6,
+        "p": 0.9
+       },
+       {
+        "word": " ohne",
+        "start": 1.7,
+        "end": 2.0,
+        "p": 0.9
+       },
+       {
+        "word": " Ende",
+        "start": 2.1,
+        "end": 2.4,
+        "p": 0.9
+       },
+       {
+        "word": " der",
+        "start": 2.5,
+        "end": 2.8,
+        "p": 0.9
+       },
+       {
+        "word": " immer",
+        "start": 2.9,
+        "end": 3.2,
+        "p": 0.9
+       },
+       {
+        "word": " weiter",
+        "start": 3.3,
+        "end": 3.6,
+        "p": 0.9
+       },
+       {
+        "word": " geht",
+        "start": 3.7,
+        "end": 4.0,
+        "p": 0.9
+       },
+       {
+        "word": " und",
+        "start": 4.1,
+        "end": 4.4,
+        "p": 0.9
+       },
+       {
+        "word": " weiter",
+        "start": 4.5,
+        "end": 4.8,
+        "p": 0.9
+       },
+       {
+        "word": " und",
+        "start": 4.9,
+        "end": 5.2,
+        "p": 0.9
+       },
+       {
+        "word": " noch",
+        "start": 5.3,
+        "end": 5.6,
+        "p": 0.9
+       },
+       {
+        "word": " weiter",
+        "start": 5.7,
+        "end": 6.0,
+        "p": 0.9
+       },
+       {
+        "word": " bis",
+        "start": 6.1,
+        "end": 6.4,
+        "p": 0.9
+       },
+       {
+        "word": " er",
+        "start": 6.5,
+        "end": 6.8,
+        "p": 0.9
+       },
+       {
+        "word": " lang",
+        "start": 6.9,
+        "end": 7.2,
+        "p": 0.9
+       },
+       {
+        "word": " genug",
+        "start": 7.3,
+        "end": 7.6,
+        "p": 0.9
+       },
+       {
+        "word": " ist",
+        "start": 7.7,
+        "end": 8.0,
+        "p": 0.9
+       },
+       {
+        "word": " fertig",
+        "start": 8.1,
+        "end": 8.4,
+        "p": 0.9
+       }
+      ]
+     },
+     {
+      "start": 0.0,
+      "end": 0.0,
+      "text": "",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": []
+     }
+    ]
+   },
+   "new": {
+    "name": "long",
+    "file": "original.wav",
+    "status": "queued"
+   },
+   "done": {
+    "name": "long",
+    "file": "original.wav",
+    "status": "done",
+    "text": " x",
+    "language": "de",
+    "duration": 10.0,
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 8.4,
+      "text": " Ein sehr langer Satz ohne Ende der immer weiter geht und weiter und noch weiter bis er lang genug ist fertig",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     },
+     {
+      "start": 0.0,
+      "end": 0.0,
+      "text": "",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.1,
+      "end": 5.6,
+      "text": "Ein sehr langer Satz ohne Ende der immer weiter geht und weiter und noch"
+     },
+     {
+      "start": 5.7,
+      "end": 8.4,
+      "text": "weiter bis er lang genug ist fertig"
+     }
+    ],
+    "words": 21
+   }
+  },
+  {
+   "filename": "",
+   "language": null,
+   "samples": 1600,
+   "transcript": {
+    "text": "",
+    "language": "en",
+    "segments": []
+   },
+   "new": {
+    "name": "audio",
+    "file": "original.wav",
+    "status": "queued"
+   },
+   "done": {
+    "name": "audio",
+    "file": "original.wav",
+    "status": "done",
+    "text": "",
+    "language": "en",
+    "duration": 0.1,
+    "segments": [],
+    "captions": [],
+    "words": 0
+   }
+  },
+  {
+   "filename": "noext",
+   "language": null,
+   "samples": 32000,
+   "transcript": {
+    "text": " Trailing words",
+    "language": "en",
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 0.8,
+      "text": " Trailing words",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": [
+       {
+        "word": " Trailing",
+        "start": 0.1,
+        "end": 0.4,
+        "p": 0.9
+       },
+       {
+        "word": " words",
+        "start": 0.5,
+        "end": 0.8,
+        "p": 0.9
+       }
+      ]
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": " end.",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02,
+      "words": [
+       {
+        "word": " end.",
+        "start": 0.1,
+        "end": 0.4,
+        "p": 0.9
+       }
+      ]
+     }
+    ]
+   },
+   "new": {
+    "name": "noext",
+    "file": "original.wav",
+    "status": "queued"
+   },
+   "done": {
+    "name": "noext",
+    "file": "original.wav",
+    "status": "done",
+    "text": " Trailing words",
+    "language": "en",
+    "duration": 2.0,
+    "segments": [
+     {
+      "start": 0.1,
+      "end": 0.8,
+      "text": " Trailing words",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": " end.",
+      "avg_logprob": -0.25,
+      "no_speech_prob": 0.02
+     }
+    ],
+    "captions": [
+     {
+      "start": 0.1,
+      "end": 0.8,
+      "text": "Trailing words"
+     },
+     {
+      "start": 0.1,
+      "end": 0.4,
+      "text": "end."
+     }
+    ],
+    "words": 3
+   }
+  }
  ]
 }

@@ -127,3 +127,33 @@ fn languages_catalog_matches_python() {
     assert_eq!(g["languages"].as_array().unwrap().len(), 30);
     assert_eq!(taketwo_core::languages::catalog(), g["languages"]);
 }
+
+/// tools.new_transcript and run_transcription (decoding and Whisper scripted): the first and the finished document,
+/// key order included (`id` and `created` left out).
+#[test]
+fn transcripts_match_python() {
+    use taketwo_core::transcripts;
+    let g = golden();
+    let cases = g["transcripts"].as_array().unwrap();
+    assert_eq!(cases.len(), 4, "case count");
+    for c in cases {
+        let filename = match c["filename"].as_str().unwrap() {
+            "" => "audio.wav",
+            f => f,
+        };
+        // Path(filename).suffix.lower() or ".wav" (the engine's upload_ext also refuses odd extensions)
+        let ext = std::path::Path::new(filename).extension().map_or(".wav".to_string(), |e| format!(".{}", e.to_string_lossy().to_lowercase()));
+        let mut doc = transcripts::new_doc("T", filename, &ext, 1.0);
+        let strip = |d: &Doc| -> Value {
+            let mut d = d.clone();
+            d.shift_remove("id");
+            d.shift_remove("created");
+            Value::Object(d)
+        };
+        assert_eq!(strip(&doc), c["new"], "{filename}: new");
+        let tr: taketwo_core::transcript::Transcript = serde_json::from_value(c["transcript"].clone()).unwrap();
+        doc.insert("status".into(), "running".into());
+        transcripts::finish(&mut doc, &tr, c["samples"].as_u64().unwrap() as usize, 16000).unwrap();
+        assert_eq!(strip(&doc).to_string(), c["done"].to_string(), "{filename}: done");
+    }
+}

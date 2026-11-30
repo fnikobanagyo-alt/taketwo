@@ -74,7 +74,7 @@ How G5 works:
 - **Not in the plan:**
   - code signing, installers and app bundles
   - the update flow
-  - Voice Design and the Speech to Text page
+  - Voice Design (the Speech to Text page is in: Whisper through `taketwo-voice`)
   - the model catalogue, other engine families and custom engines
   - re-tuning the checks on Rust takes
 - **Routes:** the routes of these features answer 501 `{"detail": "Not in TakeTwo 1.0 yet."}`.

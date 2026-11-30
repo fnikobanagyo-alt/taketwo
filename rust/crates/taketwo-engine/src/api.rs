@@ -4,6 +4,7 @@
 //! has one (the real renderer, or the stub with `--stub-renderer`). A speed change re-times the finished audio (S16).
 
 mod profiles;
+mod transcripts;
 pub use profiles::queue_startup_previews;
 
 use crate::files;
@@ -1429,10 +1430,6 @@ async fn generation_post(State(st): St, Path(gid): Path<String>) -> Response {
 }
 
 /// Write routes whose id Python checks with `_item_dir` first.
-async fn delete_checked(Path(id): Path<String>) -> Response {
-    item_id_ok(&id).err().unwrap_or_else(not_yet)
-}
-
 async fn design_audio(Path((did, _name)): Path<(String, String)>) -> Response {
     item_id_ok(&did).err().unwrap_or_else(not_yet)
 }
@@ -1529,11 +1526,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/generations/{gid}/chunks/{ci}/select-take", post(select_take))
         .route("/api/generations/{gid}/chunks/{ci}/takes/{k}/audio", get(take_audio))
         .route("/api/jobs/{jid}", get(get_job))
-        .route("/api/transcripts", get(|| async { not_yet() }).post(|| async { not_yet() }))
-        .route("/api/transcripts/{tid}", get(|| async { not_yet() }).delete(delete_checked))
-        .route("/api/transcripts/{tid}/retry", post(|| async { not_yet() }))
-        .route("/api/transcripts/{tid}/export", get(|| async { not_yet() }))
-        .route("/api/transcripts/{tid}/audio", get(|| async { not_yet() }))
+        .route("/api/transcripts", get(transcripts::list).post(transcripts::create).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_LIMIT)))
+        .route("/api/transcripts/{tid}", get(transcripts::get_one).delete(transcripts::remove))
+        .route("/api/transcripts/{tid}/retry", post(transcripts::retry))
+        .route("/api/transcripts/{tid}/export", get(transcripts::export))
+        .route("/api/transcripts/{tid}/audio", get(transcripts::audio))
         .route("/api/designs", post(|| async { not_yet() }))
         .route("/api/designs/{did}", get(|| async { not_yet() }))
         .route("/api/designs/{did}/audio/{name}", get(design_audio))

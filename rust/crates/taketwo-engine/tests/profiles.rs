@@ -92,6 +92,10 @@ async fn send(app: &Router, method: &str, path: &str, body: Option<Value>) -> An
 
 /// `POST /api/profiles` as a browser sends it (multipart form).
 async fn upload(app: &Router, fields: &[(&str, &str)], file: Option<(&str, &[u8])>) -> Answer {
+    upload_to(app, "/api/profiles", fields, file).await
+}
+
+async fn upload_to(app: &Router, path: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>) -> Answer {
     let b = "taketwoboundary7";
     let mut body = Vec::new();
     for (k, v) in fields {
@@ -105,7 +109,7 @@ async fn upload(app: &Router, fields: &[(&str, &str)], file: Option<(&str, &[u8]
     body.extend(format!("--{b}--\r\n").as_bytes());
     let req = Request::builder()
         .method("POST")
-        .uri("/api/profiles")
+        .uri(path)
         .header("host", LOCAL[0].1)
         .header("content-type", format!("multipart/form-data; boundary={b}"))
         .body(Body::from(body))
@@ -416,4 +420,79 @@ async fn language_and_accent() {
     assert_eq!(profile(&e, &pid)["language"], "en", "empty = detect again");
     let long_upload = upload(&e.app, &[("name", "A"), ("accent", &"y".repeat(41))], Some(("a.wav", b"RIFF"))).await;
     assert_eq!((long_upload.status, json_of(&long_upload)), (400, json!({"detail": "Accent can be at most 40 characters"})));
+}
+
+/// Speech to Text (main.py `create_transcript` to `delete_transcript`, tools.py `run_transcription`) with the stub
+/// transcriber: upload, the finished document, exports, audio, list, retry, delete and the start-up repair.
+#[tokio::test(flavor = "multi_thread")]
+async fn speech_to_text_routes() {
+    let e = engine();
+    let Some(clip) = say(e._tmp.path(), "speech_to_text_routes", SAY_TEXT) else { return };
+    let a = send(&e.app, "GET", "/api/transcripts", None).await;
+    assert_eq!((a.status, json_of(&a)), (200, json!([])));
+    let a = upload_to(&e.app, "/api/transcripts", &[("language", "")], None).await;
+    assert_eq!((a.status, json_of(&a)["detail"][0]["loc"].clone()), (422, json!(["body", "file"])));
+    let a = upload_to(&e.app, "/api/transcripts", &[], Some(("Morning Take.AIFF", &std::fs::read(&clip).unwrap()))).await;
+    assert_eq!(a.status, 200, "{}", String::from_utf8_lossy(&a.body));
+    let d = json_of(&a);
+    let keys: Vec<&str> = d.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(keys, ["id", "name", "file", "status", "created", "language_hint"]);
+    assert_eq!((d["name"].as_str(), d["file"].as_str(), d["status"].as_str(), d["language_hint"].clone()),
+               (Some("Morning Take"), Some("original.aiff"), Some("queued"), Value::Null));
+    let tid = d["id"].as_str().unwrap().to_string();
+    wait_idle(&e);
+    let d = json_of(&send(&e.app, "GET", &format!("/api/transcripts/{tid}"), None).await);
+    assert_eq!((d["status"].as_str(), d["language"].as_str(), d["job"].clone()), (Some("done"), Some("en"), Value::Null), "{d}");
+    assert!(d["duration"].as_f64().unwrap() > 10.0 && d["words"].as_u64().unwrap() > 0, "{d}");
+    assert!(d["segments"].as_array().unwrap().iter().all(|s| s.get("words").is_none() && s.get("avg_logprob").is_some()));
+    let caps = d["captions"].as_array().unwrap();
+    assert!(!caps.is_empty() && caps.iter().all(|c| c["text"].is_string() && c["start"].as_f64() <= c["end"].as_f64()));
+    let srt = send(&e.app, "GET", &format!("/api/transcripts/{tid}/export"), None).await;
+    assert!(srt.status == 200 && String::from_utf8_lossy(&srt.body).starts_with("1\n00:00:"), "{}", String::from_utf8_lossy(&srt.body));
+    let vtt = send(&e.app, "GET", &format!("/api/transcripts/{tid}/export?fmt=vtt"), None).await;
+    assert!(String::from_utf8_lossy(&vtt.body).starts_with("WEBVTT\n\n"));
+    let txt = send(&e.app, "GET", &format!("/api/transcripts/{tid}/export?fmt=txt"), None).await;
+    assert_eq!(String::from_utf8_lossy(&txt.body), d["text"].as_str().unwrap());
+    let wav = send(&e.app, "GET", &format!("/api/transcripts/{tid}/audio"), None).await;
+    assert!(wav.status == 200 && wav.body.starts_with(b"RIFF"));
+    assert_eq!(send(&e.app, "GET", "/api/transcripts/nosuch/audio", None).await.status, 404);
+    assert_eq!(send(&e.app, "GET", "/api/transcripts/nosuch", None).await.status, 404);
+    let list = json_of(&send(&e.app, "GET", "/api/transcripts", None).await);
+    assert_eq!(list.as_array().unwrap().len(), 1);
+    assert!(list[0].get("segments").is_none() && list[0].get("captions").is_none() && list[0]["text"].is_string());
+    let r = send(&e.app, "POST", &format!("/api/transcripts/{tid}/retry"), None).await;
+    assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "Nothing to retry."})));
+
+    // a file ffmpeg cannot read: the job fails, the document says why, and Retry runs it again
+    let a = upload_to(&e.app, "/api/transcripts", &[("language", "de")], Some(("broken.wav", b"RIFF not audio"))).await;
+    let bad = json_of(&a)["id"].as_str().unwrap().to_string();
+    assert_eq!(json_of(&a)["language_hint"], "de");
+    wait_idle(&e);
+    let d = json_of(&send(&e.app, "GET", &format!("/api/transcripts/{bad}"), None).await);
+    assert_eq!(d["status"], "error", "{d}");
+    assert!(!d["error"].as_str().unwrap().is_empty());
+    let r = send(&e.app, "POST", &format!("/api/transcripts/{bad}/retry"), None).await;
+    assert_eq!((r.status, json_of(&r)["status"].as_str(), json_of(&r)["error"].clone()), (200, Some("queued"), Value::Null));
+    wait_idle(&e);
+    assert_eq!(json_of(&send(&e.app, "GET", &format!("/api/transcripts/{bad}"), None).await)["status"], "error");
+    let dir = e.state.lib.transcripts_dir().join(&bad);
+    std::fs::remove_file(dir.join("original.wav")).unwrap();
+    let r = send(&e.app, "POST", &format!("/api/transcripts/{bad}/retry"), None).await;
+    assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "The uploaded file is no longer there. Upload it again."})));
+
+    // the start-up repair: a transcription cut off by a stop is an error with a Retry hint
+    let mut doc: serde_json::Map<String, Value> = serde_json::from_str(&std::fs::read_to_string(dir.join("doc.json")).unwrap()).unwrap();
+    doc.insert("status".into(), "running".into());
+    std::fs::write(dir.join("doc.json"), Value::Object(doc).to_string()).unwrap();
+    taketwo_core::library::startup_repairs(&e.state.lib).unwrap();
+    let d = json_of(&send(&e.app, "GET", &format!("/api/transcripts/{bad}"), None).await);
+    assert_eq!((d["status"].as_str(), d["error"].as_str()), (Some("error"), Some(taketwo_core::transcripts::INTERRUPTED)));
+
+    for id in [&tid, &bad] {
+        let r = send(&e.app, "DELETE", &format!("/api/transcripts/{id}"), None).await;
+        assert_eq!((r.status, json_of(&r)), (200, json!({"ok": true})));
+    }
+    assert_eq!(send(&e.app, "GET", &format!("/api/transcripts/{tid}"), None).await.status, 404);
+    assert!(!e.state.lib.transcripts_dir().join(&tid).exists());
+    assert_eq!(send(&e.app, "DELETE", "/api/transcripts/bad.id", None).await.status, 400);
 }

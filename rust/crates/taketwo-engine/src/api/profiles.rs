@@ -130,7 +130,7 @@ pub fn queue_startup_previews(st: &Arc<AppState>) -> Result<usize, String> {
 }
 
 /// `Path(name).suffix.lower() or ".wav"`, kept only when it is a plain extension (letters and digits).
-fn upload_ext(filename: &str) -> String {
+pub(super) fn upload_ext(filename: &str) -> String {
     let name = filename.rsplit(['/', '\\']).next().unwrap_or("");
     match name.rfind('.') {
         Some(i) if i > 0 && i < name.len() - 1 => {
@@ -151,7 +151,7 @@ fn probe_duration(path: &FsPath) -> Option<f64> {
     String::from_utf8_lossy(&out.stdout).trim().parse::<f64>().ok().filter(|d| d.is_finite()).map(|d| taketwo_core::checks::py_round(d, 2))
 }
 
-fn missing(name: &str) -> Value {
+pub(super) fn missing(name: &str) -> Value {
     json!({"type": "missing", "loc": ["body", name], "msg": "Field required", "input": null})
 }
 
@@ -162,28 +162,29 @@ fn clean_accent(accent: &str) -> Result<String, Response> {
 }
 
 /// `POST /api/profiles` (multipart: name, language = "" (detect), accent = "", denoise = false, studio = true, file).
-pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
+/// A multipart form: its text fields (an empty value counts as not sent) and the first file, streamed into a
+/// hidden part file under `tmp_dir` (the caller moves or removes it). Parse errors are FastAPI's 400.
+pub(super) async fn read_form(st: &AppState, req: Request, tmp_dir: PathBuf) -> Result<(HashMap<String, String>, Option<(String, PathBuf)>), Response> {
     let mut fields: HashMap<String, String> = HashMap::new();
     let mut upload: Option<(String, PathBuf)> = None;
-    let tmp_dir = st.lib.profiles_dir();
     if let Ok(mut mp) = Multipart::from_request(req, &()).await {
         loop {
             let field = match mp.next_field().await {
                 Ok(Some(f)) => f,
                 Ok(None) => break,
-                Err(e) => return detail(400, &format!("There was an error parsing the body: {e}")),
+                Err(e) => return Err(detail(400, &format!("There was an error parsing the body: {e}"))),
             };
             let name = field.name().unwrap_or("").to_string();
             if name == "file" && field.file_name().is_some() && upload.is_none() {
-                // streamed into a hidden part file under profiles/, moved into the voice folder once it exists
+                // streamed into a hidden part file, moved into the item's folder once it exists
                 let filename = field.file_name().unwrap_or("").to_string();
                 if std::fs::create_dir_all(&tmp_dir).is_err() {
-                    return ise(format!("{}: cannot create", tmp_dir.display()));
+                    return Err(ise(format!("{}: cannot create", tmp_dir.display())));
                 }
                 let part = tmp_dir.join(format!(".upload-{}.part", st.worker.new_id()));
                 let mut f = match tokio::fs::File::create(&part).await {
                     Ok(f) => f,
-                    Err(e) => return ise(format!("{}: {e}", part.display())),
+                    Err(e) => return Err(ise(format!("{}: {e}", part.display()))),
                 };
                 let mut field = field;
                 loop {
@@ -191,13 +192,13 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
                         Ok(Some(b)) => {
                             if let Err(e) = tokio::io::AsyncWriteExt::write_all(&mut f, &b).await {
                                 let _ = std::fs::remove_file(&part);
-                                return ise(format!("{}: {e}", part.display()));
+                                return Err(ise(format!("{}: {e}", part.display())));
                             }
                         }
                         Ok(None) => break,
                         Err(e) => {
                             let _ = std::fs::remove_file(&part);
-                            return detail(400, &format!("There was an error parsing the body: {e}"));
+                            return Err(detail(400, &format!("There was an error parsing the body: {e}")));
                         }
                     }
                 }
@@ -210,6 +211,14 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
     }
     // FastAPI treats an empty form value as not sent (the default, or "Field required")
     fields.retain(|_, v| !v.is_empty());
+    Ok((fields, upload))
+}
+
+pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
+    let (fields, upload) = match read_form(&st, req, st.lib.profiles_dir()).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
     let cleanup = |u: &Option<(String, PathBuf)>| {
         if let Some((_, p)) = u {
             let _ = std::fs::remove_file(p);

@@ -405,12 +405,15 @@ async fn spa_serves_only_files_inside_the_ui_folder() {
 #[tokio::test]
 async fn routes_outside_1_0_answer_501_after_their_id_check() {
     let e = engine(None, None);
-    for (m, p) in [("POST", "/api/profiles/upgrade-all"), ("GET", "/api/transcripts"), ("POST", "/api/designs"), ("DELETE", "/api/profiles/ctvoice01")] {
+    for (m, p) in [("POST", "/api/profiles/upgrade-all"), ("POST", "/api/designs"), ("DELETE", "/api/profiles/ctvoice01")] {
         let a = send(&e.app, m, p, &LOCAL, None).await;
         assert_eq!((a.status, json(&a)), (501, serde_json::json!({"detail": "Not in TakeTwo 1.0 yet."})), "{m} {p}");
     }
     let a = send(&e.app, "DELETE", "/api/transcripts/bad.id", &LOCAL, None).await;
     assert_eq!(a.status, 400);
+    // Speech to Text is ported: reading needs no renderer
+    let a = send(&e.app, "GET", "/api/transcripts", &LOCAL, None).await;
+    assert_eq!((a.status, json(&a)), (200, serde_json::json!([])));
     let a = send(&e.app, "GET", "/api/catalog/library", &LOCAL, None).await;
     assert_eq!(a.status, 200);
 }

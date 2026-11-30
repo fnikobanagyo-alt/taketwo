@@ -889,6 +889,46 @@ def record_direction(dirn, textproc) -> dict:
     return {"plans": out, "unrespell": unrespell}
 
 
+def _seg(words, text=None):
+    ws = [{"word": w, "start": round(0.1 + 0.4 * i, 3), "end": round(0.4 + 0.4 * i, 3), "p": 0.9} for i, w in enumerate(words)]
+    return {"start": ws[0]["start"] if ws else 0.0, "end": ws[-1]["end"] if ws else 0.0, "text": text if text is not None else "".join(words),
+            "avg_logprob": -0.25, "no_speech_prob": 0.02, "words": ws}
+
+
+TRANSCRIBE_CASES = [
+    {"filename": "Interview Take 3.MP3", "language": None, "samples": 48123, "transcript": {
+        "text": " Hello there. How are you? Fine!", "language": "en",
+        "segments": [_seg([" Hello", " there.", " How", " are", " you?"]), _seg([" Fine!"])]}},
+    {"filename": "long.wav", "language": "de", "samples": 160000, "transcript": {
+        "text": " x", "language": "de",
+        "segments": [_seg([" Ein", " sehr", " langer", " Satz", " ohne", " Ende", " der", " immer", " weiter", " geht", " und",
+                           " weiter", " und", " noch", " weiter", " bis", " er", " lang", " genug", " ist", " fertig"]), _seg([])]}},
+    {"filename": "", "language": None, "samples": 1600, "transcript": {"text": "", "language": "en", "segments": []}},
+    {"filename": "noext", "language": None, "samples": 32000, "transcript": {
+        "text": " Trailing words", "language": "en", "segments": [_seg([" Trailing", " words"]), _seg([" end."], text=" end.")]}},
+]
+
+
+def record_transcripts(config) -> list[dict]:
+    """tools.new_transcript and run_transcription with decoding and Whisper scripted: the stored documents."""
+    import numpy as np
+
+    from app import tools
+
+    out = []
+    for c in TRANSCRIBE_CASES:
+        tools.au.decode_to_wav = lambda src, dst, sr: None
+        tools.au.load = lambda path, c=c: (np.zeros(c["samples"], np.float32), 16000)
+        tools.ml.transcribe = lambda a, sr, language=None, words=False, c=c: copy.deepcopy(c["transcript"])
+        doc = tools.new_transcript(c["filename"] or "audio.wav")
+        first = {k: v for k, v in doc.items() if k not in ("id", "created")}
+        tools.run_transcription(doc["id"], c["language"], lambda *a, **k: None)
+        done = tools.transcript_doc(doc["id"])
+        out.append({**c, "new": first, "done": {k: v for k, v in done.items() if k not in ("id", "created")}})
+        shutil.rmtree(config.TRANSCRIPTS_DIR / doc["id"])
+    return out
+
+
 def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="taketwo-golden."))
     try:
@@ -952,7 +992,8 @@ def main() -> None:
 
         pipe = {"create_clock_start": CREATE_CLOCK0, "clock_step": 0.25,
                 "create": record_create(db, pipeline), "replacement": record_replacement(db, pipeline),
-                "direction": record_direction(dirn, textproc), "languages": languages.catalog()}
+                "direction": record_direction(dirn, textproc), "languages": languages.catalog(),
+                "transcripts": record_transcripts(config)}
         PIPELINE_OUT.write_text(json.dumps(pipe, ensure_ascii=True, indent=1, allow_nan=False) + "\n")
         print({k: len(v) for k, v in pipe.items() if isinstance(v, list)})
     finally:
