@@ -658,7 +658,13 @@ def apply_speed(gdir: Path, speed: float, master: Path | None = None) -> None:
     tmp_wav, tmp_mp3 = gdir / "final.tmp.wav", gdir / "final.tmp.mp3"
     try:
         if abs(speed - 1.0) < 1e-3:
-            shutil.copyfile(master, tmp_wav)
+            # At 1.0x final.wav is the master: a hardlink saves a full copy. Safe because every writer of
+            # master.wav publishes by os.replace (new inode), never in place.
+            tmp_wav.unlink(missing_ok=True)
+            try:
+                os.link(master, tmp_wav)
+            except OSError:
+                shutil.copyfile(master, tmp_wav)
         else:
             subprocess.run(
                 ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(master),

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -66,6 +67,40 @@ class RawTakeTests(unittest.TestCase):
         take = pipeline._archive_take("rawtake", ch)
         self.assertIsNone(take["raw_file"])
         self.assertFalse((pipeline._take_dir("rawtake", 0, 1) / "raw_chunk_000.wav").exists())
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is needed for the export")
+class FinalLinkTests(unittest.TestCase):
+    def test_final_links_to_master_at_1x_and_is_separate_at_other_speeds(self):
+        gdir = config.GENERATIONS_DIR / "linkgen"
+        gdir.mkdir(parents=True, exist_ok=True)
+        sf.write(gdir / "master.wav", tone(2), SR, subtype="PCM_16")
+        master_bytes = (gdir / "master.wav").read_bytes()
+        ino = lambda n: (gdir / n).stat().st_ino  # noqa: E731
+        pipeline.apply_speed(gdir, 1.0)
+        self.assertEqual(ino("final.wav"), ino("master.wav"))
+        pipeline.apply_speed(gdir, 1.25)
+        self.assertNotEqual(ino("final.wav"), ino("master.wav"))
+        self.assertEqual((gdir / "master.wav").read_bytes(), master_bytes)
+        self.assertAlmostEqual(sf.info(gdir / "final.wav").duration, 2 / 1.25, delta=0.05)
+        pipeline.apply_speed(gdir, 1.0)
+        self.assertEqual(ino("final.wav"), ino("master.wav"))
+        self.assertAlmostEqual(au_duration(gdir / "final.mp3"), 2.0, delta=0.15)
+        self.assertEqual(list(gdir.glob("*.tmp.*")), [])
+
+    def test_a_new_master_published_by_replace_leaves_a_linked_final_alone(self):
+        gdir = config.GENERATIONS_DIR / "linkgen2"
+        gdir.mkdir(parents=True, exist_ok=True)
+        sf.write(gdir / "master.wav", tone(1), SR, subtype="PCM_16")
+        pipeline.apply_speed(gdir, 1.0)
+        before = (gdir / "final.wav").read_bytes()
+        sf.write(gdir / "master.tmp.wav", tone(2), SR, subtype="PCM_16")
+        os.replace(gdir / "master.tmp.wav", gdir / "master.wav")
+        self.assertEqual((gdir / "final.wav").read_bytes(), before)
+
+
+def au_duration(p: Path) -> float:
+    return pipeline.au.load(p)[0].shape[0] / pipeline.au.load(p)[1]
 
 
 if __name__ == "__main__":
