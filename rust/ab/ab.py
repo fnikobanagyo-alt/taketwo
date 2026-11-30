@@ -376,7 +376,8 @@ def build_library(source: str, plan: dict, tmp: Path) -> Path:
             code, body = source_get(source, f"/api/profiles/{pid}/audio/{urllib.parse.quote(name, safe='')}")
             if code == 200:
                 (staging / v["id"] / name).write_bytes(body)
-            elif not (code == 404 and name in FIXED_FILES):
+            # an upload's original is only read to re-analyse a voice, never to render; some voices no longer have it
+            elif not (code == 404 and (name in FIXED_FILES or name == doc.get("original_file"))):
                 raise SystemExit(f"The source answered {code or 'nothing'} for a voice file; stopping.")
         docs.append(doc)
     py = WT / "backend" / ".venv" / "bin" / "python"
