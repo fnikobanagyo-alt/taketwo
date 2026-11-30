@@ -18,7 +18,7 @@ function Card({ e, active, lang, onPick, onChange }: { e: Engine; active: boolea
   const badge = modelBadge(e);
   const speaks = e.languages.includes(lang);
   return (
-    <div role="presentation" className={`relative rounded-2xl border p-4 transition ${active ? "border-accent bg-accent-soft ring-2 ring-accent" : "border-line-strong bg-surface hover:border-accent/50"}`}>
+    <div role="presentation" className={`relative rounded-2xl border p-4 transition has-[[data-card]:focus-visible]:ring-2 has-[[data-card]:focus-visible]:ring-[var(--focus)] ${active ? "border-accent bg-accent-soft ring-2 ring-accent" : "border-line-strong bg-surface hover:border-accent/50"}`}>
       <button type="button" data-card role="radio" aria-checked={active} onClick={onPick} className="block w-full rounded-lg text-left">
         <span className="flex items-center gap-2 pr-7 text-[15px] font-semibold">
           {modelName(e)}

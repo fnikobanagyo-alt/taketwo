@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, Pencil, X } from "lucide-react";
 
 // ------------------------------------------------------------------ page header
@@ -195,7 +196,8 @@ export function Modal({ open, onClose, title, children, width = 480 }: { open: b
     return () => { window.removeEventListener("keydown", k); back?.focus?.(); };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // on <body>: inside an animated page section the overlay's z-index only counts within that section
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6 backdrop-blur-sm" onMouseDown={onClose}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby={id} className="animate-rise card w-full p-6 shadow-float" style={{ maxWidth: width }} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
@@ -204,7 +206,8 @@ export function Modal({ open, onClose, title, children, width = 480 }: { open: b
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
