@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
-import { accentOf, api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
+import { accentOf, api, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useToast } from "../components/ui";
@@ -21,6 +21,8 @@ export default function SpeechPage({ id }: { id?: string }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [profileId, setProfileId] = useState("");
   const [engineId, setEngineId] = useState("");
+  const [lang, setLang] = useState("");  // the narration language; follows the voice until chosen
+  const catalog = useLanguages();
   const [text, setText] = useState(() => { try { return localStorage.getItem(DRAFT_KEY) ?? ""; } catch { return ""; } });
   const [title, setTitle] = useState(() => { try { return localStorage.getItem(DRAFT_TITLE_KEY) ?? ""; } catch { return ""; } });
   const [showTone, setShowTone] = useState(false);
@@ -92,6 +94,13 @@ export default function SpeechPage({ id }: { id?: string }) {
 
   const engine = engines.find((e) => e.id === engineId);
   const profile = profiles?.find((p) => p.id === profileId);
+  const voiceLang = profile?.language || "en";
+  useEffect(() => setLang(voiceLang), [profileId, voiceLang]);
+  const language = lang || voiceLang;
+  const langWord = langName(language);
+  const speaks = (e: Engine) => e.languages.includes(language);
+  // a downloaded model that speaks it, else the smallest that does
+  const suggestion = engines.filter(speaks).sort((a, b) => Number(b.downloaded) - Number(a.downloaded) || a.size_gb - b.size_gb)[0];
   const words = useMemo(() => wordCount(text), [text]);
   const audioSec = words / (profile?.speech_rate_wps ?? 2.6) / speed * 1.12; // + pauses
   const renderSec = audioSec * (RENDER_FACTOR[engineId] ?? 2);
@@ -105,7 +114,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     if (!profile || !engine || !text.trim() || over || running) return;
     setBusy(true);
     try {
-      const g = await api.generate({ profile_id: profile.id, text, title: title.trim() || undefined, engine: engine.id, language: profile.language, params, speed, voice_settings: vs });
+      const g = await api.generate({ profile_id: profile.id, text, title: title.trim() || undefined, engine: engine.id, language, params, speed, voice_settings: vs });
       setGenId(g.id);
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (e) {
@@ -121,7 +130,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     } finally {
       setBusy(false);
     }
-  }, [profile, engine, text, title, over, running, params, speed, vs, toast]);
+  }, [profile, engine, language, text, title, over, running, params, speed, vs, toast]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); start(); } };
@@ -154,8 +163,9 @@ export default function SpeechPage({ id }: { id?: string }) {
     hint: [langName(p.language), accentOf(p), splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`].filter(Boolean).join(" · "),
     icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
-  const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
+  const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}{!speaks(e) && <span className="text-fg-3"> · doesn't speak {langWord}</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
 
+  const langOptions = Object.entries({ ...catalog, [language]: catalog[language] ?? langWord }).map(([value, label]) => ({ value, label: value === voiceLang ? `${label} · voice's language` : label }));
   const delivery = (profile?.variants?.find((v) => v.index === profile.active_variant) ?? profile?.variants?.[0])?.delivery ?? "balanced";
   const wpm = Math.round((profile?.speech_rate_wps ?? 2.6) * 60);
   const said = already ? new Date(already.created * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
@@ -248,6 +258,12 @@ export default function SpeechPage({ id }: { id?: string }) {
         <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
           Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
         </p>
+        {engine && !speaks(engine) && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-[22px] text-[12.5px] text-warn-ink" role="status">
+            <span>{engine.name} doesn't speak {langWord}.{suggestion ? ` ${suggestion.name} does${suggestion.downloaded ? "" : ` (${suggestion.size_gb} GB download)`}.` : " No listed model does."}</span>
+            {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(suggestion.id)}>Use {suggestion.name}</button>}
+          </p>
+        )}
         {engine && !engine.downloaded && (
           <p className="mt-3 px-[22px] text-[12.5px] text-fg-3">{engine.name} downloads once ({engine.size_gb} GB) on first use, then works offline.</p>
         )}
@@ -266,6 +282,11 @@ export default function SpeechPage({ id }: { id?: string }) {
               <span className="label" id="voice-label">Voice</span>
               <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
               {profile && <p className="mt-[7px] text-[12.5px] tabular-nums text-fg-2">{fmtTime(profile.usable_speech_seconds ?? 0)} of clean speech · {delivery} delivery</p>}
+            </div>
+            <div>
+              <span className="label">Language</span>
+              <Select value={language} options={langOptions} onChange={setLang} label="Language" />
+              <p className="mt-[7px] text-[12.5px] text-fg-2">The language of the script. It is also the language each take is checked in.</p>
             </div>
             <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => <><b className="font-medium text-fg">{v.toFixed(2)}×</b> · about {Math.round(wpm * v)} wpm</>} onChange={setSpeed} left="Slower" mid="1.00×" right="Faster" />
             <Disclosure id="tone" title="Delivery & tone" open={showTone} onToggle={() => setShowTone((x) => !x)}

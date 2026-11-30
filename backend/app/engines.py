@@ -14,11 +14,20 @@ from pathlib import Path
 import numpy as np
 
 from . import worker
+from .languages import LANGUAGES, engine_code
 
 LANG_NAMES = {
     "en": "english", "zh": "chinese", "ja": "japanese", "ko": "korean", "de": "german",
     "fr": "french", "es": "spanish", "it": "italian", "pt": "portuguese", "ru": "russian",
 }
+
+# Real per-model lists (model cards, 2026-11-30). Qwen3-TTS (and the design model) speak exactly these 10.
+VOXCPM2_LANGS = ["ar", "my", "zh", "da", "nl", "en", "fi", "fr", "de", "el", "he", "hi", "id", "it", "ja", "km", "ko", "lo",
+                 "ms", "no", "pl", "pt", "ru", "es", "sw", "sv", "tl", "th", "tr", "vi"]
+CHATTERBOX_LANGS = ["ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl",
+                    "pt", "ru", "sv", "sw", "tr", "zh"]
+FISH_LANGS = ["ja", "en", "zh", "ko", "es", "pt", "ar", "ru", "fr", "de", "tl"]  # only the codes the card confirms
+ALL_LANGS = list(LANGUAGES)  # OmniVoice takes a language tag for 646 languages; we offer the whole catalog
 
 
 @dataclass
@@ -71,7 +80,7 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     EngineSpec(
         "voxcpm2", "VoxCPM2 (2B, 48 kHz)", "mlx-community/VoxCPM2-8bit", "voxcpm2",
         "Studio-quality 48 kHz output, very high speaker similarity using reference + continuation cloning. 30 languages.",
-        "Apache-2.0", 3.2, ["en", "zh", "ja", "ko", "de", "fr", "es", "it", "pt", "ru"], True, True,
+        "Apache-2.0", 3.2, VOXCPM2_LANGS, True, True,
         [
             Param("cfg_value", "Guidance (CFG)", 2.0, 1.0, 4.0, 0.1, "Higher = sticks closer to the reference voice."),
             Param("inference_timesteps", "Diffusion steps", 12, 4, 30, 1, "Higher = cleaner audio, slower."),
@@ -95,7 +104,7 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     EngineSpec(
         "chatterbox-multilingual", "Chatterbox Multilingual", "mlx-community/chatterbox-multilingual-v3", "chatterbox",
         "Chatterbox for 23 languages.",
-        "MIT", 2.7, ["en", "zh", "ja", "ko", "de", "fr", "es", "it", "pt", "ru"], False, False,
+        "MIT", 2.7, CHATTERBOX_LANGS, False, False,
         [
             Param("exaggeration", "Exaggeration", 0.5, 0.0, 1.5, 0.05),
             Param("cfg_weight", "CFG weight", 0.5, 0.0, 1.0, 0.05),
@@ -105,7 +114,7 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     EngineSpec(
         "fish-s2-pro", "Fish Audio S2 Pro", "mlx-community/fish-audio-s2-pro-8bit", "fish",
         "Top-tier expressive cloning with inline [tags] like [whisper] [sigh]. Free for personal / non-commercial use only.",
-        "Fish Audio Research License (non-commercial)", 6.7, ["en", "zh", "ja", "ko", "de", "fr", "es", "it", "pt", "ru"], True, False,
+        "Fish Audio Research License (non-commercial)", 6.7, FISH_LANGS, True, False,
         [
             Param("temperature", "Temperature", 0.7, 0.1, 1.2, 0.05),
             Param("top_p", "Top-p", 0.8, 0.5, 1.0, 0.01),
@@ -114,7 +123,7 @@ BUILTIN_ENGINES: list[EngineSpec] = [
     EngineSpec(
         "omnivoice", "OmniVoice", "mlx-community/OmniVoice-bf16", "omnivoice",
         "Non-autoregressive engine. Slightly closer voice match in our tests, but its length is fixed before it speaks, so it needs more retakes. 600+ languages.",
-        "Apache-2.0", 1.6, ["en", "zh", "ja", "ko", "de", "fr", "es", "it", "pt", "ru"], True, False,
+        "Apache-2.0", 1.6, ALL_LANGS, True, False,
         [
             Param("num_steps", "Decoding steps", 32, 8, 64, 1),
             Param("guidance_scale", "Guidance", 2.0, 1.0, 4.0, 0.1),
@@ -351,7 +360,7 @@ def synthesize(
         kw = dict(
             text=text, ref_audio=load_audio(str(ref_wav), sample_rate=sr), exaggeration=float(p["exaggeration"]),
             cfg_weight=float(p["cfg_weight"]), temperature=float(p["temperature"]),
-            max_new_tokens=int(25 * max_sec) + 10, lang_code=language, verbose=False,
+            max_new_tokens=int(25 * max_sec) + 10, lang_code=engine_code(language, fam), verbose=False,
         )
     elif fam == "fish":
         kw = dict(
@@ -364,7 +373,7 @@ def synthesize(
         # guesses it from a generic 1-second sample, which runs ~1.5x too long for a brisk
         # speaker (slow words, long pauses). Calibrate on this voice's own reference instead.
         kw = dict(
-            text=text, ref_audio=str(ref_wav), ref_text=ref_text, language=language,
+            text=text, ref_audio=str(ref_wav), ref_text=ref_text, language=engine_code(language, fam),
             num_steps=int(p["num_steps"]), guidance_scale=float(p["guidance_scale"]),
             duration_s=_omni_duration(text, ref_wav, ref_text) * float(p.get("length_scale", 1.0)),
         )

@@ -8,6 +8,9 @@ A local app that clones a voice and reads long scripts aloud in it. Formerly cal
 This app: the voice-cloning narration studio, on Mac and Windows.
 _Avoid_: VoiceForge (its former name)
 
+**Narration language**:
+The language a narration is spoken and checked in; defaults to the voice's language.
+
 **Narration**:
 One script read aloud in one voice, with its finished audio. It holds the lasting outcome of the work done on it.
 _Avoid_: Generation, render, job

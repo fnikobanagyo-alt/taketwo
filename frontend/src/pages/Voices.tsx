@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioWaveform, Check, Circle, Ellipsis, FileAudio, Loader2, Mic2, Plus, RefreshCw, Search, Sparkles, Square, Trash2, Upload, Wand2 } from "lucide-react";
-import { ACCENTS, accentOf, api, fmtTime, langName, LANGS, timeAgo, type Profile } from "../api";
+import { ACCENTS, accentOf, api, fmtTime, langName, timeAgo, useLanguages, type Engine, type Profile } from "../api";
 import { narrationCounts, splitName } from "../lib/groups";
 import VoiceOrb from "../lib/orb";
 import Player from "../components/Player";
@@ -10,7 +10,6 @@ import VoicePreview from "../components/VoicePreview";
 
 const MAX_SECONDS = 300;
 const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
-const langOptions = Object.entries(LANGS).map(([value, label]) => ({ value, label }));
 const accentOptions = (language: string) => [{ value: "", label: "Not set" }, ...(ACCENTS[language] ?? []).map((a) => ({ value: a, label: a }))];
 
 export default function VoicesPage({ id }: { id?: string }) {
@@ -31,6 +30,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const addedOn = (ts: number) => new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 function VoiceList() {
+  useLanguages(); // re-render when the catalog names arrive
   const toast = useToast();
   const [ask, confirmDialog] = useConfirm();
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
@@ -269,6 +269,7 @@ function RenameVoice({ p, onClose, onSaved }: { p: Profile | null; onClose: () =
 
 function NewVoice() {
   const toast = useToast();
+  const langOptions = Object.entries(useLanguages()).map(([value, label]) => ({ value, label }));
   const [name, setName] = useState("");
   const [language, setLanguage] = useState("");  // "" = detect from the recording
   const [accent, setAccent] = useState("");
@@ -665,22 +666,27 @@ function VoiceDetail({ id }: { id: string }) {
 /** The voice's language and accent. The language changes only by re-analyzing: the transcript is redone in it. */
 function VoiceLanguage({ p, onReanalyze, onAccent }: { p: Profile; onReanalyze: (language: string) => void; onAccent: (accent: string) => void }) {
   const [next, setNext] = useState<string | null>(null);  // null = not changing
+  const cat = useLanguages();
+  const langOptions = Object.entries(cat).map(([value, label]) => ({ value, label }));
+  const [engines, setEngines] = useState<Engine[]>([]);
+  useEffect(() => { api.engines().then(setEngines).catch(() => {}); }, []);
   const name = langName(p.language);
+  const speaks = engines.filter((e) => e.kind !== "design" && e.languages.includes(p.language)).map((e) => e.name);
   return (
     <section className="card mt-5 p-5" aria-label="Language and accent">
       <div className="flex min-h-[38px] flex-wrap items-center gap-3 text-[13.5px]">
         <span>Language: <b className="font-medium">{name || "Not detected yet"}</b></span>
         {next === null ? (
-          <button className="btn btn-ghost btn-sm" onClick={() => setNext(LANGS[p.language] ? p.language : "")}>Change</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setNext(cat[p.language] ? p.language : "")}>Change</button>
         ) : (<>
           <Select label="New language" className="w-48" value={next} onChange={setNext} options={[{ value: "", label: "Detect again" }, ...langOptions]} />
-          <button className="btn btn-primary btn-sm" onClick={() => { setNext(null); onReanalyze(next); }}><RefreshCw size={13} /> {next ? `Re-analyze in ${LANGS[next]}` : "Re-analyze and detect"}</button>
+          <button className="btn btn-primary btn-sm" onClick={() => { setNext(null); onReanalyze(next); }}><RefreshCw size={13} /> {next ? `Re-analyze in ${cat[next]}` : "Re-analyze and detect"}</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setNext(null)}>Cancel</button>
         </>)}
       </div>
       {next !== null && <p className="mt-2 text-[12px] text-fg-3">TakeTwo transcribes the recording again and picks fresh reference clips, so transcript edits are reset.</p>}
-      {name && !LANGS[p.language] && (
-        <p className="mt-2 flex gap-2 text-[12.5px] text-warn-ink"><AlertTriangle size={15} className="shrink-0" /> TakeTwo narrates in 10 languages. This voice sounds like {name}; narration may not work well.</p>
+      {name && engines.length > 0 && !engines.some((e) => e.downloaded && e.languages.includes(p.language)) && (
+        <p className="mt-2 flex gap-2 text-[12.5px] text-warn-ink"><AlertTriangle size={15} className="shrink-0" /> {name} works with {speaks.length ? speaks.join(", ") : "no model yet"}.</p>
       )}
       {ACCENTS[p.language] && (
         <div className="mt-4">

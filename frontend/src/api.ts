@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 export type Param = { key: string; label: string; default: number; min: number; max: number; step: number; help: string };
 export type Engine = {
   id: string; name: string; repo: string; family: string; description: string; license: string; size_gb: number;
@@ -170,6 +171,7 @@ export const api = {
   updateStart: () => req<UpdateState>("POST", "/api/update/start"),
   updateCancel: () => req<UpdateState>("POST", "/api/update/cancel"),
   updateRestart: () => req<{ restarting: boolean }>("POST", "/api/update/restart"),
+  languages: () => req<{ code: string; name: string }[]>("GET", "/api/languages"),
   health: () => req<{ ok: boolean; version: string; build?: string | null; pid?: number }>("GET", "/api/health"),
   saveSettings: (patch: Partial<Settings>) => req<Settings>("PUT", "/api/settings", patch),
 };
@@ -178,6 +180,20 @@ export const LANGS: Record<string, string> = {
   en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese",
   ru: "Russian", zh: "Chinese", ja: "Japanese", ko: "Korean",
 };
+
+/** The narration-language catalog from /api/languages (English first). The 10 in LANGS until it loads, or if it can't. */
+export let CATALOG: Record<string, string> = LANGS;
+let catalogLoad: Promise<void> | null = null;
+export function useLanguages(): Record<string, string> {
+  const [cat, setCat] = useState(CATALOG);
+  useEffect(() => {
+    catalogLoad ??= api.languages().then((l) => { CATALOG = Object.fromEntries(l.map((x) => [x.code, x.name])); }).catch(() => { catalogLoad = null; });
+    let on = true;
+    catalogLoad.then(() => on && setCat(CATALOG));
+    return () => { on = false; };
+  }, []);
+  return cat;
+}
 
 export const ACCENTS: Record<string, string[]> = {
   en: ["American", "British", "Australian", "Canadian", "Irish", "Scottish", "Indian", "South African", "New Zealand"],
@@ -189,10 +205,10 @@ export const ACCENTS: Record<string, string[]> = {
 };
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
-/** A voice's language in words. "" (not detected yet) stays ""; Whisper can detect codes outside LANGS. */
+/** A voice's language in words. "" (not detected yet) stays ""; Whisper can detect codes outside the catalog. */
 export function langName(code: string) {
   if (!code) return "";
-  try { return LANGS[code] ?? languageNames.of(code) ?? code; } catch { return code; }
+  try { return CATALOG[code] ?? languageNames.of(code) ?? code; } catch { return code; }
 }
 /** The accent label, only while it fits the voice's language (re-analysing can change that). */
 export const accentOf = (p: Profile) => (p.accent && ACCENTS[p.language]?.includes(p.accent) ? p.accent : "");
