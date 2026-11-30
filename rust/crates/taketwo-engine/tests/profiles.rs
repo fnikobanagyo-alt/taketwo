@@ -162,9 +162,10 @@ async fn create_runs_analysis_then_a_preview() {
     assert!(pid.len() == 12 && pid.bytes().all(|b| b.is_ascii_hexdigit()), "{pid}");
     // the library adds its own time stamps (`created`, `updated`)
     let keys: Vec<&str> = p.as_object().unwrap().keys().map(String::as_str).filter(|k| !["created", "updated"].contains(k)).collect();
-    assert_eq!(&keys[..8], ["id", "name", "language", "status", "original_file", "original_duration", "truncated", "studio"]);
+    assert_eq!(&keys[..9], ["id", "name", "language", "accent", "status", "original_file", "original_duration", "truncated", "studio"]);
     assert_eq!(keys.last(), Some(&"job"));
-    assert_eq!((p["name"].as_str(), p["language"].as_str(), p["status"].as_str()), (Some("Morning voice"), Some("en"), Some("queued")));
+    // 1895e0e: no language given = tell it from the recording
+    assert_eq!((p["name"].as_str(), p["language"].as_str(), p["accent"].as_str(), p["status"].as_str()), (Some("Morning voice"), Some(""), Some(""), Some("queued")));
     assert_eq!((p["original_file"].as_str(), p["truncated"].as_bool(), p["studio"].as_bool()), (Some("original.aiff"), Some(false), Some(true)));
     assert!(p["original_duration"].as_f64().unwrap() > 10.0);
     assert_eq!((p["job"]["kind"].as_str(), p["job"]["ref"].as_str(), p["job"]["label"].as_str()), (Some("analyze"), Some(pid.as_str()), Some("Analyzing voice")));
@@ -178,6 +179,7 @@ async fn create_runs_analysis_then_a_preview() {
     wait_idle(&e);
     let p = profile(&e, &pid);
     assert_eq!(p["status"], "ready", "{p}");
+    assert_eq!(p["language"], "en", "the language Whisper heard (the stub says en) is written back");
     for k in ["duration", "snr_db", "denoised", "self_similarity", "usable_speech_seconds", "speech_rate_wps", "variants", "active_variant",
               "ref_text_override", "tips", "transcript", "studio", "room_echo_db", "room_echo_after_db", "pipeline_version"] {
         assert!(p.get(k).is_some(), "{k} missing: {p}");
@@ -388,4 +390,30 @@ async fn a_studio_request_is_stored_false_with_the_tip_and_denoise_is_kept() {
     let p = profile(&e, &pid);
     assert_eq!((p["studio"].clone(), p["denoised"].clone(), p["room_echo_after_db"].clone()), (json!(false), json!(true), Value::Null));
     assert_eq!(p["tips"][0], STUDIO_FALLBACK_TIP);
+}
+
+/// 1895e0e: a chosen language is never overwritten by the detected one; the accent is a label (40 characters at
+/// most) on create and edit; re-analysis can change the language (a 2 or 3 letter code, or "" to detect again).
+#[tokio::test(flavor = "multi_thread")]
+async fn language_and_accent() {
+    let e = engine();
+    let Some(pid) = ready_voice(&e, "language_and_accent", &[("language", "de"), ("accent", "  Bavarian  ")]).await else { return };
+    let p = profile(&e, &pid);
+    assert_eq!((p["language"].as_str(), p["accent"].as_str()), (Some("de"), Some("Bavarian")), "{p}");
+    let long = "x".repeat(41);
+    let r = send(&e.app, "PATCH", &format!("/api/profiles/{pid}"), Some(json!({"accent": long}))).await;
+    assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "Accent can be at most 40 characters"})));
+    let r = send(&e.app, "PATCH", &format!("/api/profiles/{pid}"), Some(json!({"accent": " Scottish "}))).await;
+    assert_eq!((r.status, json_of(&r)["accent"].as_str()), (200, Some("Scottish")));
+    for bad in ["EN", "e", "engl", "e1"] {
+        let r = send(&e.app, "POST", &format!("/api/profiles/{pid}/reanalyze"), Some(json!({"language": bad}))).await;
+        assert_eq!((r.status, json_of(&r)), (400, json!({"detail": "Language must be a 2 or 3 letter code, or empty to detect it"})), "{bad}");
+    }
+    assert_eq!(profile(&e, &pid)["language"], "de", "a refused re-analysis changes nothing");
+    let r = send(&e.app, "POST", &format!("/api/profiles/{pid}/reanalyze"), Some(json!({"language": ""}))).await;
+    assert_eq!(r.status, 200);
+    wait_idle(&e);
+    assert_eq!(profile(&e, &pid)["language"], "en", "empty = detect again");
+    let long_upload = upload(&e.app, &[("name", "A"), ("accent", &"y".repeat(41))], Some(("a.wav", b"RIFF"))).await;
+    assert_eq!((long_upload.status, json_of(&long_upload)), (400, json!({"detail": "Accent can be at most 40 characters"})));
 }
