@@ -187,6 +187,34 @@ fn assemble_timeline_pauses_and_files() {
     assert_eq!(*w.phases.borrow(), ["assembly", "speed_export"]);
 }
 
+/// 18a3e6b, through the render path: the library's pronunciation list reaches the check, so a part spoken from the
+/// respelling ("mil-uh") and heard as the written word ("mill") passes; without the rule the same take is a wrong word.
+#[test]
+fn respelled_part_is_scored_against_the_written_word() {
+    if !have_ffmpeg("respelled_part_is_scored_against_the_written_word") {
+        return;
+    }
+    let mut wers = Vec::new();
+    for rule in [true, false] {
+        let w = World::new(if rule { "respell" } else { "norespell" });
+        if rule {
+            let patch = obj(&json!({"pronunciations": [{"from": "mill", "to": "mil-uh"}]}));
+            taketwo_core::library::save_settings(&w.lib.settings_path(), &patch).unwrap();
+        }
+        let mut d = w.narration("gx", 1, json!({}));
+        d["chunks"][0]["text"] = json!("The river ran past the old mil-uh.");
+        // a real narration keeps only KEPT_SETTINGS; the pronunciation list comes from the library's settings
+        d["settings"].as_object_mut().unwrap().shift_remove("pronunciations");
+        w.lib.put_generation(&mut d).unwrap();
+        // the take's transcript says "The river ran past the old mill."
+        w.run(&fake(&[("clean_first", 0)]), &nothing, |cx, m| narration::run_generation(cx, m, "gx", None)).unwrap();
+        let c = w.get("gx")["chunks"][0].clone();
+        wers.push((c["status"].clone(), c["wer"].clone()));
+    }
+    assert_eq!(wers[0], (json!("ok"), json!(0.0)), "with the rule the written word counts");
+    assert!(wers[1].1.as_f64().unwrap() > 0.0, "without the rule the respelling is scored: {:?}", wers[1]);
+}
+
 /// 78ad718: a part's `pause_ms` (a [pause] tag, or the short join between two parts of one sentence) replaces the
 /// settings' pause after it.
 #[test]

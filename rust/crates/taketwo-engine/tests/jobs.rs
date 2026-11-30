@@ -181,3 +181,29 @@ async fn restart_repair_opens_a_running_narration_as_interrupted() {
     assert_eq!(g["chunks"][0]["status"], "pending");
     assert_eq!(g["job"], Value::Null);
 }
+
+/// test_direction.py ApiTests: a tagged script is stored with its directions and never spoken text; an unspoken tag
+/// warns. Qwen3 follows no direction, so the tags only split the parts and set their pauses.
+#[tokio::test]
+async fn tagged_script_is_stored_with_directions_and_never_spoken_text() {
+    let e = engine();
+    let body = json!({"profile_id": "ctvoice01", "text": "Hello there. [whispers] Quiet now.", "direction": "warm storyteller, unhurried"});
+    let (s, b) = call(&e.app, "POST", "/api/generations", Some(body)).await;
+    assert_eq!(s, 200, "{}", String::from_utf8_lossy(&b));
+    let g: Value = serde_json::from_slice(&b).unwrap();
+    assert_eq!(g["direction"], "warm storyteller, unhurried");
+    assert!(g["script_tagged"].as_str().unwrap().contains("[whispers]"));
+    let dirs: Vec<Value> = g["chunks"].as_array().unwrap().iter().map(|c| c["direction"].clone()).collect();
+    assert_eq!(dirs, [json!("warm storyteller, unhurried"), json!("warm storyteller, unhurried; whispering, soft and breathy")]);
+    assert!(g["chunks"].as_array().unwrap().iter().all(|c| !c["text"].as_str().unwrap().contains('[')));
+    assert_eq!((g["cleaned_text"].as_str(), g["language_supported"].as_bool()), (Some("Hello there. Quiet now."), Some(true)));
+    let body = json!({"profile_id": "ctvoice01", "text": "Go home now. [music] Right away. [pause] Then rest."});
+    let (s, b) = call(&e.app, "POST", "/api/generations", Some(body)).await;
+    assert_eq!(s, 200, "{}", String::from_utf8_lossy(&b));
+    let g: Value = serde_json::from_slice(&b).unwrap();
+    assert_eq!(g["direction_warnings"], json!(["Sound effects and stage directions aren't spoken; [music] was left out."]));
+    let texts: Vec<&str> = g["chunks"].as_array().unwrap().iter().map(|c| c["text"].as_str().unwrap()).collect();
+    assert_eq!(texts.join(" "), "Go home now. Right away. Then rest.");
+    assert!(g["chunks"].as_array().unwrap().iter().any(|c| c["pause_ms"] == 800), "{g}");
+    open_gate(&e);
+}
