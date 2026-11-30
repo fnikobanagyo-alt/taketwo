@@ -255,15 +255,15 @@ export default function SpeechPage({ id }: { id?: string }) {
           </div>
         </div>
 
-        <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
-          Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
-        </p>
         {engine && !speaks(engine) && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-[22px] text-[12.5px] text-warn-ink" role="status">
             <span>{engine.name} doesn't speak {langWord}.{suggestion ? ` ${suggestion.name} does${suggestion.downloaded ? "" : ` (${suggestion.size_gb} GB download)`}.` : " No listed model does."}</span>
             {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(suggestion.id)}>Use {suggestion.name}</button>}
           </p>
         )}
+        <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
+          Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
+        </p>
         {engine && !engine.downloaded && (
           <p className="mt-3 px-[22px] text-[12.5px] text-fg-3">{engine.name} downloads once ({engine.size_gb} GB) on first use, then works offline.</p>
         )}
