@@ -212,6 +212,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -253,6 +254,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -669,6 +671,7 @@
        "liveliness": 1.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -711,6 +714,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -745,6 +749,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -1344,6 +1349,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -1388,6 +1394,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -1432,6 +1439,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -1476,6 +1484,7 @@
        "liveliness": 1.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -1512,6 +1521,7 @@
      "issues": [
       "voice_drift"
      ],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -2023,6 +2033,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2065,6 +2076,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2099,6 +2111,7 @@
      "sim": 1.154,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -2712,6 +2725,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2756,6 +2770,7 @@
        "liveliness": 1.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2798,6 +2813,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2840,6 +2856,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -2874,6 +2891,7 @@
      "sim": 1.154,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -3554,6 +3572,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -3598,6 +3617,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -3642,6 +3662,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -3686,6 +3707,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -3722,6 +3744,7 @@
      "issues": [
       "mispronounced"
      ],
+     "advisory": [],
      "heard": "The river ran past the cold hill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -4344,6 +4367,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -4388,6 +4412,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -4430,6 +4455,7 @@
        "liveliness": 1.18,
        "pitch_hz": null,
        "ref": 2,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -4464,6 +4490,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -4914,6 +4941,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -4950,6 +4978,7 @@
      "issues": [
       "mispronounced"
      ],
+     "advisory": [],
      "heard": "The river ran past the cold hill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -5476,6 +5505,7 @@
        "liveliness": 1.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -5520,6 +5550,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -5562,6 +5593,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -5596,6 +5628,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -6080,6 +6113,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -6122,6 +6156,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -6156,6 +6191,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -6524,6 +6560,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -6558,6 +6595,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -6895,6 +6933,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -6929,6 +6968,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -7451,6 +7491,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -7495,6 +7536,7 @@
        "liveliness": 1.07,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the cold hill.",
        "ending": {
         "start": 0.12,
@@ -7537,6 +7579,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -7573,6 +7616,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_001.wav",
      "ending": {
@@ -7973,6 +8017,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -8007,6 +8052,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -8340,6 +8386,7 @@
        "liveliness": 0.92,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -8374,6 +8421,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -8795,6 +8843,7 @@
        "liveliness": 1.05,
        "pitch_hz": 154.0,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -8837,6 +8886,7 @@
        "liveliness": 1.02,
        "pitch_hz": 193.9,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -8871,6 +8921,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -9327,6 +9378,7 @@
        "liveliness": 0.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -9369,6 +9421,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -9403,6 +9456,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -9855,6 +9909,7 @@
        "liveliness": 1.02,
        "pitch_hz": 193.9,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -9897,6 +9952,7 @@
        "liveliness": 1.05,
        "pitch_hz": 154.0,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -9931,6 +9987,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -10399,6 +10456,7 @@
        "liveliness": 1.05,
        "pitch_hz": 154.0,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -10443,6 +10501,7 @@
        "liveliness": 1.07,
        "pitch_hz": 149.1,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -10479,6 +10538,7 @@
      "issues": [
       "off_pitch"
      ],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_001.wav",
      "ending": {
@@ -11015,6 +11075,7 @@
        "liveliness": 1.02,
        "pitch_hz": 193.9,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -11059,6 +11120,7 @@
        "liveliness": 1.05,
        "pitch_hz": 154.0,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -11103,6 +11165,7 @@
        "liveliness": 1.02,
        "pitch_hz": 193.9,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -11139,6 +11202,7 @@
      "issues": [
       "off_pitch"
      ],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -11540,6 +11604,7 @@
        "liveliness": 1.02,
        "pitch_hz": 193.9,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -11574,6 +11639,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -11912,6 +11978,7 @@
        "liveliness": 1.02,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -11946,6 +12013,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -12259,6 +12327,7 @@
        "liveliness": null,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Come back soon.",
        "ending": {
         "start": 0.12,
@@ -12293,6 +12362,7 @@
      "sim": 1.0,
      "dur": 1.5,
      "issues": [],
+     "advisory": [],
      "heard": "Come back soon.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -12683,6 +12753,7 @@
        "liveliness": 1.01,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Wait for it, then run home.",
        "ending": {
         "start": 0.12,
@@ -12727,6 +12798,7 @@
        "liveliness": 1.01,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Wait for it, then run home.",
        "ending": {
         "start": 0.12,
@@ -12761,6 +12833,7 @@
      "sim": 1.0,
      "dur": 2.58,
      "issues": [],
+     "advisory": [],
      "heard": "Wait for it, then run home.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -13080,6 +13153,7 @@
        "liveliness": 1.33,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Pull half. One nudge more.",
        "ending": {
         "start": 0.3,
@@ -13114,6 +13188,7 @@
      "sim": 1.0,
      "dur": 2.9,
      "issues": [],
+     "advisory": [],
      "heard": "Pull half. One nudge more.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -13428,6 +13503,7 @@
        "liveliness": 1.33,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Pull half. One nudge more.",
        "ending": {
         "start": 0.3,
@@ -13462,6 +13538,7 @@
      "sim": 1.0,
      "dur": 2.7,
      "issues": [],
+     "advisory": [],
      "heard": "Pull half. One nudge more.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -13736,6 +13813,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -13768,6 +13846,7 @@
      "sim": 1.0,
      "dur": 2.7,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -14005,6 +14084,7 @@
        "liveliness": null,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "",
        "ending": null,
        "synthesis": {
@@ -14031,6 +14111,7 @@
      "issues": [
       "empty"
      ],
+     "advisory": [],
      "heard": "",
      "raw_file": "raw_chunk_000.wav",
      "ending": null,
@@ -15091,6 +15172,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -15125,6 +15207,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -15461,6 +15544,7 @@
        "liveliness": 1.05,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -15495,6 +15579,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -15857,6 +15942,7 @@
        "liveliness": 1.22,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -15924,6 +16010,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -16528,6 +16615,7 @@
        "liveliness": 1.28,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Pull half. One nudge more.",
        "ending": {
         "start": 0.0,
@@ -16703,6 +16791,7 @@
        "liveliness": 1.26,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Pull half. One nudge more.",
        "ending": {
         "start": 0.0,
@@ -16870,6 +16959,7 @@
      "sim": 1.0,
      "dur": 2.84,
      "issues": [],
+     "advisory": [],
      "heard": "Pull half. One nudge more.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -17527,6 +17617,7 @@
        "liveliness": 1.26,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "Pull half. One nudge more.",
        "ending": {
         "start": 0.12,
@@ -17730,6 +17821,7 @@
      "sim": 1.0,
      "dur": 2.44,
      "issues": [],
+     "advisory": [],
      "heard": "Pull half. One nudge more.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -18392,6 +18484,7 @@
        "liveliness": 1.13,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -18459,6 +18552,7 @@
      "sim": 1.0,
      "dur": 2.66,
      "issues": [],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -18981,6 +19075,7 @@
        "liveliness": 1.22,
        "pitch_hz": null,
        "ref": 0,
+       "advisory": [],
        "heard": "The river ran past the old mill.",
        "ending": {
         "start": 0.12,
@@ -19074,6 +19169,7 @@
      "issues": [
       "voice_drift"
      ],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {
@@ -19266,6 +19362,7 @@
          "liveliness": 1.22,
          "pitch_hz": null,
          "ref": 0,
+         "advisory": [],
          "heard": "The river ran past the old mill.",
          "ending": {
           "start": 0.12,
@@ -19929,6 +20026,7 @@
       "ending_unverified",
       "cut_off"
      ],
+     "advisory": [],
      "heard": "The river ran past the old mill.",
      "raw_file": "raw_chunk_000.wav",
      "ending": {

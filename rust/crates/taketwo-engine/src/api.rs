@@ -25,7 +25,7 @@ use taketwo_core::library::{self, Doc, Library, is_plain_name};
 use taketwo_core::text::py;
 use taketwo_core::pipeline::{self, Fail, NewNarration};
 use taketwo_core::render::{RenderError, narration};
-use taketwo_core::{captions, review};
+use taketwo_core::{captions, languages, review};
 use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, CorsLayer};
 
 /// config.py APP_VERSION and PIPELINE_VERSION; main.py MAX_SCRIPT_WORDS.
@@ -251,7 +251,9 @@ async fn only_this_computer(mut req: Request, next: Next) -> Response {
 // ------------------------------------------------------------------ health, status, stubs
 
 async fn health() -> Response {
-    ok_json(json!({"ok": true, "name": "TakeTwo", "formerly": "VoiceForge", "version": APP_VERSION, "loaded_engine": null}))
+    // `build` is the installed engine's commit for the updater (none in TakeTwo 1.0, as in a Python source checkout)
+    ok_json(json!({"ok": true, "name": "TakeTwo", "formerly": "VoiceForge", "version": APP_VERSION, "build": null, "pid": std::process::id(),
+                   "loaded_engine": null}))
 }
 
 async fn pipeline_version() -> Response {
@@ -320,7 +322,7 @@ async fn status(State(st): St) -> Response {
 
 /// No update check in 1.0: today's shape with nothing checked.
 async fn update_state() -> Response {
-    ok_json(json!({"current": APP_VERSION, "check": null, "available": false, "dismissed": false, "installed": null, "job": null}))
+    ok_json(json!({"current": APP_VERSION, "check": null, "available": false, "dismissed": false, "installed": null, "job": null, "changes": null}))
 }
 
 async fn diagnostics(State(st): St) -> Response {
@@ -346,8 +348,8 @@ async fn list_engines() -> Response {
     ok_json(json!([{
         "id": "qwen3-tts-1.7b", "name": "Qwen3-TTS 1.7B", "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "family": "qwen3",
         "description": "Best all-round cloning accuracy and natural narration. Uses reference audio + transcript (in-context cloning).",
-        "license": "Apache-2.0", "size_gb": 4.5, "languages": ["en", "zh", "ja", "ko", "de", "fr", "es", "it", "pt", "ru"],
-        "needs_ref_text": true, "recommended": true, "params": params, "custom": false, "kind": "clone",
+        "license": "Apache-2.0", "size_gb": 4.5, "languages": languages::QWEN3_LANGS,
+        "needs_ref_text": true, "recommended": true, "params": params, "custom": false, "kind": "clone", "follows_direction": false,
         "downloaded": downloaded, "loaded": false, "download": null,
     }]))
 }
@@ -875,6 +877,11 @@ impl Fields {
         None
     }
 
+    /// `str = default` (null refused).
+    fn text_or(&mut self, name: &str, default: &str) -> String {
+        if self.body.contains_key(name) { self.text(name, true).unwrap_or_default() } else { default.into() }
+    }
+
     /// `str` (required) or `str | None`.
     fn text(&mut self, name: &str, required: bool) -> Option<String> {
         match self.get(name, required)? {
@@ -1214,6 +1221,7 @@ async fn create_generation(State(st): St, headers: HeaderMap, body: Bytes) -> Re
     let speed = f.float("speed", false);
     let voice_settings = f.dict("voice_settings");
     let title = f.text("title", false);
+    let direction = f.text_or("direction", "");
     if let Some(r) = finish_422(Vec::new(), Some(&f)) {
         return r;
     }
@@ -1233,12 +1241,19 @@ async fn create_generation(State(st): St, headers: HeaderMap, body: Bytes) -> Re
             Some(ENGINE_ID) => ENGINE_ID,
             _ => return Ok(detail(404, "Unknown model")),
         };
+        if let Some(l) = language.as_deref().filter(|l| !l.is_empty() && !languages::is_known(l)) {
+            return Ok(detail(400, &format!("Unknown language '{l}'.")));
+        }
         let words = py::split(&text).len() as i64;
         if words > MAX_SCRIPT_WORDS {
             return Ok(detail(400, &format!(
                 "Script is {} words. The limit is {} per narration; split it into parts.",
                 pipeline::thousands(words), pipeline::thousands(MAX_SCRIPT_WORDS)
             )));
+        }
+        let line = py::strip(&direction);
+        if py::len(line) > 80 || line.contains(['(', ')', '[', ']', '<', '>']) {
+            return Ok(detail(400, "The direction line can be at most 80 characters and cannot hold brackets."));
         }
         let cleaned = pipeline::clean_with_settings(&text, &s);
         // check and add in one step, so two quick clicks cannot both get in
@@ -1270,7 +1285,7 @@ async fn create_generation(State(st): St, headers: HeaderMap, body: Bytes) -> Re
             .unwrap_or_else(|| "en".into());
         let req = NewNarration {
             profile: &p, text: &text, engine, language, params: params.clone(), speed, voice_settings: voice_settings.as_object(),
-            title: title.as_deref(), source: client(&headers),
+            title: title.as_deref(), source: client(&headers), direction: line,
         };
         let mut g = match pipeline::create_generation("unsaved", &req, &s) {
             Ok(g) => g,
@@ -1478,6 +1493,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/update/{action}", post(|| async { not_yet() }))
         .route("/api/diagnostics", get(diagnostics))
         .route("/api/settings", get(get_settings).put(put_settings))
+        .route("/api/languages", get(|| async { ok_json(languages::catalog()) }))
         .route("/api/engines", get(list_engines))
         .route("/api/engines/custom", post(|| async { not_yet() }))
         .route("/api/engines/custom/{engine_id}", delete(|| async { not_yet() }))

@@ -28,6 +28,8 @@
        "name": "TakeTwo",
        "formerly": "VoiceForge",
        "version": "2.0.0",
+       "build": null,
+       "pid": "<masked>",
        "loaded_engine": null
       }
      }
@@ -101,7 +103,8 @@
        "available": false,
        "dismissed": false,
        "installed": null,
-       "job": null
+       "job": null,
+       "changes": null
       }
      }
     },
@@ -135,6 +138,7 @@
        "params",
        "custom",
        "kind",
+       "follows_direction",
        "downloaded",
        "loaded",
        "download"
@@ -227,6 +231,146 @@
        "check_updates": true,
        "update_dismissed": ""
       }
+     }
+    },
+    {
+     "method": "GET",
+     "path": "/api/languages",
+     "headers": {
+      "Host": "127.0.0.1:8790"
+     },
+     "body": null,
+     "response": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": [
+       {
+        "code": "en",
+        "name": "English"
+       },
+       {
+        "code": "ar",
+        "name": "Arabic"
+       },
+       {
+        "code": "my",
+        "name": "Burmese"
+       },
+       {
+        "code": "zh",
+        "name": "Chinese"
+       },
+       {
+        "code": "da",
+        "name": "Danish"
+       },
+       {
+        "code": "nl",
+        "name": "Dutch"
+       },
+       {
+        "code": "tl",
+        "name": "Filipino"
+       },
+       {
+        "code": "fi",
+        "name": "Finnish"
+       },
+       {
+        "code": "fr",
+        "name": "French"
+       },
+       {
+        "code": "de",
+        "name": "German"
+       },
+       {
+        "code": "el",
+        "name": "Greek"
+       },
+       {
+        "code": "he",
+        "name": "Hebrew"
+       },
+       {
+        "code": "hi",
+        "name": "Hindi"
+       },
+       {
+        "code": "id",
+        "name": "Indonesian"
+       },
+       {
+        "code": "it",
+        "name": "Italian"
+       },
+       {
+        "code": "ja",
+        "name": "Japanese"
+       },
+       {
+        "code": "km",
+        "name": "Khmer"
+       },
+       {
+        "code": "ko",
+        "name": "Korean"
+       },
+       {
+        "code": "lo",
+        "name": "Lao"
+       },
+       {
+        "code": "ms",
+        "name": "Malay"
+       },
+       {
+        "code": "no",
+        "name": "Norwegian"
+       },
+       {
+        "code": "pl",
+        "name": "Polish"
+       },
+       {
+        "code": "pt",
+        "name": "Portuguese"
+       },
+       {
+        "code": "ru",
+        "name": "Russian"
+       },
+       {
+        "code": "es",
+        "name": "Spanish"
+       },
+       {
+        "code": "sw",
+        "name": "Swahili"
+       },
+       {
+        "code": "sv",
+        "name": "Swedish"
+       },
+       {
+        "code": "th",
+        "name": "Thai"
+       },
+       {
+        "code": "tr",
+        "name": "Turkish"
+       },
+       {
+        "code": "vi",
+        "name": "Vietnamese"
+       }
+      ]
      }
     },
     {
@@ -3848,6 +3992,8 @@
        "name": "TakeTwo",
        "formerly": "VoiceForge",
        "version": "2.0.0",
+       "build": null,
+       "pid": "<masked>",
        "loaded_engine": null
       }
      }
@@ -3873,6 +4019,8 @@
        "name": "TakeTwo",
        "formerly": "VoiceForge",
        "version": "2.0.0",
+       "build": null,
+       "pid": "<masked>",
        "loaded_engine": null
       }
      }
@@ -3898,6 +4046,8 @@
        "name": "TakeTwo",
        "formerly": "VoiceForge",
        "version": "2.0.0",
+       "build": null,
+       "pid": "<masked>",
        "loaded_engine": null
       }
      }
@@ -4099,6 +4249,8 @@
        "name": "TakeTwo",
        "formerly": "VoiceForge",
        "version": "2.0.0",
+       "build": null,
+       "pid": "<masked>",
        "loaded_engine": null
       }
      }
@@ -7757,6 +7909,171 @@
       "Origin": "http://127.0.0.1:8790"
      },
      "body": {
+      "profile_id": "ctvoice01",
+      "text": "[music] [door slams] [1]"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": "Nothing to say: the script is empty after cleanup."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
+      "profile_id": "ctvoice01",
+      "text": "Hello.",
+      "language": "xx"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": "Unknown language 'xx'."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
+      "profile_id": "ctvoice01",
+      "text": "Hello.",
+      "direction": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": "The direction line can be at most 80 characters and cannot hold brackets."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
+      "profile_id": "ctvoice01",
+      "text": "Hello.",
+      "direction": "warm (soft)"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": "The direction line can be at most 80 characters and cannot hold brackets."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
+      "profile_id": "ctvoice01",
+      "text": "Hello.",
+      "direction": "[calm]"
+     },
+     "response": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": "The direction line can be at most 80 characters and cannot hold brackets."
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
+      "profile_id": "ctvoice01",
+      "text": "Hello.",
+      "direction": null
+     },
+     "response": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json",
+       "content-disposition": null,
+       "cache-control": null,
+       "x-preview-kind": null,
+       "content-range": null
+      },
+      "json": {
+       "detail": [
+        {
+         "type": "string_type",
+         "loc": [
+          "body",
+          "direction"
+         ],
+         "msg": "Input should be a valid string",
+         "input": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "method": "POST",
+     "path": "/api/generations",
+     "headers": {
+      "Host": "127.0.0.1:8790",
+      "Origin": "http://127.0.0.1:8790"
+     },
+     "body": {
       "profile_id": "ctvoice01"
      },
      "response": {
@@ -8908,6 +9225,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -8922,6 +9240,9 @@
        "source": "api",
        "text": "The first job script. It has two sentences.",
        "cleaned_text": "The first job script. It has two sentences.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "queued",
        "progress": 0.0,
        "message": "Queued",
@@ -8996,6 +9317,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -9010,6 +9332,9 @@
        "source": "api",
        "text": "The first job script. It has two sentences.",
        "cleaned_text": "The first job script. It has two sentences.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "running",
        "progress": 0.0,
        "message": "Stub render",
@@ -9269,6 +9594,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -9283,6 +9609,9 @@
        "source": "mcp",
        "text": "A second script, queued behind the first.",
        "cleaned_text": "A second script, queued behind the first.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "queued",
        "progress": 0.0,
        "message": "Queued",
@@ -9352,6 +9681,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -9366,6 +9696,9 @@
        "source": "mcp",
        "text": "A second script, queued behind the first.",
        "cleaned_text": "A second script, queued behind the first.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "queued",
        "progress": 0.0,
        "message": "Queued",
@@ -9548,6 +9881,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -9562,6 +9896,9 @@
        "source": "api",
        "text": "The first job script. It has two sentences.",
        "cleaned_text": "The first job script. It has two sentences.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "running",
        "progress": 0.0,
        "message": "Stub render",
@@ -9638,6 +9975,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -9652,6 +9990,9 @@
        "source": "mcp",
        "text": "A second script, queued behind the first.",
        "cleaned_text": "A second script, queued behind the first.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "queued",
        "progress": 0.0,
        "message": "Queued",
@@ -10113,6 +10454,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -10127,6 +10469,9 @@
        "source": "mcp",
        "text": "A second script, queued behind the first.",
        "cleaned_text": "A second script, queued behind the first.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "cancelled",
        "progress": 0.0,
        "message": "Cancelled before it started",
@@ -10402,6 +10747,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -10416,6 +10762,9 @@
        "source": "api",
        "text": "The first job script. It has two sentences.",
        "cleaned_text": "The first job script. It has two sentences.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "cancelled",
        "progress": 0.0,
        "message": "Stopped. Finished parts are kept; press Resume to finish the rest.",
@@ -10508,6 +10857,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -10522,6 +10872,9 @@
        "source": "api",
        "text": "The first job script. It has two sentences.",
        "cleaned_text": "The first job script. It has two sentences.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "cancelled",
        "progress": 0.0,
        "message": "Stopped. Finished parts are kept; press Resume to finish the rest.",
@@ -10659,6 +11012,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -10673,6 +11027,9 @@
        "source": "api",
        "text": "This one is told to fail.",
        "cleaned_text": "This one is told to fail.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "queued",
        "progress": 0.0,
        "message": "Queued",
@@ -10787,6 +11144,7 @@
        "profile_name": "Contract Voice",
        "engine": "qwen3-tts-1.7b",
        "language": "en",
+       "language_supported": true,
        "params": {},
        "speed": 1.0,
        "favorite": false,
@@ -10801,6 +11159,9 @@
        "source": "api",
        "text": "This one is told to fail.",
        "cleaned_text": "This one is told to fail.",
+       "direction": "",
+       "direction_warnings": [],
+       "script_tagged": null,
        "status": "error",
        "progress": 0.0,
        "message": "Stub render failed.",

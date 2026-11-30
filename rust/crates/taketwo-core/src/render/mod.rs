@@ -153,7 +153,8 @@ impl Render<'_> {
         };
         let mut failed = None;
         let encoder = &mut *self.encoder;
-        let ev = checks::evaluate(a, sr, text, assets.self_sim, assets.wps, &limits, noise_max, &tr, |x, r| {
+        let as_written = crate::text::unrespell(text, &crate::pipeline::pronunciations(s));
+        let ev = checks::evaluate_respelled(a, sr, text, &as_written, assets.self_sim, assets.wps, &limits, noise_max, &tr, |x, r| {
             match encoder.embedding(x, r).and_then(|e| models::cosine(&e, &assets.fp)) {
                 Ok(v) => v,
                 Err(e) => {
@@ -687,6 +688,7 @@ pub fn render_chunk(r: &mut Render, narration: &mut Doc, ci: usize, profile: &mu
             "seed": seed, "temperature": p.get("temperature").cloned().unwrap_or(Value::Null), "wer": ev.wer, "sim": ev.sim,
             "max_gap": ev.max_gap, "dur": ev.dur, "issues": issues_value(&ev.issues), "score": ev.score, "secs": secs,
             "liveliness": opt(liveliness), "pitch_hz": opt(pitch_hz), "ref": vidx.clone(),
+            "advisory": [], // Qwen3 follows no direction, so no check is only advisory
             "heard": d.map_or("", |d| d.heard.as_str()), "ending": d.map_or(Value::Null, |d| ending_doc(&d.ending)),
             "synthesis": synthesis, "expected_seconds": expected_seconds, "ending_guard": context.clone().map_or(Value::Null, Value::Object),
         }));
@@ -788,6 +790,7 @@ pub fn render_chunk(r: &mut Render, narration: &mut Doc, ci: usize, profile: &mu
         ("sim", f(best.ev.sim)),
         ("dur", f(py_round(a.len() as f64 / sr as f64, 2))),
         ("issues", issues_value(&hard)),
+        ("advisory", json!([])),
         ("heard", d.map_or("", |d| d.heard.as_str()).into()),
         ("raw_file", raw_fname.into()),
         ("ending", d.map_or(Value::Null, |d| ending_doc(&d.ending))),

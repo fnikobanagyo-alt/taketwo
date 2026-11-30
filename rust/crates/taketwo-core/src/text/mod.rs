@@ -46,7 +46,7 @@ fn fancy(pattern: &str) -> fancy_regex::Regex {
 }
 
 static SENTENCE_END: LazyLock<fancy_regex::Regex> =
-    LazyLock::new(|| fancy(&format!(r#"(?<=[.!?])["')\]]?[{}]+(?=["'(\[]?[A-Za-z0-9])"#, py::SPACE)));
+    LazyLock::new(|| fancy(&format!(r#"(?<=[.!?])["')\]]?[{}]+(?=["'(\[\x{{E000}}-\x{{F8FF}}]?[A-Za-z0-9])"#, py::SPACE)));
 
 /// Undo web/HTML artifacts in a pasted script: &39; &amp; &quot; &nbsp; ...
 /// Left in place, the voice reads them aloud ("Marika and 39's").
@@ -96,6 +96,21 @@ pub fn clean_text(text: &str, pronunciations: &[Pronunciation], strip_citations:
     t = DOUBLE_COMMA.replace_all(&t, ",").into_owned();
     t = LEADING_COMMA.replace_all(&t, "${1}").into_owned();
     py::strip(&t).to_string()
+}
+
+/// textproc.unrespell: the part text with each pronunciation respelling turned back into the word as written
+/// in the script. Whisper writes what it hears ("quinoa"), not the respelling ("keen-wah"), so word checks try both.
+pub fn unrespell(text: &str, pronunciations: &[Pronunciation]) -> String {
+    let mut t = text.to_string();
+    for p in pronunciations {
+        let (src, dst) = (py::strip(&p.from), py::strip(&p.to));
+        if !src.is_empty() && !dst.is_empty() {
+            let w = py::WORD;
+            let re = fancy(&format!(r"(?i)(?<![{w}]){}(?![{w}])", fancy_regex::escape(dst)));
+            t = re.replace_all(&t, |_: &fancy_regex::Captures| src.to_string()).into_owned();
+        }
+    }
+    t
 }
 
 const TERMINAL: [char; 9] = ['.', '!', '?', ':', ';', '"', '\'', ')', ']'];
@@ -289,6 +304,10 @@ pub struct Chunk {
     pub text: String,
     /// "sentence" | "paragraph" | "end"
     pub pause_after: &'static str,
+    /// How to speak this part (see `crate::direction`).
+    pub direction: Option<String>,
+    /// Explicit silence after this part, from a [pause] tag or a mid-sentence direction change.
+    pub pause_ms: Option<i64>,
 }
 
 /// Group whole sentences into chunks of <= max_chars, never crossing paragraphs.
@@ -334,7 +353,7 @@ pub fn chunk_text(text: &str, max_chars: usize) -> Vec<Chunk> {
             } else {
                 "sentence"
             };
-            chunks.push(Chunk { text: c, pause_after: kind });
+            chunks.push(Chunk { text: c, pause_after: kind, direction: None, pause_ms: None });
         }
     }
     chunks

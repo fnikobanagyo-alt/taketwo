@@ -3,6 +3,7 @@
 //! Step S11b adds the final-mix edge check `processed_edge_issues` (`_processed_edge_issues`, used by `final_scan`).
 
 use crate::library::Doc;
+use crate::{direction, languages};
 use crate::text::{self, Pronunciation, py};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -39,9 +40,13 @@ pub fn pronunciations(s: &Doc) -> Vec<Pronunciation> {
         .unwrap_or_default()
 }
 
-/// `clean_text(text, s.get("pronunciations"), s.get("strip_citations", True))`.
+fn strip_citations(s: &Doc) -> bool {
+    s.get("strip_citations").is_none_or(py::truthy)
+}
+
+/// `dirn.clean(text, s.get("pronunciations"), s.get("strip_citations", True))`: clean_text, and tags are never spoken.
 pub fn clean_with_settings(text: &str, s: &Doc) -> String {
-    text::clean_text(text, &pronunciations(s), s.get("strip_citations").is_none_or(py::truthy))
+    direction::clean(text, &pronunciations(s), strip_citations(s))
 }
 
 /// What main.py passes to `pipeline.create_generation`, already resolved (engine, language).
@@ -55,6 +60,8 @@ pub struct NewNarration<'a> {
     pub voice_settings: Option<&'a Doc>,
     pub title: Option<&'a str>,
     pub source: &'a str,
+    /// The direction line (already checked by the route).
+    pub direction: &'a str,
 }
 
 fn key<'a>(d: &'a Doc, k: &str) -> Result<&'a Value, Fail> {
@@ -64,12 +71,16 @@ fn key<'a>(d: &'a Doc, k: &str) -> Result<&'a Value, Fail> {
 /// pipeline.create_generation without the save: the document `db.put_generation` would store, minus the
 /// `created` and `updated` stamps the save adds. `gid` replaces Python's `uuid4().hex[:12]`.
 pub fn create_generation(gid: &str, req: &NewNarration, s: &Doc) -> Result<Doc, Fail> {
-    let cleaned = clean_with_settings(req.text, s);
+    let (marked, warnings) = direction::mark(req.text);
     let max_chars = py::int(key(s, "max_chunk_chars")?).map_err(Fail::Other)?;
-    let chunks = text::chunk_text(&cleaned, usize::try_from(max_chars).unwrap_or(0));
+    let chunked = text::chunk_text(&text::clean_text(&marked, &pronunciations(s), strip_citations(s)), usize::try_from(max_chars).unwrap_or(0));
+    let chunks = direction::plan(chunked, req.direction);
+    let cleaned = clean_with_settings(req.text, s);
     if chunks.is_empty() {
         return Err(Fail::Value(EMPTY_SCRIPT.into()));
     }
+    let langs = languages::engine_languages(req.engine).map_err(Fail::Other)?;
+    let language_supported = req.language.as_str().is_some_and(|l| langs.contains(&l));
     let speed = match req.speed {
         Some(x) if x != 0.0 => x,
         _ => 1.0,
@@ -91,7 +102,16 @@ pub fn create_generation(gid: &str, req: &NewNarration, s: &Doc) -> Result<Doc, 
     let chunks: Vec<Value> = chunks
         .iter()
         .enumerate()
-        .map(|(i, c)| json!({"i": i, "text": c.text, "pause_after": c.pause_after, "status": "pending"}))
+        .map(|(i, c)| {
+            let mut d = json!({"i": i, "text": c.text, "pause_after": c.pause_after, "status": "pending"});
+            if let Some(dir) = &c.direction {
+                d["direction"] = dir.as_str().into();
+            }
+            if let Some(ms) = c.pause_ms {
+                d["pause_ms"] = ms.into();
+            }
+            d
+        })
         .collect();
     let mut settings = Doc::new();
     for k in KEPT_SETTINGS {
@@ -103,6 +123,7 @@ pub fn create_generation(gid: &str, req: &NewNarration, s: &Doc) -> Result<Doc, 
     g.insert("profile_name".into(), key(req.profile, "name")?.clone());
     g.insert("engine".into(), req.engine.into());
     g.insert("language".into(), req.language.clone());
+    g.insert("language_supported".into(), language_supported.into()); // false = the engine may not speak it ("experimental")
     g.insert("params".into(), req.params.clone());
     g.insert("speed".into(), speed.clamp(0.7, 1.3).into()); // max(0.7, min(1.3, x)); NaN is refused by the body check
     g.insert("favorite".into(), false.into());
@@ -111,6 +132,9 @@ pub fn create_generation(gid: &str, req: &NewNarration, s: &Doc) -> Result<Doc, 
     g.insert("source".into(), source.into());
     g.insert("text".into(), req.text.into());
     g.insert("cleaned_text".into(), cleaned.into());
+    g.insert("direction".into(), req.direction.into());
+    g.insert("direction_warnings".into(), warnings.into());
+    g.insert("script_tagged".into(), if direction::has_tags(req.text) { req.text.into() } else { Value::Null });
     g.insert("status".into(), "queued".into());
     g.insert("progress".into(), 0.0.into());
     g.insert("message".into(), "Queued".into());

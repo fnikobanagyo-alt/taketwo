@@ -187,6 +187,28 @@ fn assemble_timeline_pauses_and_files() {
     assert_eq!(*w.phases.borrow(), ["assembly", "speed_export"]);
 }
 
+/// 78ad718: a part's `pause_ms` (a [pause] tag, or the short join between two parts of one sentence) replaces the
+/// settings' pause after it.
+#[test]
+fn assemble_uses_a_parts_own_pause() {
+    if !have_ffmpeg("assemble_uses_a_parts_own_pause") {
+        return;
+    }
+    let w = World::new("asmp");
+    std::fs::create_dir_all(w.gdir("gp")).unwrap();
+    let sr = 24000;
+    let (a, b, c) = (sine(sr, 1.0, false), sine(sr, 0.5, false), sine(sr, 0.25, false));
+    let mut p0 = put_part(&w, "gp", 0, &a, sr, "sentence");
+    p0["pause_ms"] = json!(800);
+    let mut p1 = put_part(&w, "gp", 1, &b, sr, "sentence");
+    p1["pause_ms"] = json!(150);
+    let chunks = vec![p0, p1, put_part(&w, "gp", 2, &c, sr, "end")];
+    let mut g = bare("gp", chunks, json!({}));
+    w.run(&fake(&[]), &nothing, |cx, _| narration::assemble(cx, &mut g, &s_doc())).unwrap();
+    // lead 0.15; part 0 (1 s) + 800 ms; part 1 (0.5 s) + 150 ms; part 2 (0.25 s)
+    assert_eq!(g["timeline"], json!([{"i": 0, "start": 0.15, "end": 1.15}, {"i": 1, "start": 1.95, "end": 2.45}, {"i": 2, "start": 2.6, "end": 2.85}]));
+}
+
 /// test_regressions.py `test_assembly_preserves_part_duration_and_wav_export`.
 #[test]
 fn assembly_preserves_part_duration_and_wav_export() {
@@ -335,8 +357,18 @@ fn a_full_render_records_assembles_checks_and_summarises() {
     assert!(g["render_seconds"].as_f64().unwrap() > 0.0);
     assert_eq!(g["timeline"].as_array().unwrap().len(), 2);
     assert!(g["mic_eq"].is_array(), "mic match is on by default and the voice has mic.json");
-    for f in ["chunk_000.wav", "chunk_001.wav", "raw_chunk_000.wav", "master.wav", "final.wav", "final.mp3"] {
+    for f in ["chunk_000.wav", "chunk_001.wav", "master.wav", "final.wav", "final.mp3"] {
         assert!(w.gdir("gr").join(f).exists(), "{f}");
+    }
+    // a8e77dd: the raw part takes exist only for the final check and are dropped once it has run
+    assert!(!w.gdir("gr").join("raw_chunk_000.wav").exists(), "raw take dropped after the final check");
+    assert!(g["chunks"].as_array().unwrap().iter().all(|c| c["raw_file"].is_null()), "raw_file cleared");
+    #[cfg(unix)]
+    {
+        // 49b3c57: at 1.0x final.wav is a hardlink of master.wav, not a copy
+        use std::os::unix::fs::MetadataExt;
+        let ino = |f: &str| std::fs::metadata(w.gdir("gr").join(f)).unwrap().ino();
+        assert_eq!(ino("final.wav"), ino("master.wav"), "final.wav hardlinks master.wav at 1.0x");
     }
     let p = w.lib.get_profile("rvoice").unwrap().unwrap();
     assert!(p["variants"][0].get("expressiveness").is_some(), "backfill tagged the voice");

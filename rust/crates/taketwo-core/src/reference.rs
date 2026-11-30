@@ -180,7 +180,9 @@ pub fn snap_window(db10: &[f32], start_t: f64, end_t: f64, next_start: Option<f6
         start = Some(0.0);
     } else {
         for &(a, b) in vs.iter().rev() {
-            if b as f64 * fs <= start_t + 0.10 && b as f64 * fs >= start_t - 0.6 {
+            // Whisper may put the first word inside the pause (seen on Filipino): a pause still running
+            // at its start counts if speech resumes within 0.5 s
+            if a as f64 * fs <= start_t + 0.10 && start_t - 0.6 <= b as f64 * fs && b as f64 * fs <= start_t + 0.5 {
                 let x = 0.5 * (b - a) as f64 * fs;
                 start = Some(b as f64 * fs - if x < 0.12 { x } else { 0.12 });
                 break;

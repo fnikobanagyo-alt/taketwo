@@ -212,6 +212,14 @@ async fn replay(golden: &Value) -> (usize, Vec<String>) {
             let hs: Vec<(&str, &str)> = headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
             let body = case["body"].as_object().map(|_| case["body"].to_string());
             let mut got = send(&e.app, case["method"].as_str().unwrap(), path, &hs, body.as_deref()).await;
+            // the process id in /api/health, masked on both sides in every phase (record_http.py does the same)
+            if path == "/api/health"
+                && let Ok(mut v) = serde_json::from_slice::<Value>(&got.body)
+                && v.get("pid").is_some()
+            {
+                v["pid"] = "<masked>".into();
+                got.body = serde_json::to_vec(&v).unwrap();
+            }
             if masked && let Ok(v) = serde_json::from_slice::<Value>(&got.body) {
                 got.body = serde_json::to_vec(&mask(&v)).unwrap();
             }
@@ -283,7 +291,7 @@ fn golden() -> Value {
 async fn parity_with_python() {
     let g = golden();
     let (n, failures) = replay(&g).await;
-    assert_eq!(n, 275, "number of recorded cases");
+    assert_eq!(n, 282, "number of recorded cases");
     assert_eq!(MASKED.len(), 6);
     assert!(failures.is_empty(), "{} of {n} cases differ from Python:\n{}", failures.len(), failures.join("\n"));
 }

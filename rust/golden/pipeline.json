@@ -38,6 +38,7 @@
    "voice_settings": {},
    "title": "  Given title  ",
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -45,6 +46,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -59,6 +61,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -123,6 +128,7 @@
    "voice_settings": {},
    "title": "A title that goes on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on and on ",
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -130,6 +136,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -144,6 +151,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -208,6 +218,7 @@
    "voice_settings": {},
    "title": "   ",
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -215,6 +226,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -229,6 +241,9 @@
      "source": "api",
      "text": "One two three four five six seven eight nine words here.",
      "cleaned_text": "One two three four five six seven eight nine words here.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -293,6 +308,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -300,6 +316,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -314,6 +331,9 @@
      "source": "api",
      "text": "One two three four five six seven eight nine words here.",
      "cleaned_text": "One two three four five six seven eight nine words here.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -378,6 +398,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -385,6 +406,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -399,6 +421,9 @@
      "source": "api",
      "text": "One two three four five six seven eight.",
      "cleaned_text": "One two three four five six seven eight.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -463,6 +488,7 @@
    "voice_settings": {},
    "title": "",
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -470,6 +496,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -484,6 +511,9 @@
      "source": "api",
      "text": "Short.",
      "cleaned_text": "Short.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -548,6 +578,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -555,6 +586,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 0.7,
      "favorite": false,
@@ -569,6 +601,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -633,6 +668,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -640,6 +676,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.3,
      "favorite": false,
@@ -654,6 +691,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -718,6 +758,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -725,6 +766,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -739,6 +781,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -803,6 +848,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -810,6 +856,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -824,6 +871,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -891,6 +941,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -898,6 +949,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {
       "temperature": 0.6,
       "top_k": null
@@ -915,6 +967,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -983,6 +1038,7 @@
    },
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -990,6 +1046,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1004,6 +1061,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1068,6 +1128,7 @@
    "voice_settings": null,
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1075,6 +1136,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1089,6 +1151,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1153,6 +1218,7 @@
    "voice_settings": {},
    "title": null,
    "source": "app",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1160,6 +1226,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1174,6 +1241,9 @@
      "source": "app",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1238,6 +1308,7 @@
    "voice_settings": {},
    "title": null,
    "source": "mcp",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1245,6 +1316,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1259,6 +1331,9 @@
      "source": "mcp",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1323,6 +1398,7 @@
    "voice_settings": {},
    "title": null,
    "source": "weird",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1330,6 +1406,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1344,6 +1421,9 @@
      "source": "api",
      "text": "Hello there. The Nile is long [1].",
      "cleaned_text": "Hello there. The Nile is long.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1408,6 +1488,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "error": "ValueError",
     "message": "Nothing to say: the script is empty after cleanup."
@@ -1449,6 +1530,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "error": "ValueError",
     "message": "Nothing to say: the script is empty after cleanup."
@@ -1495,6 +1577,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1502,6 +1585,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1516,6 +1600,9 @@
      "source": "api",
      "text": "[1] [2]",
      "cleaned_text": "[1] [2]",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1580,6 +1667,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1587,6 +1675,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1601,6 +1690,9 @@
      "source": "api",
      "text": "The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. The Nile [3]. ",
      "cleaned_text": "The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile. The Nile.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1689,59 +1781,10 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
-    "result": {
-     "id": "GID",
-     "profile_id": "s07voice",
-     "profile_name": "Golden Voice",
-     "engine": "other-engine",
-     "language": "de",
-     "params": {},
-     "speed": 1.0,
-     "favorite": false,
-     "voice_settings": {
-      "stability": 0.5,
-      "similarity": 0.75,
-      "style": 0.0,
-      "mic_match": true,
-      "studio_finish": true
-     },
-     "title": "First paragraph here. Second one, longer than the\u2026",
-     "source": "api",
-     "text": "First paragraph here.\n\nSecond one, longer than the first one.",
-     "cleaned_text": "First paragraph here.\n\nSecond one, longer than the first one.",
-     "status": "queued",
-     "progress": 0.0,
-     "message": "Queued",
-     "chunks": [
-      {
-       "i": 0,
-       "text": "First paragraph here.",
-       "pause_after": "paragraph",
-       "status": "pending"
-      },
-      {
-       "i": 1,
-       "text": "Second one, longer than the first one.",
-       "pause_after": "end",
-       "status": "pending"
-      }
-     ],
-     "settings": {
-      "max_chunk_chars": 220,
-      "max_attempts": 4,
-      "compare_takes": 1,
-      "max_wer": 0.12,
-      "min_speaker_similarity": 0.85,
-      "max_internal_silence": 0.9,
-      "sentence_pause_ms": 300,
-      "paragraph_pause_ms": 700,
-      "target_lufs": -16.0,
-      "seed": 1234
-     },
-     "created": 1800005009.25,
-     "updated": 1800005009.5
-    }
+    "error": "KeyError",
+    "message": "'Unknown engine other-engine'"
    }
   },
   {
@@ -1785,6 +1828,7 @@
    "voice_settings": {},
    "title": null,
    "source": "api",
+   "direction": "",
    "out": {
     "result": {
      "id": "GID",
@@ -1792,6 +1836,7 @@
      "profile_name": "Golden Voice",
      "engine": "qwen3-tts-1.7b",
      "language": "en",
+     "language_supported": true,
      "params": {},
      "speed": 1.0,
      "favorite": false,
@@ -1806,6 +1851,9 @@
      "source": "api",
      "text": "It&#39;s \u201cquoted\u201d text\u2026",
      "cleaned_text": "It's \"quoted\" text...",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
      "status": "queued",
      "progress": 0.0,
      "message": "Queued",
@@ -1829,8 +1877,844 @@
       "target_lufs": -16.0,
       "seed": 1234
      },
+     "created": 1800005009.25,
+     "updated": 1800005009.5
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "Hello there. [whispers] Quiet now.",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "warm storyteller, unhurried",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Hello there. Quiet now.",
+     "source": "api",
+     "text": "Hello there. [whispers] Quiet now.",
+     "cleaned_text": "Hello there. Quiet now.",
+     "direction": "warm storyteller, unhurried",
+     "direction_warnings": [],
+     "script_tagged": "Hello there. [whispers] Quiet now.",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Hello there.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "direction": "warm storyteller, unhurried"
+      },
+      {
+       "i": 1,
+       "text": "Quiet now.",
+       "pause_after": "end",
+       "status": "pending",
+       "direction": "warm storyteller, unhurried; whispering, soft and breathy"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
      "created": 1800005009.75,
      "updated": 1800005010.0
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "Go home now. [music] Right away. [pause] Then rest.",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Go home now. Right away. Then rest.",
+     "source": "api",
+     "text": "Go home now. [music] Right away. [pause] Then rest.",
+     "cleaned_text": "Go home now. Right away. Then rest.",
+     "direction": "",
+     "direction_warnings": [
+      "Sound effects and stage directions aren't spoken; [music] was left out."
+     ],
+     "script_tagged": "Go home now. [music] Right away. [pause] Then rest.",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Go home now. Right away.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "pause_ms": 800
+      },
+      {
+       "i": 1,
+       "text": "Then rest.",
+       "pause_after": "end",
+       "status": "pending"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005010.25,
+     "updated": 1800005010.5
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "[pause] [annoyed] [Under his breath] Not again. [long pause]\n\n[sad]\n\nIt ended[1]. Done [x+1] here. [short pause]",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Not again. It ended. Done [x+1] here.",
+     "source": "api",
+     "text": "[pause] [annoyed] [Under his breath] Not again. [long pause]\n\n[sad]\n\nIt ended[1]. Done [x+1] here. [short pause]",
+     "cleaned_text": "Not again. \n\n\n\nIt ended. Done [x+1] here.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": "[pause] [annoyed] [Under his breath] Not again. [long pause]\n\n[sad]\n\nIt ended[1]. Done [x+1] here. [short pause]",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Not again.",
+       "pause_after": "paragraph",
+       "status": "pending",
+       "direction": "annoyed, under his breath",
+       "pause_ms": 1600
+      },
+      {
+       "i": 1,
+       "text": "It ended.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "direction": "sad, subdued"
+      },
+      {
+       "i": 2,
+       "text": "Done [x+1] here.",
+       "pause_after": "end",
+       "status": "pending",
+       "pause_ms": 400
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005010.75,
+     "updated": 1800005011.0
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "He leaned in [whispers] and told me the secret. Then he left.",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 40,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "He leaned in and told me the secret.\u2026",
+     "source": "api",
+     "text": "He leaned in [whispers] and told me the secret. Then he left.",
+     "cleaned_text": "He leaned in and told me the secret. Then he left.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": "He leaned in [whispers] and told me the secret. Then he left.",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "He leaned in",
+       "pause_after": "sentence",
+       "status": "pending",
+       "pause_ms": 150
+      },
+      {
+       "i": 1,
+       "text": "and told me the secret.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "direction": "whispering, soft and breathy"
+      },
+      {
+       "i": 2,
+       "text": "Then he left.",
+       "pause_after": "end",
+       "status": "pending"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 40,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005011.25,
+     "updated": 1800005011.5
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "[\u00c9l susurra] Ven aqu\u00ed. [she\u2019s smiling] Ok. [door slams] [sfx]",
+   "engine": "qwen3-tts-1.7b",
+   "language": "es",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "es",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Ven aqu\u00ed. Ok.",
+     "source": "api",
+     "text": "[\u00c9l susurra] Ven aqu\u00ed. [she\u2019s smiling] Ok. [door slams] [sfx]",
+     "cleaned_text": "Ven aqu\u00ed. Ok.",
+     "direction": "",
+     "direction_warnings": [
+      "Sound effects and stage directions aren't spoken; [door slams] was left out.",
+      "Sound effects and stage directions aren't spoken; [sfx] was left out."
+     ],
+     "script_tagged": "[\u00c9l susurra] Ven aqu\u00ed. [she\u2019s smiling] Ok. [door slams] [sfx]",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Ven aqu\u00ed.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "direction": "\u00e9l susurra"
+      },
+      {
+       "i": 1,
+       "text": "Ok.",
+       "pause_after": "end",
+       "status": "pending",
+       "direction": "she's smiling"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005011.75,
+     "updated": 1800005012.0
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Hi there.",
+     "source": "api",
+     "text": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+     "cleaned_text": "Hi there.",
+     "direction": "",
+     "direction_warnings": [
+      "Those directions together were too long; they were trimmed to \"a very long winded descriptive tag, another quite long descriptive tag\"."
+     ],
+     "script_tagged": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Hi there.",
+       "pause_after": "end",
+       "status": "pending",
+       "direction": "a very long winded descriptive tag, another quite long descriptive tag"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005012.25,
+     "updated": 1800005012.5
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "[whispers] [pause] [music]",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "error": "ValueError",
+    "message": "Nothing to say: the script is empty after cleanup."
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "Salamat po.",
+   "engine": "qwen3-tts-1.7b",
+   "language": "tl",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "tl",
+     "language_supported": false,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "Salamat po.",
+     "source": "api",
+     "text": "Salamat po.",
+     "cleaned_text": "Salamat po.",
+     "direction": "",
+     "direction_warnings": [],
+     "script_tagged": null,
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "Salamat po.",
+       "pause_after": "end",
+       "status": "pending"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005012.75,
+     "updated": 1800005013.0
+    }
+   }
+  },
+  {
+   "profile": {
+    "id": "s07voice",
+    "name": "Golden Voice",
+    "language": "en",
+    "status": "ready"
+   },
+   "text": "[slow] The Nile [3] flows. [fast] Quickly now!",
+   "engine": "qwen3-tts-1.7b",
+   "language": "en",
+   "params": {},
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     }
+    ],
+    "strip_citations": false,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "speed": 1.0,
+   "voice_settings": {},
+   "title": null,
+   "source": "api",
+   "direction": "calm",
+   "out": {
+    "result": {
+     "id": "GID",
+     "profile_id": "s07voice",
+     "profile_name": "Golden Voice",
+     "engine": "qwen3-tts-1.7b",
+     "language": "en",
+     "language_supported": true,
+     "params": {},
+     "speed": 1.0,
+     "favorite": false,
+     "voice_settings": {
+      "stability": 0.5,
+      "similarity": 0.75,
+      "style": 0.0,
+      "mic_match": true,
+      "studio_finish": true
+     },
+     "title": "The Nyle [3] flows. Quickly now!",
+     "source": "api",
+     "text": "[slow] The Nile [3] flows. [fast] Quickly now!",
+     "cleaned_text": "The Nyle [3] flows. Quickly now!",
+     "direction": "calm",
+     "direction_warnings": [],
+     "script_tagged": "[slow] The Nile [3] flows. [fast] Quickly now!",
+     "status": "queued",
+     "progress": 0.0,
+     "message": "Queued",
+     "chunks": [
+      {
+       "i": 0,
+       "text": "The Nyle [3] flows.",
+       "pause_after": "sentence",
+       "status": "pending",
+       "direction": "calm; slower, deliberate"
+      },
+      {
+       "i": 1,
+       "text": "Quickly now!",
+       "pause_after": "end",
+       "status": "pending",
+       "direction": "calm; slightly faster"
+      }
+     ],
+     "settings": {
+      "max_chunk_chars": 220,
+      "max_attempts": 4,
+      "compare_takes": 1,
+      "max_wer": 0.12,
+      "min_speaker_similarity": 0.85,
+      "max_internal_silence": 0.9,
+      "sentence_pause_ms": 300,
+      "paragraph_pause_ms": 700,
+      "target_lufs": -16.0,
+      "seed": 1234
+     },
+     "created": 1800005013.25,
+     "updated": 1800005013.5
     }
    }
   }
@@ -2201,6 +3085,1579 @@
    "out": {
     "result": "It's \"quoted\"..."
    }
+  },
+  {
+   "text": "[whispers] A quiet line. [music]",
+   "gen": {
+    "id": "s07gen",
+    "settings": {
+     "max_chunk_chars": 40
+    }
+   },
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "out": {
+    "result": "A quiet line."
+   }
+  },
+  {
+   "text": "[pause]",
+   "gen": {
+    "id": "s07gen",
+    "settings": {
+     "max_chunk_chars": 40
+    }
+   },
+   "s": {
+    "default_engine": "qwen3-tts-1.7b",
+    "max_chunk_chars": 220,
+    "max_attempts": 4,
+    "compare_takes": 1,
+    "experimental_qwen_ending_guard": false,
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9,
+    "max_pitch_offset_st": 2.0,
+    "sentence_pause_ms": 300,
+    "inner_sentence_pause_ms": 0,
+    "paragraph_pause_ms": 700,
+    "target_lufs": -16.0,
+    "seed": 1234,
+    "pronunciations": [],
+    "strip_citations": true,
+    "custom_engines": [],
+    "check_updates": true,
+    "update_dismissed": ""
+   },
+   "out": {
+    "error": "ValueError",
+    "message": "The new text is empty after cleanup."
+   }
+  }
+ ],
+ "direction": {
+  "plans": [
+   {
+    "text": "",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "",
+    "unmarked": "",
+    "chunks": []
+   },
+   {
+    "text": "",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "",
+    "unmarked": "",
+    "chunks": []
+   },
+   {
+    "text": "Plain words only, nothing else.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "Plain words only, nothing else.",
+    "unmarked": "Plain words only, nothing else.",
+    "chunks": [
+     {
+      "text": "Plain words only, nothing else.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Plain words only, nothing else.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "Plain words only, nothing else.",
+    "unmarked": "Plain words only, nothing else.",
+    "chunks": [
+     {
+      "text": "Plain words only, nothing else.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "The tide came in. It was cold!\n\nShe waited[1] and then left, quietly. Dr. Lee [2,3] agreed.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "The tide came in. It was cold!\n\nShe waited and then left, quietly. Dr. Lee agreed.",
+    "unmarked": "The tide came in. It was cold!\n\nShe waited[1] and then left, quietly. Dr. Lee [2,3] agreed.",
+    "chunks": [
+     {
+      "text": "The tide came in. It was cold!",
+      "pause_after": "paragraph",
+      "direction": null,
+      "pause_ms": null
+     },
+     {
+      "text": "She waited and then left, quietly. Dr. Lee agreed.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "The tide came in. It was cold!\n\nShe waited[1] and then left, quietly. Dr. Lee [2,3] agreed.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "The tide came in. It was cold!\n\nShe waited and then left, quietly. Dr. Lee agreed.",
+    "unmarked": "The tide came in. It was cold!\n\nShe waited[1] and then left, quietly. Dr. Lee [2,3] agreed.",
+    "chunks": [
+     {
+      "text": "The tide came in. It was cold!",
+      "pause_after": "paragraph",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "She waited and then left, quietly. Dr. Lee agreed.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers] Come closer. [pause] Now [excited] listen to this. [long pause]\n\n[sad]\n\nIt ended[1].  [music] Wait.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [
+     "Sound effects and stage directions aren't spoken; [music] was left out."
+    ],
+    "has_tags": true,
+    "clean": "Come closer. Now listen to this. \n\n\n\nIt ended. Wait.",
+    "unmarked": "Come closer. Now listen to this. \n\n\n\nIt ended[1]. Wait.",
+    "chunks": [
+     {
+      "text": "Come closer.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": 800
+     },
+     {
+      "text": "Now",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 150
+     },
+     {
+      "text": "listen to this.",
+      "pause_after": "paragraph",
+      "direction": "excited, energetic",
+      "pause_ms": 1600
+     },
+     {
+      "text": "It ended.",
+      "pause_after": "sentence",
+      "direction": "sad, subdued",
+      "pause_ms": null
+     },
+     {
+      "text": "Wait.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers] Come closer. [pause] Now [excited] listen to this. [long pause]\n\n[sad]\n\nIt ended[1].  [music] Wait.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [
+     "Sound effects and stage directions aren't spoken; [music] was left out."
+    ],
+    "has_tags": true,
+    "clean": "Come closer. Now listen to this. \n\n\n\nIt ended. Wait.",
+    "unmarked": "Come closer. Now listen to this. \n\n\n\nIt ended[1]. Wait.",
+    "chunks": [
+     {
+      "text": "Come closer.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": 800
+     },
+     {
+      "text": "Now",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 150
+     },
+     {
+      "text": "listen to this.",
+      "pause_after": "paragraph",
+      "direction": "warm storyteller; excited, energetic",
+      "pause_ms": 1600
+     },
+     {
+      "text": "It ended.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; sad, subdued",
+      "pause_ms": null
+     },
+     {
+      "text": "Wait.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Plain start. [whispers] Quiet bit. Back to normal now.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Plain start. Quiet bit. Back to normal now.",
+    "unmarked": "Plain start. Quiet bit. Back to normal now.",
+    "chunks": [
+     {
+      "text": "Plain start.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": null
+     },
+     {
+      "text": "Quiet bit.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Back to normal now.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Plain start. [whispers] Quiet bit. Back to normal now.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Plain start. Quiet bit. Back to normal now.",
+    "unmarked": "Plain start. Quiet bit. Back to normal now.",
+    "chunks": [
+     {
+      "text": "Plain start.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "Quiet bit.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Back to normal now.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "He leaned in [whispers] and told me the secret. Then he left.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "He leaned in and told me the secret. Then he left.",
+    "unmarked": "He leaned in and told me the secret. Then he left.",
+    "chunks": [
+     {
+      "text": "He leaned in",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 150
+     },
+     {
+      "text": "and told me the secret.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Then he left.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "He leaned in [whispers] and told me the secret. Then he left.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "He leaned in and told me the secret. Then he left.",
+    "unmarked": "He leaned in and told me the secret. Then he left.",
+    "chunks": [
+     {
+      "text": "He leaned in",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 150
+     },
+     {
+      "text": "and told me the secret.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Then he left.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "First part here. [pause] Second part here. [long pause] Third part here.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "First part here. Second part here. Third part here.",
+    "unmarked": "First part here. Second part here. Third part here.",
+    "chunks": [
+     {
+      "text": "First part here.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 800
+     },
+     {
+      "text": "Second part here.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 1600
+     },
+     {
+      "text": "Third part here.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "First part here. [pause] Second part here. [long pause] Third part here.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "First part here. Second part here. Third part here.",
+    "unmarked": "First part here. Second part here. Third part here.",
+    "chunks": [
+     {
+      "text": "First part here.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 800
+     },
+     {
+      "text": "Second part here.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 1600
+     },
+     {
+      "text": "Third part here.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[pause] Only part.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Only part.",
+    "unmarked": "Only part.",
+    "chunks": [
+     {
+      "text": "Only part.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[pause] Only part.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Only part.",
+    "unmarked": "Only part.",
+    "chunks": [
+     {
+      "text": "Only part.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "A fairly long first sentence that sets the scene for the listener here. [angry] No!",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "A fairly long first sentence that sets the scene for the listener here. No!",
+    "unmarked": "A fairly long first sentence that sets the scene for the listener here. No!",
+    "chunks": [
+     {
+      "text": "A fairly long first sentence that sets the scene for the listener here.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": null
+     },
+     {
+      "text": "No!",
+      "pause_after": "end",
+      "direction": "angry, intense",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "A fairly long first sentence that sets the scene for the listener here. [angry] No!",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "A fairly long first sentence that sets the scene for the listener here. No!",
+    "unmarked": "A fairly long first sentence that sets the scene for the listener here. No!",
+    "chunks": [
+     {
+      "text": "A fairly long first sentence that sets",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "the scene for the listener here.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "No!",
+      "pause_after": "end",
+      "direction": "warm storyteller; angry, intense",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[low, gravelly voice] Come closer now. [soft chuckle] It's fine.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Come closer now. It's fine.",
+    "unmarked": "Come closer now. It's fine.",
+    "chunks": [
+     {
+      "text": "Come closer now.",
+      "pause_after": "sentence",
+      "direction": "low, gravelly voice",
+      "pause_ms": null
+     },
+     {
+      "text": "It's fine.",
+      "pause_after": "end",
+      "direction": "soft chuckle",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[low, gravelly voice] Come closer now. [soft chuckle] It's fine.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Come closer now. It's fine.",
+    "unmarked": "Come closer now. It's fine.",
+    "chunks": [
+     {
+      "text": "Come closer now.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; low, gravelly voice",
+      "pause_ms": null
+     },
+     {
+      "text": "It's fine.",
+      "pause_after": "end",
+      "direction": "warm storyteller; soft chuckle",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[Quiet, reflective narration] Hello there.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Hello there.",
+    "unmarked": "Hello there.",
+    "chunks": [
+     {
+      "text": "Hello there.",
+      "pause_after": "end",
+      "direction": "quiet, reflective narration",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[Quiet, reflective narration] Hello there.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Hello there.",
+    "unmarked": "Hello there.",
+    "chunks": [
+     {
+      "text": "Hello there.",
+      "pause_after": "end",
+      "direction": "warm storyteller; quiet, reflective narration",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[annoyed] [under his breath] Fine, whatever.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Fine, whatever.",
+    "unmarked": "Fine, whatever.",
+    "chunks": [
+     {
+      "text": "Fine, whatever.",
+      "pause_after": "end",
+      "direction": "annoyed, under his breath",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[annoyed] [under his breath] Fine, whatever.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Fine, whatever.",
+    "unmarked": "Fine, whatever.",
+    "chunks": [
+     {
+      "text": "Fine, whatever.",
+      "pause_after": "end",
+      "direction": "warm storyteller; annoyed, under his breath",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers] [slow] Listen.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Listen.",
+    "unmarked": "Listen.",
+    "chunks": [
+     {
+      "text": "Listen.",
+      "pause_after": "end",
+      "direction": "whispering, soft and breathy, slower, deliberate",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers] [slow] Listen.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Listen.",
+    "unmarked": "Listen.",
+    "chunks": [
+     {
+      "text": "Listen.",
+      "pause_after": "end",
+      "direction": "warm storyteller; whispering, soft and breathy, slower, deliberate",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers]\t[whispers] [slow] Listen.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Listen.",
+    "unmarked": "Listen.",
+    "chunks": [
+     {
+      "text": "Listen.",
+      "pause_after": "end",
+      "direction": "whispering, soft and breathy, slower, deliberate",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[whispers]\t[whispers] [slow] Listen.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Listen.",
+    "unmarked": "Listen.",
+    "chunks": [
+     {
+      "text": "Listen.",
+      "pause_after": "end",
+      "direction": "warm storyteller; whispering, soft and breathy, slower, deliberate",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [
+     "Those directions together were too long; they were trimmed to \"a very long winded descriptive tag, another quite long descriptive tag\"."
+    ],
+    "has_tags": true,
+    "clean": "Hi there.",
+    "unmarked": "Hi there.",
+    "chunks": [
+     {
+      "text": "Hi there.",
+      "pause_after": "end",
+      "direction": "a very long winded descriptive tag, another quite long descriptive tag",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [
+     "Those directions together were too long; they were trimmed to \"a very long winded descriptive tag, another quite long descriptive tag\"."
+    ],
+    "has_tags": true,
+    "clean": "Hi there.",
+    "unmarked": "Hi there.",
+    "chunks": [
+     {
+      "text": "Hi there.",
+      "pause_after": "end",
+      "direction": "warm storyteller; a very long winded descriptive tag, another quite long descriptive tag",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "First part here. [short pause] Second part here.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "First part here. Second part here.",
+    "unmarked": "First part here. Second part here.",
+    "chunks": [
+     {
+      "text": "First part here.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 400
+     },
+     {
+      "text": "Second part here.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "First part here. [short pause] Second part here.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "First part here. Second part here.",
+    "unmarked": "First part here. Second part here.",
+    "chunks": [
+     {
+      "text": "First part here.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 400
+     },
+     {
+      "text": "Second part here.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "He stopped. [door slams] Then [Footsteps] nothing [sfx] more.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [
+     "Sound effects and stage directions aren't spoken; [door slams] was left out.",
+     "Sound effects and stage directions aren't spoken; [Footsteps] was left out.",
+     "Sound effects and stage directions aren't spoken; [sfx] was left out."
+    ],
+    "has_tags": false,
+    "clean": "He stopped. Then nothing more.",
+    "unmarked": "He stopped. Then nothing more.",
+    "chunks": [
+     {
+      "text": "He stopped. Then nothing more.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "He stopped. [door slams] Then [Footsteps] nothing [sfx] more.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [
+     "Sound effects and stage directions aren't spoken; [door slams] was left out.",
+     "Sound effects and stage directions aren't spoken; [Footsteps] was left out.",
+     "Sound effects and stage directions aren't spoken; [sfx] was left out."
+    ],
+    "has_tags": false,
+    "clean": "He stopped. Then nothing more.",
+    "unmarked": "He stopped. Then nothing more.",
+    "chunks": [
+     {
+      "text": "He stopped. Then nothing more.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "A claim[1] and more[2,3] and [x+1] too.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "A claim and more and [x+1] too.",
+    "unmarked": "A claim[1] and more[2,3] and [x+1] too.",
+    "chunks": [
+     {
+      "text": "A claim and more and [x+1] too.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "A claim[1] and more[2,3] and [x+1] too.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "A claim and more and [x+1] too.",
+    "unmarked": "A claim[1] and more[2,3] and [x+1] too.",
+    "chunks": [
+     {
+      "text": "A claim and more and [x+1] too.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "See [4-6] and [a=b] here.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "See and [a=b] here.",
+    "unmarked": "See [4-6] and [a=b] here.",
+    "chunks": [
+     {
+      "text": "See and [a=b] here.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "See [4-6] and [a=b] here.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": false,
+    "clean": "See and [a=b] here.",
+    "unmarked": "See [4-6] and [a=b] here.",
+    "chunks": [
+     {
+      "text": "See and [a=b] here.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[ Whispers ] spaced. [LONG   PAUSE] Shouted.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "spaced. Shouted.",
+    "unmarked": "spaced. Shouted.",
+    "chunks": [
+     {
+      "text": "spaced.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": 1600
+     },
+     {
+      "text": "Shouted.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[ Whispers ] spaced. [LONG   PAUSE] Shouted.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "spaced. Shouted.",
+    "unmarked": "spaced. Shouted.",
+    "chunks": [
+     {
+      "text": "spaced.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": 1600
+     },
+     {
+      "text": "Shouted.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[she\u2019s smiling] Curly. [\u00c9l susurra] Ven. [\u00bd tone] Half. [_x] under. [1st] num.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Curly. Ven. Half. [x] under. [1st] num.",
+    "unmarked": "Curly. Ven. Half. [_x] under. [1st] num.",
+    "chunks": [
+     {
+      "text": "Curly.",
+      "pause_after": "sentence",
+      "direction": "she's smiling",
+      "pause_ms": null
+     },
+     {
+      "text": "Ven.",
+      "pause_after": "sentence",
+      "direction": "\u00e9l susurra",
+      "pause_ms": null
+     },
+     {
+      "text": "Half.",
+      "pause_after": "sentence",
+      "direction": "\u00bd tone",
+      "pause_ms": null
+     },
+     {
+      "text": "[x] under. [1st] num.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[she\u2019s smiling] Curly. [\u00c9l susurra] Ven. [\u00bd tone] Half. [_x] under. [1st] num.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Curly. Ven. Half. [x] under. [1st] num.",
+    "unmarked": "Curly. Ven. Half. [_x] under. [1st] num.",
+    "chunks": [
+     {
+      "text": "Curly.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; she's smiling",
+      "pause_ms": null
+     },
+     {
+      "text": "Ven.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; \u00e9l susurra",
+      "pause_ms": null
+     },
+     {
+      "text": "Half.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; \u00bd tone",
+      "pause_ms": null
+     },
+     {
+      "text": "[x] under. [1st] num.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "She said [sighs] okay... [frustrated sigh] fine, FINE.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "She said okay... fine, FINE.",
+    "unmarked": "She said okay... fine, FINE.",
+    "chunks": [
+     {
+      "text": "She said",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 150
+     },
+     {
+      "text": "okay...",
+      "pause_after": "sentence",
+      "direction": "sighs",
+      "pause_ms": null
+     },
+     {
+      "text": "fine, FINE.",
+      "pause_after": "end",
+      "direction": "frustrated sigh",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "She said [sighs] okay... [frustrated sigh] fine, FINE.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "She said okay... fine, FINE.",
+    "unmarked": "She said okay... fine, FINE.",
+    "chunks": [
+     {
+      "text": "She said",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 150
+     },
+     {
+      "text": "okay...",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; sighs",
+      "pause_ms": null
+     },
+     {
+      "text": "fine, FINE.",
+      "pause_after": "end",
+      "direction": "warm storyteller; frustrated sigh",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Wait [pause][pause] twice. [pause] [long pause] Done.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Wait twice. Done.",
+    "unmarked": "Wait twice. Done.",
+    "chunks": [
+     {
+      "text": "Wait",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 800
+     },
+     {
+      "text": "twice.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 800
+     },
+     {
+      "text": "Done.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Wait [pause][pause] twice. [pause] [long pause] Done.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Wait twice. Done.",
+    "unmarked": "Wait twice. Done.",
+    "chunks": [
+     {
+      "text": "Wait",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 800
+     },
+     {
+      "text": "twice.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 800
+     },
+     {
+      "text": "Done.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "One [whispers] two [pause] three. Four [calm]",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "One two three. Four",
+    "unmarked": "One two three. Four",
+    "chunks": [
+     {
+      "text": "One",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 150
+     },
+     {
+      "text": "two",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": 800
+     },
+     {
+      "text": "three.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Four",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "One [whispers] two [pause] three. Four [calm]",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "One two three. Four",
+    "unmarked": "One two three. Four",
+    "chunks": [
+     {
+      "text": "One",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 150
+     },
+     {
+      "text": "two",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": 800
+     },
+     {
+      "text": "three.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Four",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. [bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb] fits.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. fits.",
+    "unmarked": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. fits.",
+    "chunks": [
+     {
+      "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long.",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": null
+     },
+     {
+      "text": "fits.",
+      "pause_after": "end",
+      "direction": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. [bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb] fits.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. fits.",
+    "unmarked": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] too long. fits.",
+    "chunks": [
+     {
+      "text": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "aaaaaaaaaaaaaaaaaaaaaa] too long.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     },
+     {
+      "text": "fits.",
+      "pause_after": "end",
+      "direction": "warm storyteller; bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Ends mid [whispers] sentence\n\nNew paragraph keeps it. Then done.",
+    "line": "",
+    "max_chars": 220,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Ends mid sentence\n\nNew paragraph keeps it. Then done.",
+    "unmarked": "Ends mid sentence\n\nNew paragraph keeps it. Then done.",
+    "chunks": [
+     {
+      "text": "Ends mid",
+      "pause_after": "sentence",
+      "direction": null,
+      "pause_ms": 150
+     },
+     {
+      "text": "sentence",
+      "pause_after": "paragraph",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "New paragraph keeps it.",
+      "pause_after": "sentence",
+      "direction": "whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Then done.",
+      "pause_after": "end",
+      "direction": null,
+      "pause_ms": null
+     }
+    ]
+   },
+   {
+    "text": "Ends mid [whispers] sentence\n\nNew paragraph keeps it. Then done.",
+    "line": "warm storyteller",
+    "max_chars": 40,
+    "warnings": [],
+    "has_tags": true,
+    "clean": "Ends mid sentence\n\nNew paragraph keeps it. Then done.",
+    "unmarked": "Ends mid sentence\n\nNew paragraph keeps it. Then done.",
+    "chunks": [
+     {
+      "text": "Ends mid",
+      "pause_after": "sentence",
+      "direction": "warm storyteller",
+      "pause_ms": 150
+     },
+     {
+      "text": "sentence",
+      "pause_after": "paragraph",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "New paragraph keeps it.",
+      "pause_after": "sentence",
+      "direction": "warm storyteller; whispering, soft and breathy",
+      "pause_ms": null
+     },
+     {
+      "text": "Then done.",
+      "pause_after": "end",
+      "direction": "warm storyteller",
+      "pause_ms": null
+     }
+    ]
+   }
+  ],
+  "unrespell": [
+   {
+    "text": "We ate keen-wah today.",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "We ate quinoa today."
+   },
+   {
+    "text": "KEEN-WAH and Nyle.",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "quinoa and Nile."
+   },
+   {
+    "text": "Nyles keen-wahs.",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "Nyles keen-wahs."
+   },
+   {
+    "text": "No change here.",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "No change here."
+   },
+   {
+    "text": "A+B is a.b",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "a.b is a.b"
+   },
+   {
+    "text": "x marks",
+    "pronunciations": [
+     {
+      "from": "quinoa",
+      "to": "keen-wah"
+     },
+     {
+      "from": "Nile",
+      "to": "Nyle"
+     },
+     {
+      "from": "",
+      "to": "x"
+     },
+     {
+      "from": "a.b",
+      "to": "A+B"
+     }
+    ],
+    "output": "x marks"
+   }
+  ]
+ },
+ "languages": [
+  {
+   "code": "en",
+   "name": "English"
+  },
+  {
+   "code": "ar",
+   "name": "Arabic"
+  },
+  {
+   "code": "my",
+   "name": "Burmese"
+  },
+  {
+   "code": "zh",
+   "name": "Chinese"
+  },
+  {
+   "code": "da",
+   "name": "Danish"
+  },
+  {
+   "code": "nl",
+   "name": "Dutch"
+  },
+  {
+   "code": "tl",
+   "name": "Filipino"
+  },
+  {
+   "code": "fi",
+   "name": "Finnish"
+  },
+  {
+   "code": "fr",
+   "name": "French"
+  },
+  {
+   "code": "de",
+   "name": "German"
+  },
+  {
+   "code": "el",
+   "name": "Greek"
+  },
+  {
+   "code": "he",
+   "name": "Hebrew"
+  },
+  {
+   "code": "hi",
+   "name": "Hindi"
+  },
+  {
+   "code": "id",
+   "name": "Indonesian"
+  },
+  {
+   "code": "it",
+   "name": "Italian"
+  },
+  {
+   "code": "ja",
+   "name": "Japanese"
+  },
+  {
+   "code": "km",
+   "name": "Khmer"
+  },
+  {
+   "code": "ko",
+   "name": "Korean"
+  },
+  {
+   "code": "lo",
+   "name": "Lao"
+  },
+  {
+   "code": "ms",
+   "name": "Malay"
+  },
+  {
+   "code": "no",
+   "name": "Norwegian"
+  },
+  {
+   "code": "pl",
+   "name": "Polish"
+  },
+  {
+   "code": "pt",
+   "name": "Portuguese"
+  },
+  {
+   "code": "ru",
+   "name": "Russian"
+  },
+  {
+   "code": "es",
+   "name": "Spanish"
+  },
+  {
+   "code": "sw",
+   "name": "Swahili"
+  },
+  {
+   "code": "sv",
+   "name": "Swedish"
+  },
+  {
+   "code": "th",
+   "name": "Thai"
+  },
+  {
+   "code": "tr",
+   "name": "Turkish"
+  },
+  {
+   "code": "vi",
+   "name": "Vietnamese"
   }
  ]
 }
