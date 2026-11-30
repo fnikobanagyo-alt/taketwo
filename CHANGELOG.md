@@ -7,6 +7,10 @@ What changed in each version of TakeTwo. The first line under a version is what 
 The first TakeTwo release: review every doubtful part by ear, compare takes, and get told about new versions.
 
 ### Added
+- **Model picker.** Text to Speech picks a model from cards: Steady (the default), Studio (48 kHz, follows
+  direction tags) and Quick (fastest), with language chips, a Download button, and every other model under Show
+  all models. A pick is saved as the default for new narrations, including ones started from Claude. The tier
+  names are labels only; the audio is unchanged.
 - **Direction tags.** `[whispers]`, `[excited]`, `[pause]` and more in a script, a Direction button on Text to
   Speech, and an optional Direction line for the whole narration. Followed by VoxCPM2 (a whisper is quiet and
   breathy, not unvoiced); other models ignore it and TakeTwo says so. Tags are never spoken or captioned. Not yet

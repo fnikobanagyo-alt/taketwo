@@ -47,6 +47,10 @@ _Avoid_: Backup, version
 A label on a voice, such as British or Mexican, for sorting and finding it. It never changes the audio: the accent you hear comes from the recording.
 _Avoid_: Dialect, style
 
+**Model**:
+The speech engine that speaks a narration (Qwen3-TTS, VoxCPM2...). Three are shown under plain names: Steady, Studio and Quick. These are names for the same models, not different audio.
+_Avoid_: Engine (in the app), tier
+
 **Direction**:
 How a part should be spoken (whispers, excited...), from a direction tag in the script or the narration's direction line. Only models that follow direction use it; tags are never spoken.
 _Avoid_: Delivery tag, emotion tag

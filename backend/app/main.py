@@ -252,6 +252,8 @@ def get_settings():
 
 @app.put("/api/settings")
 def put_settings(patch: dict):
+    if "default_engine" in patch and patch["default_engine"] not in {e.id for e in engines.all_engines()}:
+        raise HTTPException(400, "default_engine must be one of the listed models")
     try:
         return db.save_settings(patch)
     except ValueError as e:
