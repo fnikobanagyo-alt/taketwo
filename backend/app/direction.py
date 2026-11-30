@@ -15,37 +15,83 @@ DIRECTIONS = {
     "happy": "happy, smiling", "sad": "sad, subdued", "angry": "angry, intense", "serious": "serious, firm",
     "calm": "calm, unhurried", "laughing": "laughing while speaking", "fast": "slightly faster", "slow": "slower, deliberate",
 }
-PAUSES = {"pause": 800, "long pause": 1600}
+PAUSES = {"pause": 800, "long pause": 1600, "short pause": 400}
 HELP = {
     "whispers": "Whispered, breathy", "softly": "Soft and gentle", "excited": "Energetic, upbeat", "happy": "Smiling",
     "sad": "Subdued", "angry": "Intense", "serious": "Firm", "calm": "Unhurried", "laughing": "Laughing as it speaks",
     "fast": "A little faster", "slow": "Slower, deliberate", "pause": "A short silence (0.8 s)", "long pause": "A long silence (1.6 s)",
+    "short pause": "A brief silence (0.4 s)",
 }
 _NAMES = [*DIRECTIONS, *PAUSES]
-_MARK0 = 0xE000
-_MARKS = re.compile("[-]")
-# letters, spaces, hyphens and apostrophes only: "[1]" citations and maths brackets are never tags
-_TAG = re.compile(r"\[\s*([^\W\d_][\w' \-]{0,38}?)\s*\]")
+_MARK0 = 0xE000  # fixed words use _MARK0 + index; descriptive tags get a character from _DESC0 up
+_DESC0 = 0xE100
+_DESC_MAX = 0xF8FF
+_MARKS = re.compile("[\ue000-\uf8ff]")
+_MAX_STACK = 80
+_NOT_SPOKEN = {"standing", "sitting", "walking", "music", "applause", "gunshot", "explosion", "door", "footsteps",
+               "background", "scene", "camera", "sfx"}
+# letters, spaces, commas, hyphens and apostrophes, up to 60 characters: "[1]", "[2,3]" and "[x+1]" are never tags
+_TAG = re.compile(r"\[\s*([^\W\d_](?:[^\W\d_]|[ ,'\u2019\-]){0,59}?)\s*\]")
+_descs: list[str] = []  # descriptive directions, indexed by marker character (shared so a script marks the same way each time)
+
+
+def _desc_mark(text: str) -> str | None:
+    if text not in _descs:
+        if _DESC0 + len(_descs) > _DESC_MAX:
+            return None
+        _descs.append(text)
+    return chr(_DESC0 + _descs.index(text))
+
+
+def _resolve(tok: str) -> tuple[str, int | str]:
+    """A marker character -> ("pause", ms) or ("dir", description)."""
+    i = ord(tok)
+    if i >= _DESC0:
+        return "dir", _descs[i - _DESC0]
+    name = _NAMES[i - _MARK0]
+    return ("pause", PAUSES[name]) if name in PAUSES else ("dir", DIRECTIONS[name])
 
 
 def mark(text: str) -> tuple[str, list[str]]:
-    """Swap known tags for marker characters and drop unknown ones. Returns (text, warnings)."""
+    """Swap tags for marker characters and drop the ones that are not spoken. Returns (text, warnings).
+    Adjacent direction tags are stacked into one: "[annoyed] [under his breath]" -> "annoyed, under his breath"."""
     warnings: list[str] = []
 
-    def sub(m: re.Match) -> str:
-        name = " ".join(m.group(1).lower().split())
-        if name in _NAMES:
-            return chr(_MARK0 + _NAMES.index(name))
-        w = f"[{m.group(1)}] isn't a direction TakeTwo knows; it was left out."
+    def warn(w: str) -> None:
         if w not in warnings:
             warnings.append(w)
-        return ""
 
-    return _TAG.sub(sub, text or ""), warnings
+    def sub(m: re.Match) -> str:
+        name = " ".join(m.group(1).lower().replace("\u2019", "'").split())
+        if name in PAUSES:
+            return chr(_MARK0 + _NAMES.index(name))
+        if _NOT_SPOKEN & set(re.findall(r"[a-z]+", name)):
+            warn(f"Sound effects and stage directions aren't spoken; [{m.group(1)}] was left out.")
+            return ""
+        return "\0" + (DIRECTIONS.get(name) or name) + "\0"
+
+    t = _TAG.sub(sub, text or "")
+
+    def stack(m: re.Match) -> str:
+        parts = [p for p in m.group(0).split("\0") if p.strip()]
+        joined = ", ".join(p for i, p in enumerate(parts) if p not in parts[:i])
+        if len(joined) > _MAX_STACK:
+            joined = ", ".join(parts[:1])
+            for p in parts[1:]:
+                if len(joined) + 2 + len(p) > _MAX_STACK:
+                    break
+                joined += ", " + p
+            warn(f"Those directions together were too long; they were trimmed to \"{joined}\".")
+        c = _desc_mark(joined)
+        if c is None:
+            warn("This script has too many different directions; some were left out.")
+        return c or ""
+
+    return re.sub(r"\0[^\0]*\0(?:[ \t]*\0[^\0]*\0)*", stack, t), warnings
 
 
 def unmark(text: str) -> str:
-    return re.sub(r"[ \t]{2,}", " ", _MARKS.sub("", text))
+    return re.sub(r"[ \t]{2,}", " ", _MARKS.sub("", text)).strip()
 
 
 def clean(text: str, pronunciations: list[dict] | None = None, strip_citations: bool = True) -> str:
@@ -76,18 +122,18 @@ def plan(chunks: list[Chunk], line: str = "") -> list[Chunk]:
             out.append(ch)
             continue
         pieces: list[list] = []  # [direction, text]
-        for tok in re.split("([-])", ch.text):
+        for tok in re.split("([\ue000-\uf8ff])", ch.text):
             if not tok.strip():
                 continue
             if _MARKS.fullmatch(tok):
-                name = _NAMES[ord(tok) - _MARK0]
-                if name in PAUSES:
+                kind, val = _resolve(tok)
+                if kind == "pause":
                     if pieces:
-                        pieces[-1].append(PAUSES[name])
+                        pieces[-1].append(val)
                     else:
-                        pause(PAUSES[name])
+                        pause(val)
                 else:
-                    current = DIRECTIONS[name]
+                    current = val
                 continue
             for sent in split_sentences(tok.strip()):
                 if pieces and pieces[-1][0] == current and len(pieces[-1]) == 2:

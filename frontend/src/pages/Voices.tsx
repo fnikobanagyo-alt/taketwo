@@ -353,6 +353,11 @@ function NewVoice() {
         )}
       </div>
 
+      <div className="mt-4 rounded-xl border border-line bg-surface-2 px-4 py-3 text-[12.5px] leading-snug text-fg-2">
+        <div className="font-medium text-fg">What makes a good recording</div>
+        <p className="mt-1">A clone copies everything in the recording: the voice, the pace, the loudness, the room echo, even pops and hiss. Use 1 to 2 minutes of clean speech, one speaking style, one speaker and no music.</p>
+      </div>
+
       <div className="mt-6 grid grid-cols-3 gap-4">
         <div className={ACCENTS[language] ? "" : "col-span-2"}>
           <label className="label" htmlFor="voice-name">Voice name</label>
