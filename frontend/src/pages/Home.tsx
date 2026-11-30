@@ -9,11 +9,6 @@ import VoicePreview from "../components/VoicePreview";
 import Strip from "../components/Strip";
 import { Empty, useToast } from "../components/ui";
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
-
 const readDraft = () => { try { return { text: localStorage.getItem(DRAFT_KEY) ?? "", title: localStorage.getItem(DRAFT_TITLE_KEY) ?? "" }; } catch { return { text: "", title: "" }; } };
 const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
 const when = (ts: number) => (Date.now() / 1000 - ts < 86400 ? timeAgo(ts) : new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
@@ -299,7 +294,7 @@ export default function HomePage() {
     <div className="max-w-[1180px] px-10 pb-16 pt-6 text-[13.5px] leading-[1.45]">
       <section aria-labelledby="h-home" className="rounded-[20px] border border-line bg-surface px-9 pb-7 pt-[30px] shadow-soft">
         <h1 id="h-home" className="display-home text-[50px] leading-[1.04] max-[1260px]:text-[44px]" style={{ textWrap: "balance" }}>
-          {greeting()}.<br /><em>{noVoices ? "Let's clone your first voice." : "What should we voice today?"}</em>
+          <em>{noVoices ? "Let's clone your first voice." : "What should we voice today?"}</em>
         </h1>
         <p className="mt-3.5 max-w-[60ch] text-[14.5px] text-fg-2">
           {noVoices ? "TakeTwo learns a voice from 30 seconds to 5 minutes of one person speaking, then reads your scripts in it and checks every part. Everything stays on this computer."

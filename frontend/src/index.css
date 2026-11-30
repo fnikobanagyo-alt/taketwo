@@ -141,8 +141,6 @@ html.desktop .app-main { background: var(--bg); }
 /* headings: Fraunces, soft; the accent words in a softer ember italic */
 .display, .display-home { font-family: var(--font-serif); font-weight: 360; letter-spacing: -0.022em; font-variation-settings: "SOFT" 50; }
 .display em, .display-home em { color: var(--ember-ink); font-weight: 340; letter-spacing: -0.015em; font-variation-settings: "SOFT" 100; }
-/* the question under the greeting sits smaller so the greeting reads first */
-.display-home em { font-size: 0.72em; }
 .ember-ink { color: var(--ember-ink); }
 .wordmark { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.025em; }
 .wordmark em { font-family: var(--font-serif); font-weight: 420; font-size: 1.04em; letter-spacing: -0.01em; font-variation-settings: "SOFT" 100; }
