@@ -20,12 +20,23 @@ const RENDER_FACTOR: Record<string, number> = { "qwen3-tts-1.7b": 1.7, "qwen3-tt
 const TAGS: [string, string][] = [
   ["whispers", "Whispered, breathy"], ["softly", "Soft and gentle"], ["excited", "Energetic, upbeat"], ["happy", "Smiling"],
   ["sad", "Subdued"], ["angry", "Intense"], ["serious", "Firm"], ["calm", "Unhurried"], ["laughing", "Laughing as it speaks"],
-  ["fast", "A little faster"], ["slow", "Slower, deliberate"], ["pause", "A short silence (0.8 s)"], ["long pause", "A long silence (1.6 s)"],
+  ["fast", "A little faster"], ["slow", "Slower, deliberate"], ["short pause", "A brief silence (0.4 s)"], ["pause", "A short silence (0.8 s)"], ["long pause", "A long silence (1.6 s)"],
 ];
-const TAG_RE = new RegExp(`\\[\\s*(${TAGS.map((t) => t[0]).join("|")})\\s*\\]`, "i");
+// Any bracket of plain words is a direction, except sound effects and stage directions (mirror of backend/app/direction.py)
+const NOT_SPOKEN = /\b(standing|sitting|walking|music|applause|gunshot|explosion|door|footsteps|background|scene|camera|sfx)\b/i;
+const hasDirection = (t: string) => [...t.matchAll(/\[\s*([A-Za-z][A-Za-z ,'\u2019-]{0,59}?)\s*\]/g)].some((m) => !NOT_SPOKEN.test(m[1]));
+// For any AI assistant: it may add direction, never change a spoken word.
+const DIRECTION_PROMPT = `Add TakeTwo direction tags and punctuation to the script below. Do not change, add, remove or reorder a single spoken word.
+Use only these forms: a short descriptive tag in square brackets before the words it applies to, such as [whispers], [low, steady voice] or [warm, conversational tone]; stack tags by writing them side by side, such as [annoyed] [under his breath]; [short pause], [pause] or [long pause] for silence; "..." for weight or hesitation; ALL CAPS for stress on a word. A tag lasts to the end of its sentence. Use tags sparingly, only where they help. Do not add sound effects, music or stage directions.
+Output only the script.
+
+Script:
+`;
 
 function DirectionMenu({ disabled, onPick }: { disabled: boolean; onPick: (tag: string) => void }) {
+  const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [how, setHow] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -46,14 +57,36 @@ function DirectionMenu({ disabled, onPick }: { disabled: boolean; onPick: (tag: 
             else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
             else if (e.key === "Tab") setOpen(false);
           }}
-          className="animate-rise absolute right-0 z-50 mt-1.5 w-[300px] rounded-xl border border-line-strong bg-surface p-1.5 shadow-float">
-          <p className="px-2.5 pb-1.5 pt-1 text-[12px] leading-snug text-fg-3">Use sparingly. Tags work on models that follow direction (VoxCPM2).</p>
+          className="animate-rise absolute right-0 z-50 mt-1.5 max-h-[min(70vh,640px)] w-[320px] overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 shadow-float">
+          <p className="px-2.5 pb-1.5 pt-1 text-[12px] leading-snug text-fg-3">Use sparingly. Tags work on models that follow direction (Studio).</p>
           {TAGS.map(([tag, help]) => (
             <button key={tag} type="button" role="menuitem" onClick={() => { onPick(tag); close(); }}
               className="flex w-full items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition hover:bg-surface-2">
               <code className="shrink-0 text-fg">[{tag}]</code><span className="min-w-0 truncate text-[12px] text-fg-3">{help}</span>
             </button>
           ))}
+          <div className="mt-1 border-t border-line pt-1">
+            <button type="button" role="menuitem" aria-expanded={how} onClick={() => setHow((x) => !x)}
+              className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition hover:bg-surface-2">
+              How direction works <ChevronDown size={13} aria-hidden="true" className={`transition ${how ? "rotate-180" : ""}`} />
+            </button>
+            {how && (
+              <ul className="space-y-1.5 px-2.5 pb-2 pt-1 text-[12px] leading-snug text-fg-2">
+                <li><b className="font-medium text-fg">Match the voice.</b> Direction works best when it fits the recording. A calm recording won't shout as cleanly as an energetic one.</li>
+                <li><b className="font-medium text-fg">Be specific.</b> <code>[low, gravelly voice]</code> beats <code>[interesting]</code>. Any short description in brackets works, up to 60 characters.</li>
+                <li><b className="font-medium text-fg">Stack tags.</b> <code>[annoyed] [under his breath]</code> become one direction, in that order.</li>
+                <li><b className="font-medium text-fg">Punctuation.</b> <code>...</code> adds weight or hesitation, and ALL CAPS stresses a word.</li>
+                <li><b className="font-medium text-fg">Pauses.</b> <code>[short pause]</code>, <code>[pause]</code> and <code>[long pause]</code> add silence.</li>
+                <li><b className="font-medium text-fg">Pronunciation.</b> Models don't read phonetic symbols. Add the word to the pronunciation list in Settings with a respelling instead.</li>
+                <li><b className="font-medium text-fg">Models.</b> Studio (VoxCPM2) follows direction. Sounds like <code>[sigh]</code> or <code>[chuckle]</code> aren't real sounds here; they only describe how the sentence is spoken. Sound effects and stage directions are left out. Other models ignore direction.</li>
+              </ul>
+            )}
+            <button type="button" role="menuitem"
+              onClick={() => { navigator.clipboard.writeText(DIRECTION_PROMPT).then(() => toast("Direction prompt copied. Paste it into any AI assistant with your script.", "info"), () => toast("Couldn't copy it", "error")); close(); }}
+              className="flex w-full items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition hover:bg-surface-2">
+              Copy direction prompt <span className="min-w-0 truncate text-[12px] text-fg-3">for an AI assistant</span>
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -150,7 +183,7 @@ export default function SpeechPage({ id }: { id?: string }) {
   const language = lang || voiceLang;
   const langWord = langName(language);
   const speaks = (e: Engine) => e.languages.includes(language);
-  const directed = TAG_RE.test(text) || !!direction.trim();
+  const directed = hasDirection(text) || !!direction.trim();
   const director = engines.find((e) => e.follows_direction && e.id === "voxcpm2") ?? engines.find((e) => e.follows_direction);
   const insertTag = (tag: string) => {
     const el = scriptRef.current;
@@ -354,7 +387,7 @@ export default function SpeechPage({ id }: { id?: string }) {
             <div>
               <span className="label">Language</span>
               <Select value={language} options={langOptions} onChange={setLang} label="Language" />
-              <p className="mt-[7px] text-[12.5px] text-fg-2">The language of the script. It is also the language each take is checked in.</p>
+              <p className="mt-[7px] text-[12.5px] text-fg-2">The language of the script, and the language each take is checked in. The voice's own language keeps its recorded accent; another language aims for fluent speech and the accent may shift.</p>
             </div>
             <SliderRow label="Speed" value={speed} min={0.7} max={1.3} step={0.05} fmt={(v) => <><b className="font-medium text-fg">{v.toFixed(2)}×</b> · about {Math.round(wpm * v)} wpm</>} onChange={setSpeed} left="Slower" mid="1.00×" right="Faster" />
             <div>
@@ -368,7 +401,7 @@ export default function SpeechPage({ id }: { id?: string }) {
                 <SliderRow label="Stability" value={vs.stability} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ stability: v })} left="More variable" right="More stable"
                   help="Lower gives a livelier, more varied read. Higher keeps every line even and consistent." />
                 <SliderRow label="Similarity" value={vs.similarity} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ similarity: v })} left="Low" right="High"
-                  help={`Every part must match the voice fingerprint by at least ${Math.round((0.7 + 0.2 * vs.similarity) * 100)}% or it is re-recorded.`} />
+                  help={`Higher stays closer to the recording; lower leaves the voice more natural flexibility. Every part must match the voice fingerprint by at least ${Math.round((0.7 + 0.2 * vs.similarity) * 100)}% or it is re-recorded.`} />
                 <SliderRow label="Style exaggeration" value={vs.style} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ style: v })} left="None" right="Exaggerated"
                   help={styleHelp(vs.style, profile, engineId)} />
                 <div className="flex items-start justify-between gap-4">

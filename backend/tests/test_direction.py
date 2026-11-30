@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
 from app import config, db, direction as dirn, engines, main, pipeline, tools  # noqa: E402
-from app.textproc import chunk_text, clean_text  # noqa: E402
+from app.textproc import chunk_text, clean_text, unrespell  # noqa: E402
 
 if not config.DATA_DIR.resolve().is_relative_to(Path(tempfile.gettempdir()).resolve()):
     raise unittest.SkipTest("TAKETWO_DATA points at a real library; these tests write and delete files")
@@ -39,14 +39,14 @@ class ParserTests(unittest.TestCase):
         self.assertTrue(all(c.direction is None and c.pause_ms is None for c in after))
 
     def test_no_tag_reaches_the_text(self):
-        got, warnings = parts("[whispers] Come closer. [pause] Now [excited] listen to this. [long pause]\n\n[sad]\n\nIt ended[1].  [shouts] Wait.")
+        got, warnings = parts("[whispers] Come closer. [pause] Now [excited] listen to this. [long pause]\n\n[sad]\n\nIt ended[1].  [music] Wait.")
         for c in got:
-            self.assertNotRegex(c.text, r"[\[\]<>-]|whisper|excited|pause|shouts")
+            self.assertNotRegex(c.text, r"[\[\]<>-]|whisper|excited|pause|music")
         self.assertTrue(got and all(c.text.strip() for c in got))
         self.assertEqual(len(warnings), 1)
-        self.assertIn("[shouts] isn't a direction TakeTwo knows", warnings[0])
+        self.assertIn("[music] was left out", warnings[0])
         self.assertNotIn("[1]", " ".join(c.text for c in got))
-        self.assertEqual(dirn.clean("Hi [whispers]there [pause]now [bogus]ok [1]"), "Hi there now ok")
+        self.assertEqual(dirn.clean("Hi [whispers]there [pause]now [music]ok [1]"), "Hi there now ok")
 
     def test_splits_at_direction_change_and_scope_ends_with_the_sentence(self):
         got, _ = parts("Plain start. [whispers] Quiet bit. Back to normal now.")
@@ -71,6 +71,73 @@ class ParserTests(unittest.TestCase):
     def test_direction_line_combines_with_a_tag(self):
         got, _ = parts("Calm words here. [whispers] Soft words.", line="warm storyteller")
         self.assertEqual([c.direction for c in got], ["warm storyteller", "warm storyteller; whispering, soft and breathy"])
+
+
+class RicherDirectionTests(unittest.TestCase):
+    def test_descriptive_tags_become_the_direction(self):
+        got, w = parts("[low, gravelly voice] Come closer now. [soft chuckle] It's fine.")
+        self.assertEqual([(c.text, c.direction) for c in got],
+                         [("Come closer now.", "low, gravelly voice"), ("It's fine.", "soft chuckle")])
+        self.assertEqual(w, [])
+        self.assertEqual(parts("[Quiet, reflective narration] Hello there.")[0][0].direction, "quiet, reflective narration")
+
+    def test_stacked_tags_combine_in_order(self):
+        got, _ = parts("[annoyed] [under his breath] Fine, whatever.")
+        self.assertEqual(got[0].direction, "annoyed, under his breath")
+        got, _ = parts("[whispers] [slow] Listen.")
+        self.assertEqual(got[0].direction, "whispering, soft and breathy, slower, deliberate")
+
+    def test_long_stack_is_trimmed_with_a_warning(self):
+        got, w = parts("[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.")
+        self.assertLessEqual(len(got[0].direction), 80)
+        self.assertTrue(got[0].direction.startswith("a very long winded descriptive tag"))
+        self.assertEqual(len(w), 1)
+        self.assertIn("trimmed", w[0])
+
+    def test_short_pause(self):
+        got, _ = parts("First part here. [short pause] Second part here.")
+        self.assertEqual([c.pause_ms for c in got], [400, None])
+
+    def test_sound_effects_and_stage_directions_are_left_out(self):
+        got, w = parts("He stopped. [door slams] Then [Footsteps] nothing [sfx] more.")
+        self.assertEqual(" ".join(c.text for c in got), "He stopped. Then nothing more.")
+        self.assertEqual(len(w), 3)
+        self.assertIn("Sound effects and stage directions aren't spoken; [door slams] was left out.", w)
+
+    def test_citations_and_maths_are_never_tags(self):
+        for script in ("A claim[1] and more[2,3] and [x+1] too.", "See [4-6] and [a=b] here."):
+            self.assertEqual(dirn.mark(script), (script, []))
+            self.assertFalse(dirn.has_tags(script))
+
+    def test_spoken_words_never_change(self):
+        corpus = [
+            ("[low, steady voice] I waited. [short pause] Then left.", "I waited. Then left."),
+            ("She said [sighs] okay... [frustrated sigh] fine, FINE.", "She said okay... fine, FINE."),
+            ("[annoyed] [under his breath] Not again. [music] Really.", "Not again. Really."),
+            ("Plain words only, nothing else.", "Plain words only, nothing else."),
+        ]
+        for script, want in corpus:
+            self.assertEqual(dirn.clean(script), want)
+            self.assertEqual(" ".join(c.text for c in parts(script)[0]), want)
+
+
+class PunctuationTests(unittest.TestCase):
+    def test_ellipsis_and_caps_survive_into_part_text(self):
+        got = chunk_text(clean_text("Well... I NEVER said that. It was\u2026 NOT me!"), 220)
+        text = " ".join(c.text for c in got)
+        self.assertIn("Well...", text)
+        self.assertIn("NEVER", text)
+        self.assertIn("NOT me!", text)
+        self.assertIn("was...", text)  # the single "\u2026" character is written as three dots, which models read the same
+
+
+class PronunciationTests(unittest.TestCase):
+    def test_respelling_maps_back_to_the_written_word(self):
+        pron = [{"from": "quinoa", "to": "keen-wah"}]
+        self.assertEqual(clean_text("We ate Quinoa today.", pron), "We ate keen-wah today.")
+        self.assertEqual(unrespell("We ate keen-wah today.", pron), "We ate quinoa today.")
+        self.assertEqual(unrespell("No change here.", pron), "No change here.")
+        self.assertEqual(unrespell("Same text.", None), "Same text.")
 
 
 class AdapterTests(unittest.TestCase):
@@ -182,13 +249,13 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(all("[" not in c["text"] for c in g["chunks"]))
         self.assertEqual(g["cleaned_text"], "Hello there. Quiet now.")
 
-    def test_unknown_tag_warns_and_captions_hold_no_tag(self):
+    def test_unspoken_tag_warns_and_captions_hold_no_tag(self):
         with patch.object(main.worker, "submit", return_value={"id": "j"}):
-            g = self.client.post("/api/generations", headers=self.H, json={"profile_id": "v1", "text": "Go home now. [shouts] Right away. [pause] Then rest."}).json()
+            g = self.client.post("/api/generations", headers=self.H, json={"profile_id": "v1", "text": "Go home now. [music] Right away. [pause] Then rest."}).json()
         self.assertEqual(len(g["direction_warnings"]), 1)
         g["timeline"] = [{"i": c["i"], "start": i * 2.0, "end": i * 2.0 + 1.9} for i, c in enumerate(g["chunks"])]
         caps = " ".join(c["text"] for c in tools.generation_captions(g))
-        self.assertNotRegex(caps, r"[\[\]<>]|shouts|pause")
+        self.assertNotRegex(caps, r"[\[\]<>]|music|pause")
 
 
 if __name__ == "__main__":

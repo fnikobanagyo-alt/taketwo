@@ -36,7 +36,7 @@ from . import audio as au
 from . import db, delivery, ending_guard, engines, ml, studio
 from .config import GENERATIONS_DIR, PROFILES_DIR
 from . import direction as dirn
-from .textproc import ABBREVIATIONS, chunk_text, clean_text, fix_entities, split_sentences, word_count
+from .textproc import ABBREVIATIONS, chunk_text, clean_text, fix_entities, split_sentences, unrespell, word_count
 
 
 class Cancelled(Exception):
@@ -207,8 +207,14 @@ def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float,
             issues.append("cut_off")  # a sentence in the middle of the take stops while still loud
     else:
         a = np.pad(au.trim_edges(a, sr), (0, int(0.12 * sr)))
-    w = ml.wer(text, tr["text"])
-    coverage = _word_coverage(text, tr["text"])
+    # a respelled word ("keen-wah") is heard as the real word ("quinoa"): score against whichever spelling fits better
+    as_written = unrespell(text, s.get("pronunciations"))
+    w, checked = ml.wer(text, tr["text"]), text
+    if as_written != text:
+        w2 = ml.wer(as_written, tr["text"])
+        if w2 < w:
+            w, checked = w2, as_written
+    coverage = _word_coverage(checked, tr["text"])
     if coverage and not coverage[-1]:
         issues.append("end_word_missing")  # WER alone accepts a dropped last word
     if coverage and not coverage[0]:

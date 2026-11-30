@@ -43,6 +43,16 @@ def clean_text(text: str, pronunciations: list[dict] | None = None, strip_citati
     return t.strip()
 
 
+def unrespell(text: str, pronunciations: list[dict] | None) -> str:
+    """The part text with each pronunciation respelling turned back into the word as written in the script.
+    Whisper writes what it hears ("quinoa"), not the respelling ("keen-wah"), so word checks try both."""
+    for p in pronunciations or []:
+        src, dst = (p.get("from") or "").strip(), (p.get("to") or "").strip()
+        if src and dst:
+            text = re.sub(rf"(?<!\w){re.escape(dst)}(?!\w)", lambda _m, src=src: src, text, flags=re.IGNORECASE)
+    return text
+
+
 _TERMINAL = (".", "!", "?", ":", ";", '"', "'", ")", "]")
 
 
@@ -75,7 +85,7 @@ def unwrap_lines(t: str) -> str:
 
 
 def split_sentences(paragraph: str) -> list[str]:
-    parts = re.split(r'(?<=[.!?])["\')\]]?\s+(?=["\'(\[\uE000-\uE0FF]?[A-Za-z0-9])', paragraph)
+    parts = re.split(r'(?<=[.!?])["\')\]]?\s+(?=["\'(\[\uE000-\uF8FF]?[A-Za-z0-9])', paragraph)
     # Re-join false splits after abbreviations / initials.
     out: list[str] = []
     for p in parts:

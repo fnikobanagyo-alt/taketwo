@@ -14,7 +14,12 @@ The first TakeTwo release: review every doubtful part by ear, compare takes, and
 - **Direction tags.** `[whispers]`, `[excited]`, `[pause]` and more in a script, a Direction button on Text to
   Speech, and an optional Direction line for the whole narration. Followed by VoxCPM2 (a whisper is quiet and
   breathy, not unvoiced); other models ignore it and TakeTwo says so. Tags are never spoken or captioned. Not yet
-  heard on a real narration.
+  heard on a real narration. Describe a direction in your own words (`[low, steady voice]`), stack tags
+  (`[annoyed] [under his breath]`), use `[short pause]`, and keep `...` and ALL CAPS for hesitation and stress.
+  Sound effects such as `[music]` are left out. The Direction menu explains how it works and copies a prompt for
+  an AI assistant.
+- **Clearer guidance.** A note on what makes a good recording when cloning, and a line on how the language choice
+  affects accent.
 - **More narration languages, including Filipino.** A Language control on Text to Speech (it follows the voice
   until you change it), 30 languages in one list for cloning, the voice page and the Voices filter, and each
   model lists the languages it really speaks. When the chosen model doesn't speak the language, TakeTwo says so

@@ -52,5 +52,5 @@ The speech engine that speaks a narration (Qwen3-TTS, VoxCPM2...). Three are sho
 _Avoid_: Engine (in the app), tier
 
 **Direction**:
-How a part should be spoken (whispers, excited...), from a direction tag in the script or the narration's direction line. Only models that follow direction use it; tags are never spoken.
+How a part should be spoken, from a direction tag in the script or the narration's direction line. A tag is a known word (`[whispers]`) or a short description (`[low, steady voice]`); tags side by side stack in order. Only models that follow direction use it; tags are never spoken, and sound effects or stage directions are left out.
 _Avoid_: Delivery tag, emotion tag

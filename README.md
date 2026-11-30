@@ -89,13 +89,23 @@ ditto dist/mac-arm64/TakeTwo.app /Applications/TakeTwo.app
 Model licences are separate from TakeTwo's. Check the model's page before commercial use.
 
 ## Direction tags
-Put a tag in the script to change how the rest of that sentence is spoken: `[whispers]`, `[softly]`, `[excited]`,
-`[happy]`, `[sad]`, `[angry]`, `[serious]`, `[calm]`, `[laughing]`, `[fast]`, `[slow]`. `[pause]` (0.8 s) and
-`[long pause]` (1.6 s) add silence. The **Direction** button on Text to Speech inserts one, and the Direction
-field sets a line for every part ("warm bedtime storyteller"). Tags are never spoken. Only models that follow
-direction use them (VoxCPM2; Fish S2 Pro is untested); the others ignore them, and TakeTwo says so. A
-whisper from VoxCPM2 is quiet and breathy but still voiced, and a directed part may sound less like the
-reference, so voice match and pitch are noted rather than failed for it. Use tags sparingly.
+Put a tag in the script to change how the rest of that sentence is spoken. Use a known word (`[whispers]`,
+`[softly]`, `[excited]`, `[happy]`, `[sad]`, `[angry]`, `[serious]`, `[calm]`, `[laughing]`, `[fast]`, `[slow]`) or
+describe it in your own words, up to 60 characters of letters, spaces, commas and hyphens: `[low, steady voice]`,
+`[warm, conversational tone]`, `[frustrated sigh]`. Tags side by side stack in order (`[annoyed] [under his
+breath]`). `[short pause]` (0.4 s), `[pause]` (0.8 s) and `[long pause]` (1.6 s) add silence. Sound effects and
+stage directions (`[music]`, `[door slams]`) are never spoken and are left out with a note. `...` adds weight or
+hesitation and ALL CAPS stresses a word; both are kept as written. Tags are never spoken, and the spoken words
+never change.
+
+The **Direction** button on Text to Speech inserts a tag, explains how direction works, and copies a prompt for
+any AI assistant that adds tags to a script without changing a word. The Direction field sets a line for every
+part ("warm bedtime storyteller"). Only models that follow direction use them (VoxCPM2; Fish S2 Pro is
+untested); the others ignore them, and TakeTwo says so. VoxCPM2 treats a sound like `[sigh]` as a description
+of how the sentence is spoken, not as a recorded sound. A whisper from VoxCPM2 is quiet and breathy but still
+voiced, and a directed part may sound less like the reference, so voice match and pitch are noted rather than
+failed for it. Direction works best when it fits the voice's recording. Use tags sparingly. Models don't read
+phonetic symbols: use the pronunciation list with a respelling.
 
 ## Privacy and safety
 - Voices, scripts and audio stay in `data/` on your Mac. Nothing is uploaded. Model downloads and the Models
