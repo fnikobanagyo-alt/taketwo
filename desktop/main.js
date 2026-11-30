@@ -64,9 +64,10 @@ async function engineUp() {
   return r.ok && r.json?.ok === true;
 }
 
-function splash(status, error = false) {
-  if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`window.setStatus && window.setStatus(${JSON.stringify(status)}, ${error})`).catch(() => {});
+function onSplash(fn, ...args) {  // calls a function of splash.html; does nothing once the app itself is loaded
+  if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`window.${fn} && window.${fn}(${args.map((a) => JSON.stringify(a)).join(",")})`).catch(() => {});
 }
+function splash(status, error = false) { onSplash("setStatus", status, error); }
 
 function startServer() {
   const py = path.join(ROOT, "backend", ".venv", "bin", "python");
@@ -136,10 +137,22 @@ async function launchInstalled() {
   let st = await installerJson("status");
   if (!st || !st.current) {
     splash("Setting up TakeTwo (about 1 GB, once)…");
+    onSplash("setStep", "python");  // `uv run --python 3.11` fetches Python before install.py prints anything
+    try { fs.mkdirSync(LOG_DIR, { recursive: true }); } catch {}  // a log that can't be written must not stop the install
+    const logFile = path.join(LOG_DIR, "engine.log");
+    const log = fs.createWriteStream(logFile, { flags: "a" });
+    log.on("error", () => {});
     let last = "";
-    const r = await installer(["first-install"], (l) => { last = l; splash(`Setting up TakeTwo (about 1 GB, once)…\n${l}`); });
+    const r = await installer(["first-install"], (l) => {
+      log.write(l + "\n");
+      const phase = l.match(/^@@phase (\w+)$/);
+      if (phase) onSplash("setStep", phase[1]);
+      else if (!l.startsWith("@@")) { last = l; onSplash("setLog", l); }
+    });
+    log.end();
     st = await installerJson("status");
-    if (!st || !st.current) throw new Error(`TakeTwo couldn't finish setting up. ${last || r.error || ""} Check your connection and open TakeTwo again.`);
+    if (!st || !st.current) throw new Error(`TakeTwo couldn't finish setting up. ${last || r.error || ""}\nCheck your connection and open TakeTwo again.\nLog: ${logFile}`);
+    onSplash("finishSteps");
   }
   let rolledBack = false;
   for (let attempt = 0; attempt < 2; attempt++) {

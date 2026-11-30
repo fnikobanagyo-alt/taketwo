@@ -61,7 +61,9 @@ DEFAULT_SETTINGS = {
     "seed": 1234,
     "pronunciations": [],  # [{"from": "Fimbulwinter", "to": "Fimbul-winter"}]
     "strip_citations": True,
+    "filipino_contractions": True,  # na 'ko -> nako before Filipino reaches the model; off to hear a trained model unaided
     "custom_engines": [],  # user-added HF repos
     "check_updates": True,  # ask GitHub once at launch whether a newer release exists
     "update_dismissed": "",  # version whose notice the user hid
+    "setup_done": False,  # first-run setup finished; GET /api/settings also reports an existing library as done
 }

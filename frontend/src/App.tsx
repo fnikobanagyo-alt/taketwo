@@ -15,8 +15,9 @@ import TranscribePage from "./pages/Transcribe";
 import HistoryPage from "./pages/History";
 import ModelsPage from "./pages/Models";
 import SettingsPage from "./pages/Settings";
+import SetupPage from "./pages/Setup";
 
-const PAGES = ["home", "speech", "voices", "design", "transcribe", "history", "models", "settings"] as const;
+const PAGES = ["home", "speech", "voices", "design", "transcribe", "history", "models", "settings", "setup"] as const;
 export type Page = (typeof PAGES)[number];
 export type Route = { page: Page; id?: string };
 
@@ -58,7 +59,7 @@ export default function App() {
   return (
     <ToastProvider>
       <PlayerProvider>
-        <Shell />
+        <Gate />
       </PlayerProvider>
     </ToastProvider>
   );
@@ -74,15 +75,26 @@ function DownloadToasts() {
   return null;
 }
 
-function Shell() {
+/** First-run setup before the app, and again from Settings (#/setup). */
+function Gate() {
   const [route, setRoute] = useState<Route>(parse());
-  const [themeKey, force] = useState(0);
-  const { track } = usePlayer();
+  const [firstRun, setFirstRun] = useState<boolean | null>(null); // null while asking
   useEffect(() => {
     const f = () => setRoute(parse());
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
+  // asked once: the answer flips to done as soon as the first model lands, which must not close the screen.
+  // Only an explicit false counts, so an engine without the setting (Rust) or a failed request opens the app.
+  useEffect(() => { api.settings().then((s) => setFirstRun(s.setup_done === false)).catch(() => setFirstRun(false)); }, []);
+  if (firstRun === null) return null;
+  if (firstRun || route.page === "setup") return <SetupPage canClose={!firstRun} onDone={(r) => { setFirstRun(false); go(r); }} />;
+  return <Shell route={route} />;
+}
+
+function Shell({ route }: { route: Route }) {
+  const [themeKey, force] = useState(0);
+  const { track } = usePlayer();
   // re-mount waveform players when the theme flips so their colors follow
   useEffect(() => onThemeChange(() => force((n) => n + 1)), []);
 

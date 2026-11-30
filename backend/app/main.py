@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import threading
 import time
 import uuid
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 from . import catalog, db, engines, languages, pipeline, reference, tools, updates, worker
 from . import direction as dirn
 from .tools import attachment_header
-from .config import APP_VERSION, IDLE_UNLOAD_SECONDS, PIPELINE_VERSION, DESIGNS_DIR, FRONTEND_DIST, GENERATIONS_DIR, MAX_REFERENCE_SECONDS, PROFILES_DIR, TRANSCRIPTS_DIR
+from .config import APP_VERSION, IDLE_UNLOAD_SECONDS, PIPELINE_VERSION, DATA_DIR, DESIGNS_DIR, FRONTEND_DIST, GENERATIONS_DIR, MAX_REFERENCE_SECONDS, PROFILES_DIR, TRANSCRIPTS_DIR
 
 MAX_SCRIPT_WORDS = 10_000
 
@@ -245,9 +246,21 @@ def diagnostics():
     return worker.diagnostics()
 
 
+def _settings(s: dict) -> dict:
+    """Settings as the app sees them. A library with a voice or a model was set up before the setup screen existed:
+    answered here, never written."""
+    if not s["setup_done"]:
+        try:
+            s["setup_done"] = bool(db.list_profiles()) or any(engines.is_downloaded(e.repo) for e in engines.all_engines())
+        except Exception as e:  # noqa: BLE001 - a library that can't be read isn't a new one
+            print(f"Couldn't check for an existing library: {e!r}", flush=True)
+            s["setup_done"] = True
+    return s
+
+
 @app.get("/api/settings")
 def get_settings():
-    return db.get_settings()
+    return _settings(db.get_settings())
 
 
 @app.put("/api/settings")
@@ -255,7 +268,7 @@ def put_settings(patch: dict):
     if "default_engine" in patch and patch["default_engine"] not in {e.id for e in engines.all_engines()}:
         raise HTTPException(400, "default_engine must be one of the listed models")
     try:
-        return db.save_settings(patch)
+        return _settings(db.save_settings(patch))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -281,19 +294,20 @@ def list_engines():
     return out
 
 
-def _start_download(repo: str, size_gb: float):
-    if repo in _downloads and _downloads[repo]["status"] == "running":
-        return _downloads[repo]
+def _start_download(key: str, size_gb: float, fetch=None):
+    """One background download per key: a model's repo, or a setup part's id (which passes its own `fetch`)."""
+    if key in _downloads and _downloads[key]["status"] == "running":
+        return _downloads[key]
     st = {"status": "running", "error": None, "expected": int(size_gb * 1e9), "started": time.time()}
-    _downloads[repo] = st
+    _downloads[key] = st
 
     def run():
         try:
-            engines.download(repo)
+            fetch() if fetch else engines.download(key)
             st["status"] = "done"
         except Exception as e:  # noqa: BLE001
-            st["status"] = "error"
-            st["error"] = str(e)
+            print(f"Download of {key} failed: {e!r}", flush=True)
+            st.update(status="error", error="Download failed. Check your internet connection and try again.", detail=str(e))
 
     threading.Thread(target=run, daemon=True).start()
     return st
@@ -316,9 +330,58 @@ def download_engine(engine_id: str):
 def download_progress(engine_id: str):
     spec = _spec_or_404(engine_id)
     st = _downloads.get(spec.repo) or {"status": "done" if engines.is_downloaded(spec.repo) else "idle"}
-    have = engines.repo_cache_bytes(spec.repo)
-    exp = st.get("expected") or int(spec.size_gb * 1e9) or 1
+    return _download_report(st, engines.repo_cache_bytes(spec.repo), spec.size_gb)
+
+
+def _download_report(st: dict, have: int, size_gb: float) -> dict:
+    exp = st.get("expected") or int(size_gb * 1e9) or 1
     return {**st, "bytes": have, "progress": min(0.99 if st["status"] == "running" else 1.0, have / exp)}
+
+
+# ------------------------------------------------------------------ first-run setup
+
+
+def _part_or_404(part: str) -> dict:
+    return engines.SETUP_PARTS.get(part) or _404("Unknown setup item")
+
+
+@app.post("/api/setup/{part}/download")
+def download_setup_part(part: str):
+    return _start_download(part, _part_or_404(part)["size_gb"], lambda: engines.download_part(part))
+
+
+@app.get("/api/setup/{part}/download")
+def setup_part_progress(part: str):
+    info = _part_or_404(part)
+    done = engines.part_downloaded(part)
+    st = _downloads.get(part) or {"status": "done" if done else "idle"}
+    have = sum(engines.repo_cache_bytes(r) for r in info["repos"])
+    return {**_download_report(st, have, info["size_gb"]), "downloaded": done, "size_gb": info["size_gb"]}
+
+
+def _free_gb(path: Path) -> float:
+    while not path.exists():  # the models folder isn't there before the first download
+        path = path.parent
+    return round(shutil.disk_usage(path).free / 1e9, 1)
+
+
+@app.get("/api/system")
+def system_info():
+    from huggingface_hub.constants import HF_HUB_CACHE
+
+    def sysctl(name: str) -> str:
+        try:
+            return subprocess.run(["/usr/sbin/sysctl", "-n", name], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+
+    repos = {e.repo for e in engines.all_engines()} | {r for p in engines.SETUP_PARTS.values() for r in p["repos"]}
+    return {
+        "chip": sysctl("machdep.cpu.brand_string"), "memory_gb": round(int(sysctl("hw.memsize") or 0) / 2**30), "gpu": "Metal",
+        "models_dir": str(HF_HUB_CACHE), "models_free_gb": _free_gb(Path(HF_HUB_CACHE)),
+        "models_gb": round(sum(engines.repo_cache_bytes(r) for r in repos) / 1e9, 1),
+        "library_dir": str(DATA_DIR), "library_free_gb": _free_gb(DATA_DIR),
+    }
 
 
 class CustomEngine(BaseModel):

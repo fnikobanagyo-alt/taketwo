@@ -46,3 +46,7 @@
 
 # Local tool folders
 /.serena/
+
+# VoxCPM2 LoRA pipeline proof (local only)
+training/
+docs/filipino-voice/recordings/

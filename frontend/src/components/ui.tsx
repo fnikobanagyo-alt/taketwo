@@ -124,9 +124,9 @@ export function useOutside(ref: React.RefObject<HTMLElement | null>, fn: () => v
 }
 
 // ------------------------------------------------------------------ segmented
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void }) {
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; label?: string }) {
   return (
-    <div className="inline-flex rounded-[11px] bg-surface-2 p-[3px]">
+    <div role={label ? "group" : undefined} aria-label={label} className="inline-flex rounded-[11px] bg-surface-2 p-[3px]">
       {options.map((o) => (
         <button
           key={o.value} onClick={() => onChange(o.value)} aria-pressed={value === o.value}
@@ -174,10 +174,11 @@ export function InlineEdit({ value, onSave, className = "", inputClass = "", pla
 }
 
 // ------------------------------------------------------------------ progress
-export function Progress({ value, className = "" }: { value: number; className?: string }) {
+export function Progress({ value, className = "", label = "Progress" }: { value: number; className?: string; label?: string }) {
+  const percent = Math.max(0, Math.min(100, value * 100));
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-surface-3 ${className}`}>
-      <div className="ember h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }} />
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)} className={`h-1.5 overflow-hidden rounded-full bg-surface-3 ${className}`}>
+      <div className="ember h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(2, percent)}%` }} />
     </div>
   );
 }

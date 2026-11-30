@@ -72,6 +72,17 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((install.engine_dir(A) / "backend" / "app" / "x.py").exists())
         self.assertTrue((install.venv_dir(A) / ".installed").exists())
 
+    def test_phases_are_announced_and_kept_out_of_the_update_message(self):
+        make_bundle(self.srv, A)
+        lines: list[str] = []
+        install.install_latest(lines.append)
+        self.assertEqual([x for x in lines if x.startswith("@@")], ["@@phase engine", "@@phase libraries", "@@phase check"])
+        m, shown = make_bundle(self.srv, B, lock="fastapi==2\n"), []
+        with patch.object(updates, "_check", {"manifest": m}):
+            updates._run_installed_update(lambda _p, msg: shown.append(msg), lambda: True)
+        self.assertTrue(shown)
+        self.assertFalse([x for x in shown if x.startswith("@@")])
+
     def test_wrong_checksum_is_refused(self):
         make_bundle(self.srv, A, tamper=True)
         with self.assertRaisesRegex(install.InstallError, "checksum"):

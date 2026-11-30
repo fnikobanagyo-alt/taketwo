@@ -53,6 +53,18 @@ def unrespell(text: str, pronunciations: list[dict] | None) -> str:
     return text
 
 
+# Filipino contractions are spoken joined ("pagod na 'ko" is said "nako"); a model reads the apostrophe as a
+# quote or a break ("na. ko"). Only the model's copy changes: script, subtitles and the check keep the spelling.
+_FIL_JOIN = re.compile(r"(?<=[aeiouAEIOU]) '(ko)\b")  # na 'ko -> nako (not 'kaw: "nakaw" means stolen)
+_FIL_INNER = re.compile(r"(?<=\w)'(?=\w)")  # sa'tin -> satin, gano'n -> ganon, sa'yo -> sayo
+_FIL_LEAD = re.compile(r"(?<![\w'])'(?=\w)")  # 'wag -> wag, 'di -> di
+
+
+def spoken_filipino(text: str) -> str:
+    t = text.replace("\u2019", "'").replace("\u2018", "'")
+    return _FIL_LEAD.sub("", _FIL_INNER.sub("", _FIL_JOIN.sub(r"\1", t)))
+
+
 _TERMINAL = (".", "!", "?", ":", ";", '"', "'", ")", "]")
 
 

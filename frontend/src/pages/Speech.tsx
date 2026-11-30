@@ -192,8 +192,8 @@ export default function SpeechPage({ id }: { id?: string }) {
     setText(text.slice(0, at) + ins + text.slice(to));
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + ins.length, at + ins.length); });
   };
-  // a downloaded model that speaks it, else the smallest that does
-  const suggestion = engines.filter(speaks).sort((a, b) => Number(b.downloaded) - Number(a.downloaded) || a.size_gb - b.size_gb)[0];
+  // a downloaded model that speaks it, a recommended one first (Studio over OmniVoice for Filipino), else the smallest
+  const suggestion = engines.filter(speaks).sort((a, b) => Number(b.downloaded) - Number(a.downloaded) || Number(b.recommended) - Number(a.recommended) || a.size_gb - b.size_gb)[0];
   const words = useMemo(() => wordCount(text), [text]);
   const audioSec = words / (profile?.speech_rate_wps ?? 2.6) / speed * 1.12; // + pauses
   const renderSec = audioSec * (RENDER_FACTOR[engineId] ?? 2);

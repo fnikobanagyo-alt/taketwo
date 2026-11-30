@@ -72,8 +72,16 @@ export type UpdateState = {
 export type Settings = {
   default_engine: string; max_chunk_chars: number; max_attempts: number; compare_takes: number; max_wer: number; min_speaker_similarity: number;
   max_internal_silence: number; sentence_pause_ms: number; paragraph_pause_ms: number; target_lufs: number; seed: number;
-  pronunciations: { from: string; to: string }[]; strip_citations: boolean; check_updates: boolean; update_dismissed: string;
+  pronunciations: { from: string; to: string }[]; strip_citations: boolean; filipino_contractions: boolean; check_updates: boolean; update_dismissed: string;
+  /** false until first-run setup is finished; absent from the Rust engine */
+  setup_done?: boolean;
 };
+export type SystemInfo = {
+  chip: string; memory_gb: number; gpu: string; models_dir: string; models_free_gb: number; models_gb: number; library_dir: string; library_free_gb: number;
+};
+/** `error` is a plain sentence and `detail` the raw one behind it. `downloaded` and `size_gb` come with setup helpers only. */
+export type DownloadState = { status: string; progress: number; bytes: number; error?: string; detail?: string; downloaded?: boolean; size_gb?: number };
+const downloadUrl = (item: { id: string; part: boolean }) => `/api/${item.part ? "setup" : "engines"}/${item.id}/download`;
 export type Discovered = { repo: string; downloads: number; likes: number; updated: string; architecture: string | null; supported: boolean; added: boolean };
 
 /** An API error that keeps the server's structured detail (for example a duplicate narration's id). */
@@ -108,6 +116,9 @@ export const api = {
   engines: () => req<Engine[]>("GET", "/api/engines"),
   downloadEngine: (id: string) => req("POST", `/api/engines/${id}/download`),
   downloadProgress: (id: string) => req<{ status: string; progress: number; bytes: number; error?: string }>("GET", `/api/engines/${id}/download`),
+  system: () => req<SystemInfo>("GET", "/api/system"),
+  startDownload: (item: { id: string; part: boolean }) => req("POST", downloadUrl(item)),
+  downloadState: (item: { id: string; part: boolean }) => req<DownloadState>("GET", downloadUrl(item)),
   addCustom: (repo: string) => req<{ id: string }>("POST", "/api/engines/custom", { repo }),
   removeCustom: (id: string) => req("DELETE", `/api/engines/custom/${id}`),
   library: () => req<{ installed: string; latest: string | null; update_available: boolean }>("GET", "/api/catalog/library"),

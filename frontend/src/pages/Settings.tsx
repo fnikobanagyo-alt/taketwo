@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, Copy, Monitor, Moon, Plus, RotateCcw, Sun, Trash2 } from "lucide-react";
 import { api, type Settings, type UpdateState } from "../api";
+import { go } from "../App";
 import { getPref, setPref, type ThemePref } from "../lib/theme";
 import { Empty, PageHeader, Slider, Switch, useToast } from "../components/ui";
 
-type NumKey = { [K in keyof Settings]: Settings[K] extends number ? K : never }[keyof Settings];
+type NumKey = { [K in keyof Settings]-?: Settings[K] extends number ? K : never }[keyof Settings];
 
 const QC: { key: NumKey; label: string; min: number; max: number; step: number; fmt: (v: number) => string; help: string }[] = [
   { key: "max_chunk_chars", label: "Part size (per model call)", min: 100, max: 400, step: 10, fmt: (v) => `${v} chars`,
@@ -75,6 +76,10 @@ export default function SettingsPage() {
           <div><div className="text-[13.5px] font-medium">Remove citation markers</div><div className="text-[12px] text-fg-3">Strips [1], [2,3] and similar so they're never read aloud.</div></div>
           <Switch on={s.strip_citations} onChange={(v) => save({ strip_citations: v })} label="Remove citations" />
         </div>
+        <div className="flex items-center justify-between px-5 py-4">
+          <div><div className="text-[13.5px] font-medium">Join Filipino contractions</div><div className="text-[12px] text-fg-3">Filipino narrations only: na 'ko is spoken "nako", sa'tin "satin". Your script keeps its spelling.</div></div>
+          <Switch on={s.filipino_contractions} onChange={(v) => save({ filipino_contractions: v })} label="Join Filipino contractions" />
+        </div>
       </Section>
 
       <Section title="Pronunciation dictionary" note="Swap hard words for how they should sound, before speaking. Whole words, case-insensitive.">
@@ -95,6 +100,15 @@ export default function SettingsPage() {
       <ConnectApps />
 
       <Updates on={s.check_updates} onChange={(v) => save({ check_updates: v })} />
+
+      {s.setup_done !== undefined && (
+        <Section title="Setup">
+          <div className="flex items-center justify-between gap-6 px-5 py-4">
+            <div><div className="text-[13.5px] font-medium">First-run setup</div><div className="text-[12px] text-fg-3">Check this Mac again and download model packs.</div></div>
+            <button className="btn btn-secondary btn-sm" onClick={() => go({ page: "setup" })}>Run setup again</button>
+          </div>
+        </Section>
+      )}
 
       <p className="mt-10 text-center text-[12px] text-fg-3">TakeTwo (formerly VoiceForge) · everything runs on this computer · your voices never leave it</p>
     </div>

@@ -148,6 +148,7 @@ def ensure_venv(sha: str, progress=say) -> Path:
         return v
     shutil.rmtree(v, ignore_errors=True)  # an earlier install that didn't finish
     uv = _uv()
+    progress("@@phase libraries")  # "@@" lines are for the app's setup screen, not for people
     progress("Installing Python packages (about 1 GB, once)…")
     _run([uv, "venv", "--seed", "--python", "3.11", str(v)], progress)  # --seed: the Models page runs `python -m pip`
     _run([uv, "pip", "sync", "--python", str(v / "bin" / "python"), str(engine_dir(sha) / "backend" / "requirements.lock")], progress)
@@ -229,10 +230,12 @@ def rollback() -> str | None:
 
 def install_latest(progress=say, running: str | None = None) -> str:
     """First install or update: whatever the edge manifest says, unless that one already failed here."""
+    progress("@@phase engine")
     m = fetch_manifest()
     if m["sha"] in bad():
         raise InstallError("The newest version didn't start on this Mac, so it isn't offered again.")
     sha = install_bundle(m, progress)
+    progress("@@phase check")
     switch(sha, running)
     return sha
 

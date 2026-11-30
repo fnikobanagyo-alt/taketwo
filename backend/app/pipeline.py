@@ -112,8 +112,9 @@ def _word_coverage(text: str, heard: str) -> list[bool]:
     Name spellings and splits ("Scadutree" / "Skadu tree") remain tolerated.
     This is token coverage, not proof that ASR heard every phoneme correctly.
     """
-    exp = ml.normalize_for_wer(text).split()
-    got = ml.normalize_for_wer(heard).split()
+    # the normalizer keeps a bare "." from a trailing "..." as a word; it is never spoken
+    exp = [t for t in ml.normalize_for_wer(text).split() if any(c.isalnum() for c in t)]
+    got = [t for t in ml.normalize_for_wer(heard).split() if any(c.isalnum() for c in t)]
     n, m = len(exp), len(got)
     costs = [[float('inf')] * (m + 1) for _ in range(n + 1)]
     prev = {}

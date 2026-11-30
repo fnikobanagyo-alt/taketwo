@@ -13,8 +13,10 @@ from pathlib import Path
 
 import numpy as np
 
-from . import worker
+from . import db, studio, worker
+from .config import STT_PROCESSOR_REPO, STT_REPO, VOICE_ENCODER_REPO
 from .languages import LANGUAGES, engine_code
+from .textproc import spoken_filipino
 
 LANG_NAMES = {
     "en": "english", "zh": "chinese", "ja": "japanese", "ko": "korean", "de": "german",
@@ -199,9 +201,17 @@ def local_path(repo: str, patterns: list[str] | None = None) -> Path | None:
         path = Path(snapshot_download(repo, local_files_only=True, allow_patterns=patterns or DEFAULT_ALLOW_PATTERNS))
     except Exception:
         return None
-    if (path / "config.json").exists() and any(path.rglob("*.safetensors")):
-        return path
-    return None
+    if not (path / "config.json").exists() or not any(path.rglob("*.safetensors")):
+        return None
+    cache = path.parents[1]  # models--org--name, holding blobs/, snapshots/ and trees/
+    # With a cached file list, snapshot_download above has already refused a half download. Without one, a quit can
+    # leave the small tokenizer weights looking like a whole model; the unfinished "<blob>[.random].incomplete" shows it.
+    # A partial whose blob has arrived since is only a leftover.
+    # shortcut: offline with no file list, a leftover of a file that has since changed upstream still hides the model.
+    if not (cache / "trees" / f"{path.name}.json").exists() and any(
+            not (p.parent / p.name.split(".")[0]).exists() for p in cache.glob("blobs/*.incomplete")):
+        return None
+    return path
 
 
 def is_downloaded(repo: str) -> bool:
@@ -248,6 +258,41 @@ def download(repo: str, retries: int = 4) -> None:
             if attempt == retries - 1:
                 raise
             time.sleep(2 + 3 * attempt)  # resumes partial files on retry
+
+
+# Helper files that are otherwise fetched on first use, so setup can get them up front. size_gb is approximate.
+# None = a whole model. Everything else is listed file by file: those repos also hold gigabytes of unused weights.
+SETUP_PARTS: dict[str, dict] = {
+    "speech-check": {"size_gb": 1.6, "repos": {
+        STT_REPO: None,
+        STT_PROCESSOR_REPO: ["added_tokens.json", "config.json", "merges.txt", "normalizer.json", "preprocessor_config.json",
+                             "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json"],
+        VOICE_ENCODER_REPO: ["ve.safetensors"],
+    }},
+    "voice-cleanup": {"size_gb": 0.5, "repos": {  # studio restoration of a new voice's recording
+        studio.REPO: [f"{studio.VARIANT}/sidon-predictor.onnx", f"{studio.VARIANT}/sidon-vocoder.onnx"],
+        studio.FE_REPO: ["preprocessor_config.json"],
+    }},
+    "chatterbox-parts": {"size_gb": 0.5, "repos": {"mlx-community/S3TokenizerV2": ["config.json", "model.safetensors"]}},
+}
+
+
+def part_downloaded(part: str) -> bool:
+    from huggingface_hub import try_to_load_from_cache
+
+    return all(
+        is_downloaded(repo) if files is None else all(isinstance(try_to_load_from_cache(repo, f), str) for f in files)
+        for repo, files in SETUP_PARTS[part]["repos"].items()
+    )
+
+
+def download_part(part: str) -> None:
+    for repo, files in SETUP_PARTS[part]["repos"].items():
+        if files is None:
+            download(repo)
+        else:
+            for name in files:
+                studio._download(repo, name)
 
 
 # ------------------------------------------------------------------ loading
@@ -360,6 +405,8 @@ def synthesize(
     max_sec = expected_seconds * 1.8 + 3.0
 
     fam = spec.family
+    if language == "tl" and db.get_settings().get("filipino_contractions", True):
+        text = spoken_filipino(text)
     if fam == "qwen3":
         kw = dict(
             text=text, ref_audio=load_audio(str(ref_wav), sample_rate=sr), ref_text=ref_text,

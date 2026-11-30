@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <title>TakeTwo</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fbf9f6; --fg: #1b1815; --fg2: #736b62; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0b0a09; --fg: #f5f0ea; --fg2: #9a9187; } }
+  :root { color-scheme: light dark; --bg: #fbf9f6; --fg: #1b1815; --fg2: #736b62; --surface: #ffffff; --line: rgba(48, 30, 12, .12); --accent: #f26b1d; --danger: #b92c2c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b0a09; --fg: #f5f0ea; --fg2: #9a9187; --surface: #151311; --line: rgba(255, 240, 225, .13); --accent: #ff8a3d; --danger: #ff6b6b; } }
   html, body { height: 100%; margin: 0; }
   body {
     background: var(--bg); color: var(--fg); -webkit-app-region: drag; overflow: hidden;
@@ -18,9 +18,27 @@
   h1 { font: 600 40px -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; letter-spacing: -.03em; }
   h1 em { font: italic 400 46px "New York", Georgia, serif; letter-spacing: 0; }
   @keyframes pulse { 50% { transform: scaleY(.7); } }
-  @media (prefers-reduced-motion: reduce) { .mark, .mark .hot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .mark, .mark .hot, #card li::before { animation: none !important; } }
+  /* the card needs the room the large mark takes */
+  .installing .mark { width: 64px; height: 64px; margin-bottom: 16px; border-radius: 18px; }
   #s { margin-top: 12px; white-space: pre-line; color: var(--fg2); min-height: 18px; }
   #s.err { color: #ff6b6b; max-width: 440px; margin-left: auto; margin-right: auto; line-height: 1.5; -webkit-app-region: no-drag; user-select: text; }
+  /* first install: the progress card */
+  #card { width: 440px; margin: 20px auto 0; padding: 16px 20px; text-align: left; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--surface); -webkit-app-region: no-drag; user-select: text; }
+  #card[hidden], #fail[hidden] { display: none; }
+  #card ol { list-style: none; margin: 0; padding: 0; }
+  #card li { display: flex; align-items: center; gap: 10px; height: 28px; color: var(--fg2); }
+  #card li::before { content: ""; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; border: 1px solid var(--fg2); }
+  #card li[data-state="now"] { color: var(--fg); font-weight: 600; }
+  #card li[data-state="now"]::before { border: 0; width: 10px; height: 10px; margin: 0 3px; background: var(--accent); animation: breathe 1.2s ease-in-out infinite; }
+  #card li[data-state="done"]::before, #card li[data-state="failed"]::before { content: "✓"; width: 16px; height: auto; margin: 0; border: 0; text-align: center; animation: none; background: none; }
+  #card li[data-state="failed"] { color: var(--danger); }
+  #card li[data-state="failed"]::before { content: "✕"; }
+  #time { margin-top: 8px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+  summary { margin-top: 8px; color: var(--fg2); cursor: pointer; }
+  #log { margin-top: 6px; font: 12px ui-monospace, Menlo, monospace; color: var(--fg2); overflow-wrap: anywhere; max-height: 54px; overflow: auto; }
+  #fail { margin-top: 12px; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; color: var(--danger); max-height: 130px; overflow: auto; }
   @keyframes breathe { 50% { transform: scale(1.05); } }
 </style>
 </head>
@@ -33,10 +51,49 @@
       <path class="hot" d="M21.5 12v16M25 15v10M28.5 11v18M32 17v6" stroke="url(#e)" stroke-width="2.3" stroke-linecap="round"/>
     </svg>
     <h1 aria-label="TakeTwo">Take<em>Two</em></h1>
-    <div id="s">Warming up…</div>
+    <div id="s" role="status">Warming up…</div>
+    <div id="card" hidden>
+      <ol>
+        <li data-step="python">Getting Python</li>
+        <li data-step="engine">Getting the engine</li>
+        <li data-step="libraries">Setting up Python libraries</li>
+        <li data-step="check">Checking the install</li>
+      </ol>
+      <div id="time">0:00 elapsed</div>
+      <details><summary>Details</summary><div id="log">Starting…</div></details>
+      <div id="fail" role="alert" hidden></div>
+    </div>
   </div>
   <script>
-    window.setStatus = (t, err) => { const s = document.getElementById("s"); s.textContent = t; s.className = err ? "err" : ""; };
+    const $ = (id) => document.getElementById(id);
+    const steps = () => [...document.querySelectorAll("#card li")];
+    const mark = (li, state) => { li.dataset.state = state; li.setAttribute("aria-label", `${li.textContent}: ${{ now: "in progress", done: "done", failed: "failed", next: "waiting" }[state]}`);
+      if (state === "now") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); };
+    let clock = null;
+    // first install: a step starts, so the ones before it are done
+    window.setStep = (name) => {
+      const at = steps().findIndex((li) => li.dataset.step === name);
+      if (at < 0) return;
+      document.body.classList.add("installing"); $("card").hidden = false;
+      steps().forEach((li, i) => mark(li, i < at ? "done" : i === at ? "now" : "next"));
+      if (!clock) {
+        const began = Date.now();
+        clock = setInterval(() => { const t = Math.floor((Date.now() - began) / 1000); $("time").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} elapsed`; }, 1000);
+      }
+    };
+    window.setLog = (line) => { $("log").textContent = line; };
+    window.finishSteps = () => { clearInterval(clock); steps().forEach((li) => mark(li, "done")); };  // installed
+    window.setStatus = (t, err) => {
+      const s = $("s");
+      if (err && !$("card").hidden) {  // the error stays with the step it happened in
+        clearInterval(clock);
+        steps().filter((li) => li.dataset.state === "now").forEach((li) => mark(li, "failed"));
+        $("fail").textContent = t; $("fail").hidden = false;
+        s.textContent = "Setup didn't finish"; s.className = "";
+        return;
+      }
+      s.textContent = t; s.className = err ? "err" : "";
+    };
   </script>
 </body>
 </html>

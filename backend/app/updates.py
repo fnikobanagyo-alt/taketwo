@@ -200,7 +200,7 @@ def _run_installed_update(progress, cancel) -> None:
     if not m:
         raise RuntimeError("No update is known yet.")
     progress(0.05, "Downloading")
-    sha = install.install_bundle(m, lambda line: progress(0.5, line[:120]))
+    sha = install.install_bundle(m, lambda line: line.startswith("@@") or progress(0.5, line[:120]))
     if cancel():
         return
     install.switch(sha, running_sha())
