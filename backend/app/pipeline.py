@@ -784,6 +784,7 @@ def run_generation(gen_id: str, cancel, only_chunks: list[int] | None = None) ->
             gen["chunks"][ci]["final_fix"] = ci in fixed
         gen["final_scan"] = {"checked": len(gen["timeline"]), "attempted": bad, "fixed": fixed, "remaining": remaining}
         gen["status"] = "done"
+        drop_raw_takes(gen)
         gen["retries"] = sum(max(0, len(c.get("attempts", [])) - 1) for c in gen["chunks"])
         summarize(gen)
         gen["render_seconds"] = round(time.time() - t0, 1)
@@ -794,6 +795,18 @@ def run_generation(gen_id: str, cancel, only_chunks: list[int] | None = None) ->
             if c["status"] == "running":
                 c["status"] = "pending"
     db.put_generation_live(gen)  # False when the narration was deleted: nothing is recreated
+
+
+def drop_raw_takes(gen: dict) -> None:
+    """The untouched raw part takes exist only for the final check; once it has run they are 1.4 GB of dead weight.
+    TAKETWO_SAVE_RAW_CHUNKS=1 keeps them. A part without a raw file still gets its stored cut_off/junk_tail issues."""
+    if os.environ.get("TAKETWO_SAVE_RAW_CHUNKS") == "1":
+        return
+    gdir = GENERATIONS_DIR / gen["id"]
+    for ch in gen["chunks"]:
+        if ch.get("raw_file"):
+            (gdir / ch["raw_file"]).unlink(missing_ok=True)
+            ch["raw_file"] = None
 
 
 def _processed_edge_issues(reference: np.ndarray, processed: np.ndarray, sr: int) -> set[str]:
@@ -1063,10 +1076,10 @@ def _archive_take(gid: str, ch: dict) -> dict | None:
     k = int(ch.get("take", 1))
     d = _take_dir(gid, ch["i"], k)
     d.mkdir(parents=True, exist_ok=True)
-    for f in (ch.get("file"), ch.get("raw_file"), ch.get("context_file")):
+    for f in (ch.get("file"), ch.get("context_file")):  # raw takes are checked then dropped, so never archived
         if f and (gdir / f).exists():
             shutil.copy2(gdir / f, d / f)
-    return {**{f: ch.get(f) for f in TAKE_FIELDS}, "take": k, "archived": time.time()}
+    return {**{f: ch.get(f) for f in TAKE_FIELDS}, "raw_file": None, "take": k, "archived": time.time()}
 
 
 def _trim_takes(gid: str, ch: dict) -> None:
@@ -1103,6 +1116,7 @@ def select_take(gen_id: str, ci: int, k: int) -> None:
             os.replace(src / f, gdir / f)
     shutil.rmtree(src, ignore_errors=True)
     ch.update({f: t.get(f) for f in TAKE_FIELDS})
+    drop_raw_takes({"id": gen_id, "chunks": [ch]})  # an old take archived before this rule may still carry a raw file
     ch["take"] = k
     ch["accepted"] = None  # a person decides again for the take they now keep
     ch["audio_revision"] = int(ch.get("audio_revision", 0)) + 1
