@@ -321,8 +321,8 @@ export default function SpeechPage({ id }: { id?: string }) {
         )}
         {engine && directed && !engine.follows_direction && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 px-[22px] text-[12.5px] text-warn-ink" role="status">
-            <span>{engine.name} ignores direction.{director ? ` ${director.name} follows it${director.downloaded ? "" : ` (${director.size_gb} GB download)`}.` : ""}</span>
-            {director && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(director.id)}>Use {director.name}</button>}
+            <span>{engine.name.replace(/ \(.*/, "")} ignores direction.{director ? ` ${director.name.replace(/ \(.*/, "")} follows it${director.downloaded ? "" : ` (${director.size_gb} GB download)`}.` : ""}</span>
+            {director && <button className="btn btn-secondary btn-sm" onClick={() => setEngineId(director.id)}>Use {director.name.replace(/ \(.*/, "")}</button>}
           </p>
         )}
         <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
