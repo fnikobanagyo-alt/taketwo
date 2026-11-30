@@ -209,7 +209,12 @@ pub fn apply_speed(gdir: &Path, speed: f64, master: Option<&Path>, phase: Phase)
         let (tmp_wav, tmp_mp3) = (gdir.join("final.tmp.wav"), gdir.join("final.tmp.mp3"));
         let made = (|| -> Result<(), RenderError> {
             if (speed - 1.0).abs() < 1e-3 {
-                std::fs::copy(&master, &tmp_wav).map_err(|e| other(format!("{}: {e}", master.display())))?;
+                // At 1.0x final.wav is the master: a hardlink saves a full copy. Safe because every writer of
+                // master.wav publishes by rename (new inode), never in place.
+                remove_if_there(&tmp_wav)?;
+                if std::fs::hard_link(&master, &tmp_wav).is_err() {
+                    std::fs::copy(&master, &tmp_wav).map_err(|e| other(format!("{}: {e}", master.display())))?;
+                }
             } else {
                 ffmpeg::atempo(&master, &tmp_wav, speed)?;
             }
@@ -269,6 +274,7 @@ fn assemble_now(cx: &mut Ctx, doc: &mut Doc, s: &Doc) -> Result<(), RenderError>
         parts.push(audio::resample(&a, sr, so));
         idx.push(get(ch, "i")?.clone());
         let pause = match get(ch, "pause_after")?.as_str() {
+            _ if ch.get("pause_ms").is_some_and(|v| !v.is_null()) => py::num(&ch["pause_ms"])?, // a [pause] tag or a mid-sentence join
             Some("sentence") => py::num(get(s, "sentence_pause_ms")?)?,
             Some("paragraph") => py::num(get(s, "paragraph_pause_ms")?)?,
             Some("end") => 0.0,

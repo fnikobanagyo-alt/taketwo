@@ -34,13 +34,14 @@ pub(super) fn run_analysis(st: &Arc<AppState>, r: Arc<dyn Renderer>, pid: &str, 
         p.insert("status".into(), "analyzing".into());
         drop_preview(lib, &mut p)?;
         put(lib, &mut p)?;
-        let language = p.get("language").filter(|l| py::truthy(l)).map(py::display).unwrap_or_else(|| "en".into());
+        // "" = tell the language from the recording
+        let wanted = p.get("language").filter(|l| py::truthy(l)).map(py::display);
         let pdir = lib.profiles_dir().join(&pid2);
         let mut analysis = None;
         let w = &st2.worker;
         let res = r.voice_tools(cancel, &mut |m| {
             let mut progress = |x: f64, msg: &str| w.progress(x, msg);
-            analysis = Some(reference::analyze(&src, &pdir, Some(&language), denoise, window, &mut progress, studio, m)?);
+            analysis = Some(reference::analyze(&src, &pdir, wanted.as_deref(), denoise, window, &mut progress, studio, m)?);
             Ok(())
         });
         let failed = match (&res, &analysis) {
@@ -76,6 +77,11 @@ pub(super) fn run_analysis(st: &Arc<AppState>, r: Arc<dyn Renderer>, pid: &str, 
         ];
         for (k, v) in fields {
             p.insert(k.into(), v);
+        }
+        if wanted.is_none() && !p.get("language").is_some_and(py::truthy) {
+            // never overwrite a language someone chose
+            let heard = a.get("language").filter(|l| py::truthy(l)).cloned();
+            p.insert("language".into(), heard.unwrap_or_else(|| "en".into()));
         }
         put(lib, &mut p)
     });
@@ -124,7 +130,7 @@ pub fn queue_startup_previews(st: &Arc<AppState>) -> Result<usize, String> {
 }
 
 /// `Path(name).suffix.lower() or ".wav"`, kept only when it is a plain extension (letters and digits).
-fn upload_ext(filename: &str) -> String {
+pub(super) fn upload_ext(filename: &str) -> String {
     let name = filename.rsplit(['/', '\\']).next().unwrap_or("");
     match name.rfind('.') {
         Some(i) if i > 0 && i < name.len() - 1 => {
@@ -145,33 +151,40 @@ fn probe_duration(path: &FsPath) -> Option<f64> {
     String::from_utf8_lossy(&out.stdout).trim().parse::<f64>().ok().filter(|d| d.is_finite()).map(|d| taketwo_core::checks::py_round(d, 2))
 }
 
-fn missing(name: &str) -> Value {
+pub(super) fn missing(name: &str) -> Value {
     json!({"type": "missing", "loc": ["body", name], "msg": "Field required", "input": null})
 }
 
-/// `POST /api/profiles` (multipart: name, language = "en", denoise = false, studio = true, file).
-pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
+/// main.py `_clean_accent`: an accent is a label for finding voices; it never changes the audio.
+fn clean_accent(accent: &str) -> Result<String, Response> {
+    let a = py::strip(accent);
+    if py::len(a) > 40 { Err(detail(400, "Accent can be at most 40 characters")) } else { Ok(a.to_string()) }
+}
+
+/// `POST /api/profiles` (multipart: name, language = "" (detect), accent = "", denoise = false, studio = true, file).
+/// A multipart form: its text fields (an empty value counts as not sent) and the first file, streamed into a
+/// hidden part file under `tmp_dir` (the caller moves or removes it). Parse errors are FastAPI's 400.
+pub(super) async fn read_form(st: &AppState, req: Request, tmp_dir: PathBuf) -> Result<(HashMap<String, String>, Option<(String, PathBuf)>), Response> {
     let mut fields: HashMap<String, String> = HashMap::new();
     let mut upload: Option<(String, PathBuf)> = None;
-    let tmp_dir = st.lib.profiles_dir();
     if let Ok(mut mp) = Multipart::from_request(req, &()).await {
         loop {
             let field = match mp.next_field().await {
                 Ok(Some(f)) => f,
                 Ok(None) => break,
-                Err(e) => return detail(400, &format!("There was an error parsing the body: {e}")),
+                Err(e) => return Err(detail(400, &format!("There was an error parsing the body: {e}"))),
             };
             let name = field.name().unwrap_or("").to_string();
             if name == "file" && field.file_name().is_some() && upload.is_none() {
-                // streamed into a hidden part file under profiles/, moved into the voice folder once it exists
+                // streamed into a hidden part file, moved into the item's folder once it exists
                 let filename = field.file_name().unwrap_or("").to_string();
                 if std::fs::create_dir_all(&tmp_dir).is_err() {
-                    return ise(format!("{}: cannot create", tmp_dir.display()));
+                    return Err(ise(format!("{}: cannot create", tmp_dir.display())));
                 }
                 let part = tmp_dir.join(format!(".upload-{}.part", st.worker.new_id()));
                 let mut f = match tokio::fs::File::create(&part).await {
                     Ok(f) => f,
-                    Err(e) => return ise(format!("{}: {e}", part.display())),
+                    Err(e) => return Err(ise(format!("{}: {e}", part.display()))),
                 };
                 let mut field = field;
                 loop {
@@ -179,13 +192,13 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
                         Ok(Some(b)) => {
                             if let Err(e) = tokio::io::AsyncWriteExt::write_all(&mut f, &b).await {
                                 let _ = std::fs::remove_file(&part);
-                                return ise(format!("{}: {e}", part.display()));
+                                return Err(ise(format!("{}: {e}", part.display())));
                             }
                         }
                         Ok(None) => break,
                         Err(e) => {
                             let _ = std::fs::remove_file(&part);
-                            return detail(400, &format!("There was an error parsing the body: {e}"));
+                            return Err(detail(400, &format!("There was an error parsing the body: {e}")));
                         }
                     }
                 }
@@ -198,6 +211,14 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
     }
     // FastAPI treats an empty form value as not sent (the default, or "Field required")
     fields.retain(|_, v| !v.is_empty());
+    Ok((fields, upload))
+}
+
+pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
+    let (fields, upload) = match read_form(&st, req, st.lib.profiles_dir()).await {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
     let cleanup = |u: &Option<(String, PathBuf)>| {
         if let Some((_, p)) = u {
             let _ = std::fs::remove_file(p);
@@ -208,7 +229,7 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
     if name.is_none() {
         errors.push(missing("name"));
     }
-    let language = fields.get("language").cloned().unwrap_or_else(|| "en".into());
+    let language = fields.get("language").cloned().unwrap_or_default();
     let flag = |k: &str, default: bool, errors: &mut Vec<Value>| match fields.get(k) {
         None => default,
         Some(t) => parse_bool(t).unwrap_or_else(|| {
@@ -225,6 +246,13 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
         cleanup(&upload);
         return invalid(errors);
     }
+    let accent = match clean_accent(fields.get("accent").map_or("", String::as_str)) {
+        Ok(a) => a,
+        Err(r) => {
+            cleanup(&upload);
+            return r;
+        }
+    };
     let Some(r) = st.renderer.clone() else {
         cleanup(&upload);
         return not_yet(); // nothing is written without a renderer
@@ -240,7 +268,7 @@ pub(super) async fn create_profile(State(st): St, req: Request) -> Response {
         let dur = probe_duration(&src);
         let name = name.clone().unwrap_or_default();
         let mut p: Doc = json!({
-            "id": pid, "name": if py::strip(&name).is_empty() { "Untitled voice" } else { py::strip(&name) }, "language": language,
+            "id": pid, "name": if py::strip(&name).is_empty() { "Untitled voice" } else { py::strip(&name) }, "language": language, "accent": accent,
             "status": "queued", "original_file": src.file_name().map(|f| f.to_string_lossy().into_owned()), "original_duration": dur,
             "truncated": dur.is_some_and(|d| d != 0.0 && d > reference::MAX_REFERENCE_SECONDS),
         })
@@ -272,7 +300,7 @@ pub(super) async fn get_profile(State(st): St, Path(pid): Path<String>) -> Respo
     }
 }
 
-/// `PATCH /api/profiles/{pid}` (ProfilePatch: name, description, active_variant, ref_text, default_engine).
+/// `PATCH /api/profiles/{pid}` (ProfilePatch: name, description, active_variant, ref_text, default_engine, accent).
 pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: Bytes) -> Response {
     let mut f = match Fields::parse(&body) {
         Ok(f) => f,
@@ -286,6 +314,7 @@ pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: 
     };
     let ref_text = f.text("ref_text", false);
     let default_engine = f.text("default_engine", false);
+    let accent = f.text("accent", false);
     if let Some(r) = finish_422(Vec::new(), Some(&f)) {
         return r;
     }
@@ -302,6 +331,12 @@ pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: 
     }
     if let Some(d) = description {
         p.insert("description".into(), py::strip(&d).chars().take(300).collect::<String>().into());
+    }
+    if let Some(a) = accent {
+        match clean_accent(&a) {
+            Ok(a) => p.insert("accent".into(), a.into()),
+            Err(r) => return r,
+        };
     }
     let mut stale = false;
     if let Some(av) = active {
@@ -340,7 +375,8 @@ pub(super) async fn patch_profile(State(st): St, Path(pid): Path<String>, body: 
     ok_json(Value::Object(p))
 }
 
-/// `POST /api/profiles/{pid}/reanalyze` (Reanalyze: denoise = false, target_window = 12.0, studio = None).
+/// `POST /api/profiles/{pid}/reanalyze` (Reanalyze: denoise = false, target_window = 12.0, studio = None,
+/// language = None: keep; "": detect again).
 pub(super) async fn reanalyze(State(st): St, Path(pid): Path<String>, body: Bytes) -> Response {
     let mut f = match Fields::parse(&body) {
         Ok(f) => f,
@@ -349,6 +385,7 @@ pub(super) async fn reanalyze(State(st): St, Path(pid): Path<String>, body: Byte
     let denoise = f.flag("denoise").unwrap_or(false);
     let window = f.float("target_window", false).unwrap_or(12.0);
     let studio = f.flag("studio");
+    let language = f.text("language", false);
     if let Some(r) = finish_422(Vec::new(), Some(&f)) {
         return r;
     }
@@ -357,6 +394,14 @@ pub(super) async fn reanalyze(State(st): St, Path(pid): Path<String>, body: Byte
         Ok(None) => return detail(404, NOT_FOUND),
         Err(e) => return ise(e),
     };
+    if let Some(l) = language {
+        // the only way to change it: the transcript is redone in that language
+        let ok = l.is_empty() || ((2..=3).contains(&l.len()) && l.bytes().all(|b| b.is_ascii_lowercase()));
+        if !ok {
+            return detail(400, "Language must be a 2 or 3 letter code, or empty to detect it");
+        }
+        p.insert("language".into(), l.into());
+    }
     let Some(r) = st.renderer.clone() else { return not_yet() };
     let Some(orig) = p.get("original_file").map(py::display) else { return ise("KeyError: 'original_file'".into()) };
     p.insert("status".into(), "queued".into());

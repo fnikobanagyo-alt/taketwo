@@ -388,6 +388,33 @@ def evaluate_cases(st, pipeline, au, ml, textproc, config):
     return cases
 
 
+def respell_cases(st, pipeline, ml, config):
+    """A respelled word ("keen-wah") heard as the real word ("quinoa"): evaluate scores whichever spelling fits better."""
+    S = dict(config.DEFAULT_SETTINGS)
+    pron = [{"from": "walked", "to": "wokt"}]
+    # clean_16k's take again (same seed, so the same stored signal): no new array
+    a, w = take(16000, [("p", 0.1), ("w", "We", 0.2), ("p", 0.05), ("w", "walked", 0.32), ("p", 0.06), ("w", "home", 0.3), ("p", 0.05),
+                        ("w", "slowly.", 0.42, {"decay": 0.15}), ("p", 0.3)], 2)
+    sig = st.put("in_clean_16k", a)
+    ml.speaker_embedding = lambda x, r: np.ones(1, np.float32)
+    ml.cosine = lambda e, fp: 0.8
+    text = "We wokt home slowly."
+    out = []
+    for name, heard, rules in (("written_heard", ["We", "walked", "home", "slowly."], pron),
+                               ("respelling_heard", ["We", "wokt", "home", "slowly."], pron),
+                               ("no_rule", ["We", "walked", "home", "slowly."], [])):
+        words = [{**x, "word": " " + h} for x, h in zip(w, heard)]
+        tr = transcript(words)
+        ev = pipeline.evaluate(a.copy(), 16000, text, np.ones(1, np.float32), 0.8, 2.6, {**S, "pronunciations": rules}, "en", 0.09,
+                               transcript=copy.deepcopy(tr))
+        out.append({"name": name, "signal": sig, "sr": 16000, "text": text, "pronunciations": rules, "transcript": tr,
+                    "limits": {k: S[k] for k in ("max_wer", "min_speaker_similarity", "max_internal_silence")},
+                    "self_sim": 0.8, "wps": 2.6, "noise_max": 0.09, "similarity": 0.8,
+                    "issues": ev["issues"], "wer": ev["wer"], "score": ev["score"]})
+    assert out[0]["wer"] == 0.0 and out[1]["wer"] == 0.0 and out[2]["wer"] > 0.0, [o["wer"] for o in out]
+    return out
+
+
 def margins(pipeline, au, ml, textproc, a, sr, text, tr, ev, s, sim, self_sim, wps, noise_max, handed):
     """Distance of this take to every limit evaluate judges it against; fails when one is knife-edge."""
     m = {"len_samples": len(a) - sr * 0.3}
@@ -818,6 +845,7 @@ def main() -> None:
             "shift_s": SHIFT,
         }
         data["evaluate"] = evaluate_cases(st, pipeline, audio, ml, textproc, config)
+        data["respelled"] = respell_cases(st, pipeline, ml, config)
         data["internal_sentence_cut"] = internal_cases(st, pipeline, audio)
         data["ending_guard"] = guard_cases(st, ending_guard, audio)
         data["noise_limit"] = noise_limit_cases(pipeline, audio, config, tmp)

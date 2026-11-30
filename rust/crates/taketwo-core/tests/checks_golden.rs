@@ -240,3 +240,33 @@ fn ending_guard_remove_context_golden() {
     }
     eprintln!("ending_guard remove_context: seconds max {sec_max:.3e} (1e-9), threshold_db max {db_max:.3e} dB (1e-3)");
 }
+
+/// 18a3e6b: a respelled word ("wokt") heard as the word as written ("walked") is scored against whichever
+/// spelling fits better; without the rule it is a wrong word.
+#[test]
+fn checks_respelled_words_golden() {
+    let g = golden();
+    for case in cases(&g["respelled"], 3, "respelled") {
+        let name = case["name"].as_str().unwrap();
+        let l = &case["limits"];
+        let limits = Limits {
+            max_wer: num(&l["max_wer"]),
+            min_speaker_similarity: num(&l["min_speaker_similarity"]),
+            max_internal_silence: num(&l["max_internal_silence"]),
+        };
+        let pron: Vec<taketwo_core::text::Pronunciation> = case["pronunciations"].as_array().unwrap().iter()
+            .map(|p| taketwo_core::text::Pronunciation { from: p["from"].as_str().unwrap().into(), to: p["to"].as_str().unwrap().into() })
+            .collect();
+        let text = case["text"].as_str().unwrap();
+        let as_written = taketwo_core::text::unrespell(text, &pron);
+        let tr: Transcript = serde_json::from_value(case["transcript"].clone()).unwrap();
+        let sim = num(&case["similarity"]);
+        let ev = checks::evaluate_respelled(
+            &f32s(&case["signal"]), case["sr"].as_u64().unwrap() as u32, text, &as_written, num(&case["self_sim"]), num(&case["wps"]),
+            &limits, num(&case["noise_max"]), &tr, |_, _| sim,
+        );
+        let want: Vec<&str> = case["issues"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+        assert_eq!(ev.issues, want, "{name}: issues");
+        assert_eq!((ev.wer, ev.score), (num(&case["wer"]), num(&case["score"])), "{name}: wer, score");
+    }
+}

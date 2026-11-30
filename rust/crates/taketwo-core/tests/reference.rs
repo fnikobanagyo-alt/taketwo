@@ -202,6 +202,18 @@ fn snap_window_moves_cuts_into_pauses() {
     assert_eq!(rf::snap_window(&db, 1.1, 3.0, None, 6.0).unwrap(), None);
 }
 
+/// test_audit_fixes.py ClipStartTests (ff46dbc): Whisper can place a sentence's first word inside the pause before it
+/// (a Filipino sample "starts" at 18.80 s, silence until 19.10 s); the clip must still start in that pause.
+#[test]
+fn snap_window_early_whisper_start_finds_the_pause() {
+    // speech 0-2 s, a 1 s pause, speech 3-8 s, then quiet
+    let db: Vec<f32> = [(200, -20.0f32), (100, -52.0), (500, -20.0), (300, -52.0)].iter().flat_map(|&(n, v)| vec![v; n]).collect();
+    let (start, _) = rf::snap_window(&db, 2.70, 8.0, None, 11.0).unwrap().expect("the pause before the sentence is a clean start");
+    assert!((2.85..=3.0).contains(&start), "the clip starts before the first sound: {start}");
+    // Whisper says 1.5 s; the only pause ends at 3.0 s, so cutting there would drop words
+    assert_eq!(rf::snap_window(&db, 1.5, 8.0, None, 11.0).unwrap(), None);
+}
+
 fn utt(start: f64, end: f64, text: &str, score: f64) -> Utterance {
     Utterance {
         start, end, text: text.into(), word_p: 0.9, avg_logprob: -0.2, no_speech_prob: 0.0, n_words: 3, dur: end - start,

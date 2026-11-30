@@ -85,7 +85,7 @@ def cases_phase_a() -> list[dict]:
         c.append({"method": method, "path": path, "headers": {"Host": HOST, **(headers or {})}, "body": body})
 
     for p in ("/api/health", "/api/pipeline-version", "/api/status", "/api/update", "/api/engines",
-              "/api/integrations", "/api/diagnostics", "/api/settings"):
+              "/api/integrations", "/api/diagnostics", "/api/settings", "/api/languages"):
         add("GET", p)
     # voices
     add("GET", "/api/profiles")
@@ -225,6 +225,13 @@ def cases_phase_c() -> list[dict]:
         w("POST", G, {"profile_id": VOICE, "text": "word " * 10_001}),
         w("POST", G, {"profile_id": VOICE, "text": "[1] [2]"}),
         w("POST", G, {"profile_id": VOICE, "text": "  \n "}),
+        # direction tags and languages (78ad718, d1728e8): refused before anything is written
+        w("POST", G, {"profile_id": VOICE, "text": "[music] [door slams] [1]"}),
+        w("POST", G, {"profile_id": VOICE, "text": "Hello.", "language": "xx"}),
+        w("POST", G, {"profile_id": VOICE, "text": "Hello.", "direction": "x" * 81}),
+        w("POST", G, {"profile_id": VOICE, "text": "Hello.", "direction": "warm (soft)"}),
+        w("POST", G, {"profile_id": VOICE, "text": "Hello.", "direction": "[calm]"}),
+        w("POST", G, {"profile_id": VOICE, "text": "Hello.", "direction": None}),
         w("POST", G, {"profile_id": VOICE}), w("POST", G), w("POST", G, {"profile_id": 5, "text": ["x"], "params": 1}),
         w("GET", "/api/status"), w("GET", G),
         # re-speak, take switch, fix, resume: every refusal
@@ -418,6 +425,8 @@ def send(port: int, case: dict, masked: bool = False) -> dict:
             out["shape"] = list((body[0] if isinstance(body, list) else body).keys())
             out["count"] = len(body) if isinstance(body, list) else None
         else:
+            if case["path"] == "/api/health" and isinstance(body, dict) and "pid" in body:
+                body["pid"] = "<masked>"  # the process id (both sides)
             out["json"] = mask(body) if masked else body
     elif ctype.startswith("text/"):
         out["text"] = raw.decode("utf-8")

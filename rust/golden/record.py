@@ -780,7 +780,7 @@ def create_cases(db) -> list[dict]:
     nine = "One two three four five six seven eight nine words here."
     eight = "One two three four five six seven eight."
     base = {"profile": voice, "text": "Hello there. The Nile is long [1].", "engine": "qwen3-tts-1.7b", "language": "en",
-            "params": {}, "s": s, "speed": 1.0, "voice_settings": {}, "title": None, "source": "api"}
+            "params": {}, "s": s, "speed": 1.0, "voice_settings": {}, "title": None, "source": "api", "direction": ""}
     specs = [
         {"title": "  Given title  "},
         {"title": LONG_TITLE},
@@ -804,6 +804,16 @@ def create_cases(db) -> list[dict]:
         {"text": "The Nile [3]. " * 40, "s": {**s, "max_chunk_chars": 80}},
         {"text": "First paragraph here.\n\nSecond one, longer than the first one.", "language": "de", "engine": "other-engine"},
         {"text": "It&#39;s “quoted” text…", "s": s_pron},
+        # direction tags (Qwen3 follows none: the parts keep their direction, the spoken text never holds a tag)
+        {"text": "Hello there. [whispers] Quiet now.", "direction": "warm storyteller, unhurried"},
+        {"text": "Go home now. [music] Right away. [pause] Then rest."},
+        {"text": "[pause] [annoyed] [Under his breath] Not again. [long pause]\n\n[sad]\n\nIt ended[1]. Done [x+1] here. [short pause]"},
+        {"text": "He leaned in [whispers] and told me the secret. Then he left.", "s": {**s, "max_chunk_chars": 40}},
+        {"text": "[Él susurra] Ven aquí. [she\u2019s smiling] Ok. [door slams] [sfx]", "language": "es"},
+        {"text": "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there."},
+        {"text": "[whispers] [pause] [music]"},
+        {"text": "Salamat po.", "language": "tl"},
+        {"text": "[slow] The Nile [3] flows. [fast] Quickly now!", "s": s_pron, "direction": "calm"},
     ]
     return [{**base, **sp} for sp in specs]
 
@@ -814,7 +824,7 @@ def record_create(db, pipeline) -> list[dict]:
     for c in create_cases(db):
         got = _err(pipeline.create_generation, copy.deepcopy(c["profile"]), c["text"], c["engine"], c["language"],
                    copy.deepcopy(c["params"]), copy.deepcopy(c["s"]), c["speed"], copy.deepcopy(c["voice_settings"]),
-                   title=c["title"], source=c["source"])
+                   title=c["title"], source=c["source"], direction=c["direction"])
         if "result" in got:
             gid = got["result"]["id"]
             assert (pipeline.GENERATIONS_DIR / gid).is_dir() and db.get_generation(gid) is not None
@@ -839,9 +849,84 @@ def record_replacement(db, pipeline) -> list[dict]:
         ("Word " * 10, {"id": "g", "settings": {"max_chunk_chars": 0}}, {**s, "max_chunk_chars": 30}),
         ("The Nile [2].", gen, {**s, "strip_citations": False, "pronunciations": [{"from": "Nile", "to": "Nyle"}]}),
         ("It&#39;s “quoted”…", gen, s),
+        ("[whispers] A quiet line. [music]", gen, s),
+        ("[pause]", gen, s),
     ]
     return [{"text": t, "gen": g, "s": ss, "out": _err(pipeline.clean_replacement, t, copy.deepcopy(g), copy.deepcopy(ss))}
             for t, g, ss in specs]
+
+
+DIRECTION_SCRIPTS = [
+    "", "Plain words only, nothing else.", "The tide came in. It was cold!\n\nShe waited[1] and then left, quietly. Dr. Lee [2,3] agreed.",
+    "[whispers] Come closer. [pause] Now [excited] listen to this. [long pause]\n\n[sad]\n\nIt ended[1].  [music] Wait.",
+    "Plain start. [whispers] Quiet bit. Back to normal now.", "He leaned in [whispers] and told me the secret. Then he left.",
+    "First part here. [pause] Second part here. [long pause] Third part here.", "[pause] Only part.",
+    "A fairly long first sentence that sets the scene for the listener here. [angry] No!",
+    "[low, gravelly voice] Come closer now. [soft chuckle] It's fine.", "[Quiet, reflective narration] Hello there.",
+    "[annoyed] [under his breath] Fine, whatever.", "[whispers] [slow] Listen.", "[whispers]\t[whispers] [slow] Listen.",
+    "[a very long winded descriptive tag] [another quite long descriptive tag] [and a third long descriptive one] Hi there.",
+    "First part here. [short pause] Second part here.", "He stopped. [door slams] Then [Footsteps] nothing [sfx] more.",
+    "A claim[1] and more[2,3] and [x+1] too.", "See [4-6] and [a=b] here.", "[ Whispers ] spaced. [LONG   PAUSE] Shouted.",
+    "[she\u2019s smiling] Curly. [Él susurra] Ven. [\u00bd tone] Half. [_x] under. [1st] num.",
+    "She said [sighs] okay... [frustrated sigh] fine, FINE.", "Wait [pause][pause] twice. [pause] [long pause] Done.",
+    "One [whispers] two [pause] three. Four [calm]", "[" + "a" * 61 + "] too long. [" + "b" * 60 + "] fits.",
+    "Ends mid [whispers] sentence\n\nNew paragraph keeps it. Then done.",
+]
+
+
+def record_direction(dirn, textproc) -> dict:
+    out = []
+    for t in DIRECTION_SCRIPTS:
+        for line, max_chars in (("", 220), ("warm storyteller", 40)):
+            marked, warnings = dirn.mark(t)
+            chunks = dirn.plan(textproc.chunk_text(textproc.clean_text(marked), max_chars), line)
+            out.append({"text": t, "line": line, "max_chars": max_chars, "warnings": warnings, "has_tags": dirn.has_tags(t),
+                        "clean": dirn.clean(t), "unmarked": dirn.unmark(marked),
+                        "chunks": [{"text": c.text, "pause_after": c.pause_after, "direction": c.direction, "pause_ms": c.pause_ms} for c in chunks]})
+    pron = [{"from": "quinoa", "to": "keen-wah"}, {"from": "Nile", "to": "Nyle"}, {"from": "", "to": "x"}, {"from": "a.b", "to": "A+B"}]
+    unrespell = [{"text": t, "pronunciations": pron, "output": textproc.unrespell(t, pron)} for t in (
+        "We ate keen-wah today.", "KEEN-WAH and Nyle.", "Nyles keen-wahs.", "No change here.", "A+B is a.b", "x marks")]
+    return {"plans": out, "unrespell": unrespell}
+
+
+def _seg(words, text=None):
+    ws = [{"word": w, "start": round(0.1 + 0.4 * i, 3), "end": round(0.4 + 0.4 * i, 3), "p": 0.9} for i, w in enumerate(words)]
+    return {"start": ws[0]["start"] if ws else 0.0, "end": ws[-1]["end"] if ws else 0.0, "text": text if text is not None else "".join(words),
+            "avg_logprob": -0.25, "no_speech_prob": 0.02, "words": ws}
+
+
+TRANSCRIBE_CASES = [
+    {"filename": "Interview Take 3.MP3", "language": None, "samples": 48123, "transcript": {
+        "text": " Hello there. How are you? Fine!", "language": "en",
+        "segments": [_seg([" Hello", " there.", " How", " are", " you?"]), _seg([" Fine!"])]}},
+    {"filename": "long.wav", "language": "de", "samples": 160000, "transcript": {
+        "text": " x", "language": "de",
+        "segments": [_seg([" Ein", " sehr", " langer", " Satz", " ohne", " Ende", " der", " immer", " weiter", " geht", " und",
+                           " weiter", " und", " noch", " weiter", " bis", " er", " lang", " genug", " ist", " fertig"]), _seg([])]}},
+    {"filename": "", "language": None, "samples": 1600, "transcript": {"text": "", "language": "en", "segments": []}},
+    {"filename": "noext", "language": None, "samples": 32000, "transcript": {
+        "text": " Trailing words", "language": "en", "segments": [_seg([" Trailing", " words"]), _seg([" end."], text=" end.")]}},
+]
+
+
+def record_transcripts(config) -> list[dict]:
+    """tools.new_transcript and run_transcription with decoding and Whisper scripted: the stored documents."""
+    import numpy as np
+
+    from app import tools
+
+    out = []
+    for c in TRANSCRIBE_CASES:
+        tools.au.decode_to_wav = lambda src, dst, sr: None
+        tools.au.load = lambda path, c=c: (np.zeros(c["samples"], np.float32), 16000)
+        tools.ml.transcribe = lambda a, sr, language=None, words=False, c=c: copy.deepcopy(c["transcript"])
+        doc = tools.new_transcript(c["filename"] or "audio.wav")
+        first = {k: v for k, v in doc.items() if k not in ("id", "created")}
+        tools.run_transcription(doc["id"], c["language"], lambda *a, **k: None)
+        done = tools.transcript_doc(doc["id"])
+        out.append({**c, "new": first, "done": {k: v for k, v in done.items() if k not in ("id", "created")}})
+        shutil.rmtree(config.TRANSCRIPTS_DIR / doc["id"])
+    return out
 
 
 def main() -> None:
@@ -903,8 +988,12 @@ def main() -> None:
         REVIEW_OUT.write_text(json.dumps(rev, ensure_ascii=True, indent=1, allow_nan=False) + "\n")
         print({k: (len(v) if isinstance(v, list) else v) for k, v in rev.items()})
 
+        from app import direction as dirn, languages
+
         pipe = {"create_clock_start": CREATE_CLOCK0, "clock_step": 0.25,
-                "create": record_create(db, pipeline), "replacement": record_replacement(db, pipeline)}
+                "create": record_create(db, pipeline), "replacement": record_replacement(db, pipeline),
+                "direction": record_direction(dirn, textproc), "languages": languages.catalog(),
+                "transcripts": record_transcripts(config)}
         PIPELINE_OUT.write_text(json.dumps(pipe, ensure_ascii=True, indent=1, allow_nan=False) + "\n")
         print({k: len(v) for k, v in pipe.items() if isinstance(v, list)})
     finally:

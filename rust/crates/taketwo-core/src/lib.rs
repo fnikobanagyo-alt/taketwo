@@ -1,11 +1,14 @@
 pub mod paths;
 pub mod text;
+pub mod direction;
+pub mod languages;
 pub mod library;
 pub mod captions;
 pub mod review;
 pub mod pipeline;
 pub mod audio;
 pub mod transcript;
+pub mod transcripts;
 pub mod checks;
 pub mod ending_guard;
 pub mod delivery;

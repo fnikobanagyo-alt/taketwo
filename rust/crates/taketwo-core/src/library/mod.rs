@@ -256,7 +256,6 @@ fn status_is(doc: &Doc, any: &[&str]) -> bool {
 }
 
 /// The startup repairs of backend/app/main.py, in its order. Returns the purged narration ids.
-/// The transcripts repair is not ported (Speech to Text is outside 1.0).
 pub fn startup_repairs(lib: &Library) -> Result<Vec<String>, String> {
     for mut g in lib.list_generations()? {
         if status_is(&g, &["queued", "running"]) {
@@ -281,5 +280,6 @@ pub fn startup_repairs(lib: &Library) -> Result<Vec<String>, String> {
             lib.put_profile(&mut p)?;
         }
     }
+    crate::transcripts::repair(&lib.transcripts_dir())?;
     Ok(gone)
 }

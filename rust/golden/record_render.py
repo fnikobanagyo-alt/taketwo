@@ -229,7 +229,8 @@ class Harness:
             flag[0] = True
         last = {}
 
-        def synth(engine, text_, ref_wav, ref_text, language, params, seed, expected_seconds):
+        def synth(engine, text_, ref_wav, ref_text, language, params, seed, expected_seconds, direction=None):
+            assert direction is None, direction  # qwen3 follows no direction
             calls.append({"synthesize": {"engine": engine, "text": text_, "ref_file": Path(ref_wav).name, "ref_text": ref_text,
                                          "language": language, "params": copy.deepcopy(params), "seed": seed,
                                          "expected_seconds": expected_seconds}})

@@ -102,6 +102,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -115,6 +116,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -238,6 +240,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -251,6 +254,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -379,6 +383,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -392,6 +397,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -548,6 +554,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -561,6 +568,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -696,6 +704,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -709,6 +718,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -849,6 +859,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -862,6 +873,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -1006,7 +1018,8 @@
       "wer",
       "sim",
       "max_gap",
-      "dur"
+      "dur",
+      "advisory"
      ],
      "dtypes": {
       "audio": "float32",
@@ -1015,7 +1028,8 @@
       "wer": "float",
       "sim": "float",
       "max_gap": "float",
-      "dur": "float"
+      "dur": "float",
+      "advisory": "list"
      },
      "similarity_called": false,
      "similarity_len": null,
@@ -1068,7 +1082,8 @@
       "wer",
       "sim",
       "max_gap",
-      "dur"
+      "dur",
+      "advisory"
      ],
      "dtypes": {
       "audio": "float32",
@@ -1077,7 +1092,8 @@
       "wer": "float",
       "sim": "float",
       "max_gap": "float",
-      "dur": "float"
+      "dur": "float",
+      "advisory": "list"
      },
      "similarity_called": false,
      "similarity_len": null,
@@ -1135,7 +1151,8 @@
       "wer",
       "sim",
       "max_gap",
-      "dur"
+      "dur",
+      "advisory"
      ],
      "dtypes": {
       "audio": "float32",
@@ -1144,7 +1161,8 @@
       "wer": "float",
       "sim": "float",
       "max_gap": "float",
-      "dur": "float"
+      "dur": "float",
+      "advisory": "list"
      },
      "similarity_called": false,
      "similarity_len": null,
@@ -1224,6 +1242,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1237,6 +1256,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -1336,6 +1356,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1349,6 +1370,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -1453,6 +1475,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1466,6 +1489,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -1600,6 +1624,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1613,6 +1638,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -1726,6 +1752,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1739,6 +1766,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -1857,6 +1885,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -1870,6 +1899,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2022,6 +2052,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2035,6 +2066,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2177,6 +2209,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2190,6 +2223,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2337,6 +2371,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2350,6 +2385,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2520,6 +2556,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2533,6 +2570,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2676,6 +2714,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2689,6 +2728,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -2837,6 +2877,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -2850,6 +2891,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3008,6 +3050,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3021,6 +3064,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3140,6 +3184,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3153,6 +3198,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3277,6 +3323,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3290,6 +3337,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3435,6 +3483,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3448,6 +3497,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3561,6 +3611,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3574,6 +3625,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3692,6 +3744,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3705,6 +3758,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -3862,6 +3916,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -3875,6 +3930,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4017,6 +4073,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4030,6 +4087,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4177,6 +4235,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4190,6 +4249,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4357,6 +4417,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4370,6 +4431,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4510,6 +4572,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4523,6 +4586,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4668,6 +4732,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4681,6 +4746,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -4848,6 +4914,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -4861,6 +4928,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5001,6 +5069,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5014,6 +5083,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5159,6 +5229,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5172,6 +5243,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5339,6 +5411,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5352,6 +5425,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5492,6 +5566,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5505,6 +5580,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5650,6 +5726,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5663,6 +5740,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5830,6 +5908,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5843,6 +5922,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -5983,6 +6063,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -5996,6 +6077,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6141,6 +6223,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6154,6 +6237,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6321,6 +6405,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6334,6 +6419,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6474,6 +6560,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6487,6 +6574,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6632,6 +6720,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6645,6 +6734,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6812,6 +6902,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6825,6 +6916,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -6965,6 +7057,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -6978,6 +7071,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7123,6 +7217,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7136,6 +7231,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7303,6 +7399,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7316,6 +7413,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7456,6 +7554,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7469,6 +7568,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7614,6 +7714,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7627,6 +7728,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7794,6 +7896,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7807,6 +7910,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -7947,6 +8051,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -7960,6 +8065,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8105,6 +8211,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8118,6 +8225,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8285,6 +8393,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8298,6 +8407,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8438,6 +8548,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8451,6 +8562,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8596,6 +8708,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8609,6 +8722,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8776,6 +8890,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8789,6 +8904,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -8929,6 +9045,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -8942,6 +9059,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9087,6 +9205,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9100,6 +9219,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9264,6 +9384,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9277,6 +9398,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9403,6 +9525,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9416,6 +9539,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9547,6 +9671,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9560,6 +9685,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9713,6 +9839,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9726,6 +9853,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9852,6 +9980,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -9865,6 +9994,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -9996,6 +10126,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10009,6 +10140,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10162,6 +10294,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10175,6 +10308,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10306,6 +10440,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10319,6 +10454,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10455,6 +10591,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10468,6 +10605,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10625,6 +10763,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10638,6 +10777,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10768,6 +10908,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10781,6 +10922,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -10916,6 +11058,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -10929,6 +11072,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11074,6 +11218,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11087,6 +11232,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11188,6 +11334,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11201,6 +11348,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11307,6 +11455,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11320,6 +11469,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11460,6 +11610,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11473,6 +11624,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11598,6 +11750,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11611,6 +11764,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11741,6 +11895,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11754,6 +11909,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -11912,6 +12068,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -11925,6 +12082,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12062,6 +12220,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12075,6 +12234,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12217,6 +12377,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12230,6 +12391,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12392,6 +12554,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12405,6 +12568,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12540,6 +12704,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12553,6 +12718,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12693,6 +12859,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12706,6 +12873,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -12868,6 +13036,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -12881,6 +13050,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13016,6 +13186,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13029,6 +13200,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13169,6 +13341,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13182,6 +13355,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13346,6 +13520,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13359,6 +13534,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13496,6 +13672,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13509,6 +13686,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13651,6 +13829,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13664,6 +13843,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13817,6 +13997,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13830,6 +14011,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -13944,6 +14126,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -13957,6 +14140,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14076,6 +14260,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14089,6 +14274,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14229,6 +14415,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14242,6 +14429,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14355,6 +14543,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14368,6 +14557,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14486,6 +14676,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14499,6 +14690,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14639,6 +14831,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14652,6 +14845,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14765,6 +14959,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14778,6 +14973,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -14896,6 +15092,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -14909,6 +15106,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15067,6 +15265,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15080,6 +15279,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15229,6 +15429,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15242,6 +15443,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15396,6 +15598,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15409,6 +15612,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15585,6 +15789,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15598,6 +15803,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15747,6 +15953,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15760,6 +15967,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -15914,6 +16122,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -15927,6 +16136,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -16101,6 +16311,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16114,6 +16325,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -16261,6 +16473,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16274,6 +16487,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -16426,6 +16640,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16439,6 +16654,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -16577,6 +16793,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16590,6 +16807,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -16698,6 +16916,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16711,6 +16930,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -16810,6 +17030,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16823,6 +17044,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -16927,6 +17149,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -16940,6 +17163,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": false,
@@ -17078,6 +17302,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -17091,6 +17316,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -17219,6 +17445,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -17232,6 +17459,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -17365,6 +17593,7 @@
       "max_gap",
       "dur",
       "gaps",
+      "advisory",
       "heard",
       "raw_audio",
       "words",
@@ -17378,6 +17607,7 @@
       "sim": "float",
       "max_gap": "float",
       "dur": "float",
+      "advisory": "list",
       "raw_audio": "float32"
      },
      "similarity_called": true,
@@ -17456,6 +17686,206 @@
      }
     }
    ]
+  }
+ ],
+ "respelled": [
+  {
+   "name": "written_heard",
+   "signal": {
+    "dir": "checks",
+    "file": "in_clean_16k.f32",
+    "len": 28800
+   },
+   "sr": 16000,
+   "text": "We wokt home slowly.",
+   "pronunciations": [
+    {
+     "from": "walked",
+     "to": "wokt"
+    }
+   ],
+   "transcript": {
+    "text": "We walked home slowly.",
+    "segments": [
+     {
+      "start": 0.12,
+      "end": 1.48,
+      "text": "We walked home slowly.",
+      "avg_logprob": -0.2,
+      "no_speech_prob": 0.01,
+      "words": [
+       {
+        "word": " We",
+        "start": 0.12,
+        "end": 0.28,
+        "p": 0.9
+       },
+       {
+        "word": " walked",
+        "start": 0.37,
+        "end": 0.65,
+        "p": 0.9
+       },
+       {
+        "word": " home",
+        "start": 0.75,
+        "end": 1.01,
+        "p": 0.9
+       },
+       {
+        "word": " slowly.",
+        "start": 1.1,
+        "end": 1.48,
+        "p": 0.9
+       }
+      ]
+     }
+    ],
+    "language": "en"
+   },
+   "limits": {
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9
+   },
+   "self_sim": 0.8,
+   "wps": 2.6,
+   "noise_max": 0.09,
+   "similarity": 0.8,
+   "issues": [],
+   "wer": 0.0,
+   "score": 0.0
+  },
+  {
+   "name": "respelling_heard",
+   "signal": {
+    "dir": "checks",
+    "file": "in_clean_16k.f32",
+    "len": 28800
+   },
+   "sr": 16000,
+   "text": "We wokt home slowly.",
+   "pronunciations": [
+    {
+     "from": "walked",
+     "to": "wokt"
+    }
+   ],
+   "transcript": {
+    "text": "We wokt home slowly.",
+    "segments": [
+     {
+      "start": 0.12,
+      "end": 1.48,
+      "text": "We wokt home slowly.",
+      "avg_logprob": -0.2,
+      "no_speech_prob": 0.01,
+      "words": [
+       {
+        "word": " We",
+        "start": 0.12,
+        "end": 0.28,
+        "p": 0.9
+       },
+       {
+        "word": " wokt",
+        "start": 0.37,
+        "end": 0.65,
+        "p": 0.9
+       },
+       {
+        "word": " home",
+        "start": 0.75,
+        "end": 1.01,
+        "p": 0.9
+       },
+       {
+        "word": " slowly.",
+        "start": 1.1,
+        "end": 1.48,
+        "p": 0.9
+       }
+      ]
+     }
+    ],
+    "language": "en"
+   },
+   "limits": {
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9
+   },
+   "self_sim": 0.8,
+   "wps": 2.6,
+   "noise_max": 0.09,
+   "similarity": 0.8,
+   "issues": [],
+   "wer": 0.0,
+   "score": 0.0
+  },
+  {
+   "name": "no_rule",
+   "signal": {
+    "dir": "checks",
+    "file": "in_clean_16k.f32",
+    "len": 28800
+   },
+   "sr": 16000,
+   "text": "We wokt home slowly.",
+   "pronunciations": [],
+   "transcript": {
+    "text": "We walked home slowly.",
+    "segments": [
+     {
+      "start": 0.12,
+      "end": 1.48,
+      "text": "We walked home slowly.",
+      "avg_logprob": -0.2,
+      "no_speech_prob": 0.01,
+      "words": [
+       {
+        "word": " We",
+        "start": 0.12,
+        "end": 0.28,
+        "p": 0.9
+       },
+       {
+        "word": " walked",
+        "start": 0.37,
+        "end": 0.65,
+        "p": 0.9
+       },
+       {
+        "word": " home",
+        "start": 0.75,
+        "end": 1.01,
+        "p": 0.9
+       },
+       {
+        "word": " slowly.",
+        "start": 1.1,
+        "end": 1.48,
+        "p": 0.9
+       }
+      ]
+     }
+    ],
+    "language": "en"
+   },
+   "limits": {
+    "max_wer": 0.12,
+    "min_speaker_similarity": 0.85,
+    "max_internal_silence": 0.9
+   },
+   "self_sim": 0.8,
+   "wps": 2.6,
+   "noise_max": 0.09,
+   "similarity": 0.8,
+   "issues": [
+    "mispronounced"
+   ],
+   "wer": 0.25,
+   "score": 1.0
   }
  ],
  "internal_sentence_cut": [

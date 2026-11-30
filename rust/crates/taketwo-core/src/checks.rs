@@ -147,6 +147,24 @@ pub fn evaluate(
     s: &Limits,
     noise_max: f64,
     transcript: &Transcript,
+    similarity: impl FnMut(&[f32], u32) -> f64,
+) -> Evaluation {
+    evaluate_respelled(a, sr, text, text, self_sim, wps, s, noise_max, transcript, similarity)
+}
+
+/// `evaluate` with the pronunciation list: `as_written` is `unrespell(text, s["pronunciations"])`. A respelled word
+/// ("keen-wah") is heard as the real word ("quinoa"), so the words are scored against whichever spelling fits better.
+#[allow(clippy::too_many_arguments)]
+pub fn evaluate_respelled(
+    a: &[f32],
+    sr: u32,
+    text: &str,
+    as_written: &str,
+    self_sim: f64,
+    wps: f64,
+    s: &Limits,
+    noise_max: f64,
+    transcript: &Transcript,
     mut similarity: impl FnMut(&[f32], u32) -> f64,
 ) -> Evaluation {
     let srf = sr as f64;
@@ -202,8 +220,14 @@ pub fn evaluate(
         padded.resize(t.len() + int(0.12 * srf) as usize, 0.0);
         out = padded;
     }
-    let w = text::wer(text, &transcript.text);
-    let coverage = text::word_coverage(text, &transcript.text);
+    let (mut w, mut checked) = (text::wer(text, &transcript.text), text);
+    if as_written != text {
+        let w2 = text::wer(as_written, &transcript.text);
+        if w2 < w {
+            (w, checked) = (w2, as_written);
+        }
+    }
+    let coverage = text::word_coverage(checked, &transcript.text);
     if coverage.last() == Some(&false) {
         issues.push("end_word_missing"); // WER alone accepts a dropped last word
     }
