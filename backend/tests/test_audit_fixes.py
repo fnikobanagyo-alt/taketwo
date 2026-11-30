@@ -868,6 +868,26 @@ class NeedsAListenTests(unittest.TestCase):
         self.assertEqual(dict(re.findall(r'(\w+): "([^"]+)"', block)), pipeline.ISSUE_LABEL)
 
 
+class ClipStartTests(unittest.TestCase):
+    """Whisper can place a sentence's first word inside the pause before it (seen on a Filipino sample:
+    "starts" at 18.80 s, silence until 19.10 s). The clip must still start in that pause."""
+    SPEECH, QUIET = -20.0, -52.0
+
+    def _db10(self):
+        # speech 0-2 s, a 1 s pause, speech 3-8 s, then quiet
+        return np.concatenate([np.full(200, self.SPEECH), np.full(100, self.QUIET), np.full(500, self.SPEECH), np.full(300, self.QUIET)])
+
+    def test_an_early_whisper_start_still_finds_the_pause(self):
+        snapped = reference.snap_window(self._db10(), 2.70, 8.0, None, 11.0)
+        self.assertIsNotNone(snapped, "the pause before the sentence is a clean start")
+        self.assertGreaterEqual(snapped[0], 2.85)
+        self.assertLessEqual(snapped[0], 3.0, "the clip starts before the first sound")
+
+    def test_a_pause_far_inside_the_sentence_is_not_a_start(self):
+        # Whisper says 1.5 s; the only pause ends at 3.0 s, so cutting there would drop words
+        self.assertIsNone(reference.snap_window(self._db10(), 1.5, 8.0, None, 11.0))
+
+
 class ClipEndTests(unittest.TestCase):
     """A reference clip must not end in a stop consonant's closure, before the word's last sound."""
     SPEECH, QUIET = -20.0, -52.0

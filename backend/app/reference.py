@@ -124,7 +124,9 @@ def snap_window(db10: np.ndarray, start_t: float, end_t: float, next_start: floa
         start = 0.0
     else:
         for a, b in reversed(vs):
-            if b * fs <= start_t + 0.10 and b * fs >= start_t - 0.6:
+            # Whisper may put the first word inside the pause (seen on Filipino): a pause still running
+            # at its start counts if speech resumes within 0.5 s
+            if a * fs <= start_t + 0.10 and start_t - 0.6 <= b * fs <= start_t + 0.5:
                 start = b * fs - min(0.12, 0.5 * (b - a) * fs)
                 break
     if start is None or end - start < 3.0 or end > total:
