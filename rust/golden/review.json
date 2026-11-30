@@ -9197,7 +9197,7 @@
    "archived": {
     "text": "Take me.",
     "file": "chunk_001.wav",
-    "raw_file": "chunk_001.raw.wav",
+    "raw_file": null,
     "context_file": "chunk_001.ctx.wav",
     "wer": 0.0,
     "sim": 0.91,
@@ -9265,7 +9265,6 @@
     "takes/": null,
     "takes/001-2/": null,
     "takes/001-2/chunk_001.ctx.wav": "c1",
-    "takes/001-2/chunk_001.raw.wav": "r1",
     "takes/001-2/chunk_001.wav": "a1"
    },
    "take_audio_ci": 1,
@@ -9325,7 +9324,7 @@
    "archived": {
     "text": "Take me.",
     "file": "chunk_001.wav",
-    "raw_file": "chunk_001.raw.wav",
+    "raw_file": null,
     "context_file": "chunk_001.ctx.wav",
     "wer": 0.0,
     "sim": 0.91,
@@ -9391,7 +9390,6 @@
     "chunk_001.wav": "a1",
     "takes/": null,
     "takes/001-2/": null,
-    "takes/001-2/chunk_001.raw.wav": "r1",
     "takes/001-2/chunk_001.wav": "a1"
    },
    "take_audio_ci": 1,
@@ -9845,7 +9843,7 @@
    "archived": {
     "text": "Take me.",
     "file": "chunk_001.wav",
-    "raw_file": "chunk_001.raw.wav",
+    "raw_file": null,
     "context_file": "chunk_001.ctx.wav",
     "wer": 0.0,
     "sim": 0.91,
@@ -9932,7 +9930,6 @@
     "takes/001-5/chunk_001.wav": "old 5",
     "takes/001-6/": null,
     "takes/001-6/chunk_001.ctx.wav": "c1",
-    "takes/001-6/chunk_001.raw.wav": "r1",
     "takes/001-6/chunk_001.wav": "a1"
    },
    "take_audio_ci": 1,
@@ -10005,7 +10002,7 @@
    "archived": {
     "text": "Take me.",
     "file": "chunk_001.wav",
-    "raw_file": "chunk_001.raw.wav",
+    "raw_file": null,
     "context_file": "chunk_001.ctx.wav",
     "wer": 0.0,
     "sim": 0.91,
@@ -10086,7 +10083,6 @@
     "takes/001-2/chunk_001.wav": "old 2",
     "takes/001-3/": null,
     "takes/001-3/chunk_001.ctx.wav": "c1",
-    "takes/001-3/chunk_001.raw.wav": "r1",
     "takes/001-3/chunk_001.wav": "a1"
    },
    "take_audio_ci": 1,
@@ -10166,7 +10162,7 @@
    "archived": {
     "text": "Take me.",
     "file": "chunk_000.wav",
-    "raw_file": "chunk_001.raw.wav",
+    "raw_file": null,
     "context_file": "chunk_001.ctx.wav",
     "wer": 0.0,
     "sim": 0.91,

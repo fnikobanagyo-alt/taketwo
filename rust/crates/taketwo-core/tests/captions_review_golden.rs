@@ -303,7 +303,7 @@ fn review_takes_temp_folder() {
     let d = review::take_dir(g, "g1", 2, "4");
     assert!(d.ends_with("g1/takes/002-4"));
     assert_eq!(std::fs::read_to_string(d.join("chunk_002.wav")).unwrap(), "now");
-    assert_eq!(std::fs::read_to_string(d.join("chunk_002.raw.wav")).unwrap(), "raw");
+    assert!(!d.join("chunk_002.raw.wav").exists(), "raw takes are never archived");
     assert!(!d.join("chunk_002.ctx.wav").exists(), "a context file that does not exist is not made");
     let mut missing = ch.clone();
     missing.insert("file".into(), "nope.wav".into());

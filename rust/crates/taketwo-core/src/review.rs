@@ -264,7 +264,7 @@ pub fn archive_take(generations: &Path, gid: &str, ch: &Doc, clock: &dyn Fn() ->
     let k = py::int(ch.get("take").unwrap_or(&1.into()))?;
     let d = take_dir(generations, gid, index(key(ch, "i")?)?, &k.to_string());
     std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
-    for name in ["file", "raw_file", "context_file"] {
+    for name in ["file", "context_file"] { // raw takes are checked then dropped, so never archived
         if let Some(f) = file_name(ch, name)?
             && gdir.join(f).exists()
         {
@@ -272,6 +272,7 @@ pub fn archive_take(generations: &Path, gid: &str, ch: &Doc, clock: &dyn Fn() ->
         }
     }
     let mut take: Doc = TAKE_FIELDS.iter().map(|f| (f.to_string(), ch.get(*f).cloned().unwrap_or(Value::Null))).collect();
+    take.insert("raw_file".into(), Value::Null);
     take.insert("take".into(), k.into());
     take.insert("archived".into(), clock().into());
     Ok(Some(take))

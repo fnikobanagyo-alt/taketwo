@@ -86,6 +86,28 @@ fn remove_if_there(p: &Path) -> Result<(), RenderError> {
     }
 }
 
+/// Raw part takes exist only for the final check; delete them after it. `TAKETWO_SAVE_RAW_CHUNKS=1` keeps them.
+fn drop_raw_chunk(gdir: &Path, ch: &mut Doc) -> Result<(), RenderError> {
+    if std::env::var("TAKETWO_SAVE_RAW_CHUNKS").is_ok_and(|v| v == "1") {
+        return Ok(());
+    }
+    if let Some(f) = ch.get("raw_file").filter(|f| py::truthy(f)).map(py::display) {
+        remove_if_there(&gdir.join(f))?;
+        ch.insert("raw_file".into(), Value::Null);
+    }
+    Ok(())
+}
+
+fn drop_raw_takes(lib: &Library, doc: &mut Doc) -> Result<(), RenderError> {
+    let gdir = lib.generations_dir().join(py::display(doc.get("id").ok_or_else(|| other("KeyError: 'id'"))?));
+    for ch in chunks_mut(doc)? {
+        if let Some(ch) = ch.as_object_mut() {
+            drop_raw_chunk(&gdir, ch)?;
+        }
+    }
+    Ok(())
+}
+
 fn replace(from: &Path, to: &Path) -> Result<(), RenderError> {
     std::fs::rename(from, to).map_err(|e| other(format!("{} -> {}: {e}", from.display(), to.display())))
 }
@@ -561,6 +583,7 @@ fn run_body(cx: &mut Ctx, m: &mut Models, doc: &mut Doc, profile: &mut Doc, s: &
     let checked = doc.get("timeline").and_then(Value::as_array).ok_or_else(|| other("KeyError: 'timeline'"))?.len();
     doc.insert("final_scan".into(), json!({"checked": checked, "attempted": bad, "fixed": fixed, "remaining": remaining}));
     doc.insert("status".into(), "done".into());
+    drop_raw_takes(lib, doc)?;
     let retries: usize = chunks_mut(doc)?.iter().map(|c| c.get("attempts").and_then(Value::as_array).map_or(0, |a| a.len().saturating_sub(1))).sum();
     doc.insert("retries".into(), retries.into());
     review::summarize(doc)?;
@@ -711,6 +734,7 @@ pub fn select_take(cx: &mut Ctx, gid: &str, ci: i64, k: i64) -> Result<(), Rende
     for f in TAKE_FIELDS {
         ch.insert(f.into(), t.get(f).cloned().unwrap_or(Value::Null));
     }
+    drop_raw_chunk(&gdir, ch)?; // an old take archived before this rule may still carry a raw file
     ch.insert("take".into(), k.into());
     ch.insert("accepted".into(), Value::Null); // a person decides again for the take they now keep
     let rev = int_or_0(ch, "audio_revision")? + 1;
