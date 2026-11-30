@@ -5,6 +5,7 @@ import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import ReviewRoom from "./ReviewRoom";
 import { InlineEdit, Progress, useOutside, useToast } from "./ui";
+import { TIERS } from "../tiers";
 
 export default function GenerationView({ id, bare = false }: { id: string; bare?: boolean }) {
   const [g, setG] = useState<Generation | null>(null);
@@ -77,7 +78,7 @@ export default function GenerationView({ id, bare = false }: { id: string; bare?
           <div className="min-w-0 flex-1">
             <InlineEdit value={g.title || "Untitled narration"} inputClass="text-[17px] font-semibold" onSave={async (t) => { await api.patchGeneration(g.id, { title: t }); refresh(); }} />
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3">
-              <span>{g.profile_name}</span>·<span>{g.engine}</span>
+              <span>{g.profile_name}</span>·<span>{TIERS[g.engine]?.name ?? g.engine}</span>
               {g.status === "done" && <>·<span>{fmtTime(g.duration)}</span>{g.speed && g.speed !== 1 ? <>·<span>{g.speed}×</span></> : null}</>}
               {g.outcome === "needs_listen" && <>·<span className="font-medium text-warn-ink">Needs review</span></>}
               {g.outcome === "clean" && <>·<span className="text-ok-ink">Done</span></>}

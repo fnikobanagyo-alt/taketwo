@@ -5,6 +5,8 @@ import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useOutside, useToast } from "../components/ui";
 import GenerationView from "../components/GenerationView";
+import { ModelPicker } from "../components/ModelPicker";
+import { modelBadge, modelName } from "../tiers";
 import Strip from "../components/Strip";
 import VoicePreview from "../components/VoicePreview";
 import { go } from "../App";
@@ -72,6 +74,8 @@ export default function SpeechPage({ id }: { id?: string }) {
   const [direction, setDirection] = useState("");
   const [showTone, setShowTone] = useState(false);
   const [showModel, setShowModel] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const modelBtn = useRef<HTMLButtonElement>(null);
   const [already, setAlready] = useState<Found | null>(null);
   const [alreadyPart, setAlreadyPart] = useState<number | null>(null);
   const [gen, setGen] = useState<Generation | null>(null);
@@ -138,6 +142,7 @@ export default function SpeechPage({ id }: { id?: string }) {
     try { localStorage.setItem(`vf-vs-${profileId}`, JSON.stringify(n)); } catch { /* ignore */ }
   };
 
+  const reloadEngines = useCallback(() => api.engines().then((e) => setEngines(e.filter((x) => x.kind !== "design"))), []);
   const engine = engines.find((e) => e.id === engineId);
   const profile = profiles?.find((p) => p.id === profileId);
   const voiceLang = profile?.language || "en";
@@ -219,7 +224,6 @@ export default function SpeechPage({ id }: { id?: string }) {
     hint: [langName(p.language), accentOf(p), splitName(p.name, p.description).desc || `${fmtTime(p.usable_speech_seconds ?? 0)} of clean speech`].filter(Boolean).join(" · "),
     icon: <VoiceOrb seed={p.id} size={26} />, trailing: <VoicePreview profile={p} size={28} />,
   }));
-  const engineOptions = engines.map((e) => ({ value: e.id, label: <span>{e.name}{e.recommended && <span className="ml-1.5 text-ember-ink">★</span>}{e.follows_direction && <span className="text-fg-3"> · follows direction</span>}{!speaks(e) && <span className="text-fg-3"> · doesn't speak {langWord}</span>}</span>, hint: e.downloaded ? e.license : `${e.size_gb} GB download on first use` }));
 
   const langOptions = Object.entries({ ...catalog, [language]: catalog[language] ?? langWord }).map(([value, label]) => ({ value, label: value === voiceLang ? `${label} · voice's language` : label }));
   const delivery = (profile?.variants?.find((v) => v.index === profile.active_variant) ?? profile?.variants?.[0])?.delivery ?? "balanced";
@@ -389,11 +393,17 @@ export default function SpeechPage({ id }: { id?: string }) {
               </div>
             </Disclosure>
             <Disclosure id="model" title="Model" open={showModel} onToggle={() => setShowModel((x) => !x)}
-              summary={engine ? `${engine.name}${engine.recommended ? " · recommended" : ""}` : "Choose a model"}>
+              summary={engine ? modelName(engine) : "Choose a model"}>
               <div className="space-y-[18px]">
                 <div>
                   <label className="label" id="model-label">Model</label>
-                  <Select value={engineId} options={engineOptions} onChange={setEngineId} label="Model" />
+                  <button ref={modelBtn} type="button" aria-haspopup="dialog" aria-labelledby="model-label model-trigger" id="model-trigger" className="field flex items-center gap-2.5 text-left" onClick={() => setPicker(true)}>
+                    <span className="min-w-0 flex-1 truncate">{engine ? modelName(engine) : "Choose a model"}</span>
+                    {engine && modelBadge(engine) && <span className="chip bg-surface-2 text-fg-2">{modelBadge(engine)}</span>}
+                    <ChevronDown size={15} aria-hidden="true" className="shrink-0 text-fg-3" />
+                  </button>
+                  <ModelPicker open={picker} onClose={() => setPicker(false)} engines={engines} value={engineId} lang={language} onChange={reloadEngines}
+                    onPick={(id) => { setEngineId(id); api.saveSettings({ default_engine: id }).catch((e) => toast(`Couldn't save it as the default: ${(e as Error).message}`, "error")); }} />
                   {engine && <p className="mt-2 text-[12.5px] leading-relaxed text-fg-2">{engine.description}</p>}
                 </div>
                 {engine && engine.params.length > 0 && (

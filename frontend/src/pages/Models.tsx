@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpCircle, Check, Download, ExternalLink, Loader2, Plus, Search, Star, Trash2 } from "lucide-react";
 import { api, type Discovered, type Engine } from "../api";
 import { PageHeader, Progress, Segmented, useToast } from "../components/ui";
+import { useDownload } from "../components/useDownload";
+import { TIERS } from "../tiers";
 
 export default function ModelsPage() {
   const toast = useToast();
@@ -87,23 +89,13 @@ export default function ModelsPage() {
 }
 
 function EngineCard({ e, onChange }: { e: Engine; onChange: () => void }) {
-  const [prog, setProg] = useState<{ status: string; progress: number; error?: string } | null>(e.download?.status === "running" ? { status: "running", progress: 0 } : null);
-  useEffect(() => {
-    if (prog?.status !== "running") return;
-    const t = setInterval(async () => {
-      const p = await api.downloadProgress(e.id);
-      setProg(p);
-      if (p.status !== "running") onChange();
-    }, 1000);
-    return () => clearInterval(t);
-  }, [prog?.status, e.id, onChange]);
-
+  const { prog, start } = useDownload(e, onChange);
   return (
     <div className="card flex flex-col p-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-[14px] font-medium">
-            {e.name}
+            {TIERS[e.id] ? <>{TIERS[e.id].name} <span className="font-normal text-fg-3">{e.name.replace(/ \(.*/, "")}</span></> : e.name}
             {e.recommended && <span className="chip bg-accent-soft text-ember-ink"><Star size={10} fill="currentColor" /> Recommended</span>}
             {e.kind === "design" && <span className="chip bg-surface-2 text-fg-2">Voice Design</span>}
             {e.loaded && <span className="chip bg-ok/12 text-ok-ink">In memory</span>}
@@ -120,7 +112,7 @@ function EngineCard({ e, onChange }: { e: Engine; onChange: () => void }) {
         ) : prog?.status === "running" ? (
           <div className="flex w-40 items-center gap-2"><Progress value={prog.progress} className="flex-1" /><span className="font-mono text-[12px] text-fg-3">{Math.round(prog.progress * 100)}%</span></div>
         ) : (
-          <button className="btn btn-secondary btn-sm" onClick={async () => { await api.downloadEngine(e.id); setProg({ status: "running", progress: 0 }); }}><Download size={13} /> Download</button>
+          <button className="btn btn-secondary btn-sm" onClick={start}><Download size={13} /> Download</button>
         )}
       </div>
       {prog?.status === "error" && <div className="mt-2 text-[12px] text-danger-ink">{prog.error}</div>}
