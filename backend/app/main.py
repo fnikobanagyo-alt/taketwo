@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import catalog, db, engines, pipeline, reference, tools, updates, worker
+from . import catalog, db, engines, languages, pipeline, reference, tools, updates, worker
 from .textproc import clean_text
 from .tools import attachment_header
 from .config import APP_VERSION, IDLE_UNLOAD_SECONDS, PIPELINE_VERSION, DESIGNS_DIR, FRONTEND_DIST, GENERATIONS_DIR, MAX_REFERENCE_SECONDS, PROFILES_DIR, TRANSCRIPTS_DIR
@@ -261,6 +261,11 @@ def put_settings(patch: dict):
 # ------------------------------------------------------------------ engines
 
 _downloads: dict[str, dict] = {}
+
+
+@app.get("/api/languages")
+def list_languages():
+    return languages.catalog()
 
 
 @app.get("/api/engines")
@@ -767,6 +772,8 @@ def create_generation(req: GenRequest, request: Request = None):
     s = db.get_settings()
     engine = req.engine or p.get("default_engine") or s["default_engine"]
     _spec_or_404(engine)
+    if req.language and req.language not in languages.LANGUAGES:
+        raise HTTPException(400, f"Unknown language '{req.language}'.")
     words = len(req.text.split())
     if words > MAX_SCRIPT_WORDS:
         raise HTTPException(400, f"Script is {words:,} words. The limit is {MAX_SCRIPT_WORDS:,} per narration; split it into parts.")

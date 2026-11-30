@@ -7,6 +7,10 @@ What changed in each version of TakeTwo. The first line under a version is what 
 The first TakeTwo release: review every doubtful part by ear, compare takes, and get told about new versions.
 
 ### Added
+- **More narration languages, including Filipino.** A Language control on Text to Speech (it follows the voice
+  until you change it), 30 languages in one list for cloning, the voice page and the Voices filter, and each
+  model lists the languages it really speaks. When the chosen model doesn't speak the language, TakeTwo says so
+  and offers one that does. Takes are checked in the narration's language. Not yet heard in any new language.
 - **Voice language and accent.** Cloning can tell the language from the recording, a voice's language can be
   changed by re-analyzing it, and an optional accent label helps sort, filter and search your voices.
 - **Review room.** One waveform of the finished narration with the parts that need review shaded, above one

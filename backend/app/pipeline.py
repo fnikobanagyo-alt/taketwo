@@ -686,6 +686,7 @@ def create_generation(profile: dict, text: str, engine: str, language: str, para
     (GENERATIONS_DIR / gid).mkdir(parents=True, exist_ok=True)
     gen = {
         "id": gid, "profile_id": profile["id"], "profile_name": profile["name"], "engine": engine, "language": language,
+        "language_supported": language in engines.get_spec(engine).languages,  # false = the engine may not speak it ("experimental")
         "params": params, "speed": max(0.7, min(1.3, float(speed or 1.0))), "favorite": False,
         "voice_settings": {**delivery.DEFAULT_VOICE_SETTINGS, **{k: v for k, v in (voice_settings or {}).items() if k in delivery.DEFAULT_VOICE_SETTINGS}},
         "title": (title or "").strip()[:120] or " ".join(cleaned.split()[:8]) + ("…" if len(cleaned.split()) > 8 else ""),
