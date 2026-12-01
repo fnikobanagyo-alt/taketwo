@@ -1,7 +1,7 @@
 # TakeTwo
 
 
-A private voice-cloning studio that runs entirely on your Mac. It focuses on one thing: long narration
+A private voice-cloning studio that runs locally on your Mac or Windows PC. It focuses on one thing: long narration
 that sounds like the cloned voice, with every part checked for dropouts, cut-off endings and wrong words.
 Inspired by [Voicebox](https://github.com/jamiepine/voicebox).
 
@@ -21,9 +21,11 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new, [CONTRIBUTING.md](CONTRIBUTING.
 > where that is expected.
 
 ## Download the app
-For a Mac with Apple Silicon and macOS 14 or newer. You don't need Homebrew, Python, git or Node.
 
-1. Download **TakeTwo-mac-arm64.zip** from the [Releases page](https://github.com/fnikobanagyo-alt/taketwo/releases), unzip it and move **TakeTwo** to Applications.
+### Mac (Apple Silicon, macOS 14+)
+You don't need Homebrew, Python, git or Node.
+
+1. Download **TakeTwo-mac-arm64.zip** from the [Releases page](https://github.com/fnikobanagyo-alt/taketwo/releases/tag/edge), unzip it and move **TakeTwo** to Applications.
 2. The first time, macOS says "TakeTwo" Not Opened because the app isn't signed with an Apple developer account. Press **Done**, open **System Settings → Privacy & Security**, scroll to the Security section and press **Open Anyway** next to TakeTwo, then confirm. You only do this once.
 3. The first launch sets TakeTwo up and downloads about 1 GB (the splash screen shows progress). Voice models download the first time they're needed (about 2 GB for your first voice, more for your first narration), so keep a connection and about 10 GB free.
 4. **Updates arrive on every merge to main.** When one is ready, the sidebar shows **Restart to update**. TakeTwo downloads it, restarts, and goes back to the previous version by itself if the new one doesn't start.
@@ -31,6 +33,15 @@ For a Mac with Apple Silicon and macOS 14 or newer. You don't need Homebrew, Pyt
 Your library (voices, scripts, narrations) lives in `~/Library/Application Support/TakeTwo Library` and is never touched by updates. Help → Open data folder shows it. The program files are in `~/Library/Application Support/TakeTwo Engine`; delete that folder to reinstall.
 
 The app carries its own `uv` and a GPLv3 build of `ffmpeg` (see [NOTICE](NOTICE)).
+
+### Windows (NVIDIA RTX 30, 40, or 50 series, 8 GB+ VRAM)
+No Python, CUDA Toolkit, git or Node required — just an up-to-date NVIDIA driver and ~10 GB free disk space.
+
+1. Download **TakeTwo-win-x64-cuda.zip** from the [Releases page](https://github.com/fnikobanagyo-alt/taketwo/releases/tag/edge), right-click it and choose **Extract All...**.
+2. Double-click **`get-models.cmd`** once to download the voice models (~6.2 GB; resumes automatically if interrupted). If Windows SmartScreen appears, click **More info → Run anyway**.
+3. Double-click **`TakeTwo.cmd`**. Your browser opens automatically when TakeTwo is ready; keep the console window open while using it.
+
+Windows runs the Rust + CUDA engine with **Steady** (Qwen3-TTS 1.7B, 10 languages) and Speech to Text (Whisper). Studio (VoxCPM2 / Filipino / direction tags) is Mac-only for now. Your library lives in `%LOCALAPPDATA%\TakeTwo\library`. If anything fails, double-click **`TakeTwo-Report.cmd`** and attach `taketwo-report.txt` to a GitHub issue.
 
 ## What you need (installing from source)
 - A Mac with **Apple Silicon** (M1 or newer), **macOS 14+**. Developed on an M4 Pro with 24 GB of memory; the models use about 6 GB.

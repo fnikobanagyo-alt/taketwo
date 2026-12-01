@@ -33,11 +33,25 @@ struct Whisper {
     open: Option<WhisperCpp>,
 }
 
+/// Whether whisper.cpp should use the GPU. `TAKETWO_WHISPER_CPU=1` forces CPU so 8 GB GPUs
+/// have headroom for Qwen3-TTS without running out of VRAM.
+fn whisper_gpu_for(cpu_flag: Option<&str>, has_gpu: bool) -> bool {
+    if !has_gpu {
+        return false;
+    }
+    !matches!(cpu_flag.map(|s| s.trim().to_ascii_lowercase()).as_deref(), Some("1" | "true" | "yes"))
+}
+
+fn whisper_use_gpu() -> bool {
+    let flag = std::env::var("TAKETWO_WHISPER_CPU").ok();
+    whisper_gpu_for(flag.as_deref(), cfg!(any(feature = "metal", feature = "cuda")))
+}
+
 impl Transcriber for Whisper {
     fn transcribe(&mut self, audio: &[f32], language: Option<&str>, words: bool, cancel: &AtomicBool) -> Result<Transcript, String> {
         if self.open.is_none() {
             // as the whisper_parity test opens it: lead decision 13's heads; flash attention is off in the shim
-            self.open = Some(WhisperCpp::open(&self.path, cfg!(any(feature = "metal", feature = "cuda")), Heads::TopTwoLayers)?);
+            self.open = Some(WhisperCpp::open(&self.path, whisper_use_gpu(), Heads::TopTwoLayers)?);
         }
         self.open.as_mut().expect("opened above").transcribe(audio, language, words, cancel)
     }
@@ -307,5 +321,17 @@ mod tests {
         std::fs::create_dir(tmp.path().join(qwen::MODEL_DIR)).unwrap();
         let e = RealRenderer::check_files(&r.files).unwrap_err();
         assert!(e.contains(WHISPER_FILE), "{e}");
+    }
+
+    #[test]
+    fn whisper_cpu_override_disables_gpu_only_when_truthy() {
+        assert!(whisper_gpu_for(None, true));
+        assert!(whisper_gpu_for(Some("0"), true));
+        assert!(whisper_gpu_for(Some("false"), true));
+        assert!(!whisper_gpu_for(Some("1"), true));
+        assert!(!whisper_gpu_for(Some("true"), true));
+        assert!(!whisper_gpu_for(Some("YES"), true));
+        assert!(!whisper_gpu_for(None, false));
+        assert!(!whisper_gpu_for(Some("0"), false));
     }
 }
