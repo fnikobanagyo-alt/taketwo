@@ -1,6 +1,5 @@
 # TakeTwo
 
-_Formerly called VoiceForge._
 
 A private voice-cloning studio that runs entirely on your Mac. It focuses on one thing: long narration
 that sounds like the cloned voice, with every part checked for dropouts, cut-off endings and wrong words.
