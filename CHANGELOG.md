@@ -50,6 +50,7 @@ The first TakeTwo release: review every doubtful part by ear, compare takes, and
   the address file under both names, and the `voiceforge` MCP entry.
 - New logo, wordmark and fonts (Instrument Serif headings, Instrument Sans text).
 - Wording follows the glossary: "Needs review", "Re-speak", "Stopped", "part".
+- Telemetry to Microsoft is now turned off in the voice clean-up library (ONNX Runtime), so it creates no device ID.
 
 ### Accessibility
 - Text contrast meets WCAG AA in light and dark mode; no text under 12 px.

@@ -8,6 +8,8 @@ os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")
 os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "15")
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+# ONNX Runtime (voice clean-up) reports to Microsoft and keeps a device id unless this is set before it loads.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 ROOT = Path(__file__).resolve().parents[2]
 APP_VERSION = "2.0.0"  # bump with each GitHub Release tag (v2.0.0); the update check compares against it
