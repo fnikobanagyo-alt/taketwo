@@ -403,6 +403,8 @@ def _custom_engine_id(repo: str, items: list[dict]) -> str:
 
 @app.post("/api/engines/custom")
 def add_custom(body: CustomEngine):
+    if body.repo.startswith(engines.LOCAL):
+        raise HTTPException(400, "Trained models are added with scripts/install_model.py, not as custom models.")
     s = db.get_settings()
     items = [c for c in s["custom_engines"] if c["repo"] != body.repo]
     eid = _custom_engine_id(body.repo, s["custom_engines"])

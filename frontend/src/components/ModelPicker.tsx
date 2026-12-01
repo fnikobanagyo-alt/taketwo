@@ -3,7 +3,7 @@ import { Check, ChevronDown, Download } from "lucide-react";
 import { langName, type Engine } from "../api";
 import { Modal, Progress } from "./ui";
 import { useDownload } from "./useDownload";
-import { TIER_IDS, TIERS, modelBadge, modelFacts, modelName } from "../tiers";
+import { TIER_IDS, TIERS, isTrained, modelBadge, modelFacts, modelName } from "../tiers";
 
 /** Up to 3 language chips (the narration's language first if spoken, then English), plus the rest. */
 function chips(e: Engine, lang: string) {
@@ -52,8 +52,8 @@ function Card({ e, active, lang, onPick, onChange }: { e: Engine; active: boolea
 }
 
 export function ModelPicker({ open, onClose, engines, value, lang, onPick, onChange }: { open: boolean; onClose: () => void; engines: Engine[]; value: string; lang: string; onPick: (id: string) => void; onChange: () => void }) {
-  const primary = TIER_IDS.map((id) => engines.find((e) => e.id === id)).filter((e): e is Engine => !!e);
-  const others = engines.filter((e) => !TIERS[e.id]);
+  const primary = [...TIER_IDS.map((id) => engines.find((e) => e.id === id)), ...engines.filter(isTrained)].filter((e): e is Engine => !!e);
+  const others = engines.filter((e) => !TIERS[e.id] && !isTrained(e));
   const [all, setAll] = useState(false);
   useEffect(() => { if (open) setAll(others.some((e) => e.id === value)); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const list = useRef<HTMLDivElement>(null);

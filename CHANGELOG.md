@@ -11,6 +11,8 @@ The first TakeTwo release: review every doubtful part by ear, compare takes, and
   direction tags) and Quick (fastest), with language chips, a Download button, and every other model under Show
   all models. A pick is saved as the default for new narrations, including ones started from Claude. The tier
   names are labels only; the audio is unchanged.
+- **Your trained models.** A VoxCPM2 model trained on this computer, added with `scripts/install_model.py`, is
+  listed beside Studio and under Your trained models on the Models page. It follows direction tags like Studio.
 - **Direction tags.** `[whispers]`, `[excited]`, `[pause]` and more in a script, a Direction button on Text to
   Speech, and an optional Direction line for the whole narration. Followed by VoxCPM2 (a whisper is quiet and
   breathy, not unvoiced); other models ignore it and TakeTwo says so. Tags are never spoken or captioned. Not yet

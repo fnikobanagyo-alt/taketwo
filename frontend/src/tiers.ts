@@ -9,8 +9,14 @@ export const TIERS: Record<string, { name: string; tagline: string; badge: strin
 export const TIER_IDS = Object.keys(TIERS);
 const SAMPLE_KHZ: Record<string, number> = { "qwen3-tts-1.7b": 24, "qwen3-tts-0.6b": 24, voxcpm2: 48, "fish-s2-pro": 44.1 };
 
+/** Trained on this computer: the engine's repo is its library folder (engines.LOCAL), not a Hugging Face id. */
+export const isTrained = (e: Pick<Engine, "repo">) => e.repo.startsWith("local:");
+
 /** The tier name for a tier model, else the model's own name. */
 export const modelName = (e: Pick<Engine, "id" | "name">) => TIERS[e.id]?.name ?? e.name;
 export const modelBadge = (e: Engine) => TIERS[e.id]?.badge ?? (e.id === "fish-s2-pro" ? "Non-commercial · experimental" : "");
 /** The real model name, licence and sample rate, for the muted line. */
-export const modelFacts = (e: Engine) => [e.name.replace(/ \(.*/, ""), e.license, SAMPLE_KHZ[e.id] ? `${SAMPLE_KHZ[e.id]} kHz` : ""].filter(Boolean).join(" · ");
+export const modelFacts = (e: Engine) => {
+  const khz = SAMPLE_KHZ[isTrained(e) ? e.family : e.id];  // a trained model keeps its family's rate
+  return [e.name.replace(/ \(.*/, ""), e.license, khz ? `${khz} kHz` : ""].filter(Boolean).join(" · ");
+};

@@ -7,13 +7,16 @@ or add any mlx-audio compatible Hugging Face repo from the Models page at runtim
 from __future__ import annotations
 
 import gc
+import json
 import os
-from dataclasses import asdict, dataclass, field
+import re
+import shutil
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 
-from . import db, studio, worker
+from . import config, db, studio, worker
 from .config import STT_PROCESSOR_REPO, STT_REPO, VOICE_ENCODER_REPO
 from .languages import LANGUAGES, engine_code
 from .textproc import spoken_filipino
@@ -179,7 +182,7 @@ def guess_family(repo: str) -> str:
 
 
 def all_engines() -> list[EngineSpec]:
-    return BUILTIN_ENGINES + _custom + [DESIGN_ENGINE]
+    return BUILTIN_ENGINES + local_engines() + _custom + [DESIGN_ENGINE]
 
 
 def get_spec(engine_id: str) -> EngineSpec:
@@ -189,11 +192,105 @@ def get_spec(engine_id: str) -> EngineSpec:
     raise KeyError(f"Unknown engine {engine_id}")
 
 
+# ------------------------------------------------------------------ models trained on this computer
+
+LOCAL = "local:"  # the repo of a trained model: local:<its folder in MODELS_DIR>. ":" can't occur in a Hugging Face id.
+_skipped: set[str] = set()  # broken folders already logged; the app lists the models often
+
+
+def _check_id(folder_id: str) -> None:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", folder_id):
+        raise ValueError("a model's folder name may only hold letters, digits, - and _")
+
+
+def _check_meta(meta) -> None:
+    if not isinstance(meta, dict):
+        raise ValueError("engine.json must hold an object")
+    for key in ("name", "license"):
+        if not isinstance(meta.get(key), str) or not meta[key].strip():
+            raise ValueError(f'engine.json needs a "{key}"')
+    if meta.get("base") != "voxcpm2":
+        raise ValueError('engine.json "base" must be "voxcpm2"')
+    langs = meta.get("languages")
+    if not isinstance(langs, list) or not langs or not all(isinstance(c, str) and c in LANGUAGES for c in langs):
+        raise ValueError('engine.json "languages" must list known language codes, like ["tl", "en"]')
+
+
+def _check_weights(folder: Path) -> None:
+    cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    if not isinstance(cfg, dict) or cfg.get("model_type") != "voxcpm2":  # what mlx-audio picks the architecture by
+        raise ValueError("config.json is not a VoxCPM2 model's")
+    if not any(folder.glob("*.safetensors")):
+        raise ValueError("no .safetensors weights")
+
+
+def _read_local(folder_id: str) -> dict:
+    """A trained model's engine.json. Raises (ValueError, OSError) saying what is wrong with the folder."""
+    _check_id(folder_id)
+    folder = config.MODELS_DIR / folder_id
+    meta = json.loads((folder / "engine.json").read_text(encoding="utf-8"))
+    _check_meta(meta)
+    _check_weights(folder)
+    return meta
+
+
+def local_engines() -> list[EngineSpec]:
+    """Studio with other weights. Read from disk every time, so a new install is listed without a restart."""
+    base = next(e for e in BUILTIN_ENGINES if e.id == "voxcpm2")
+    out: list[EngineSpec] = []
+    for folder in sorted(config.MODELS_DIR.glob("*")):
+        if folder.name.startswith("."):  # .DS_Store, an unfinished install
+            continue
+        try:
+            meta = _read_local(folder.name)
+            size = sum(f.stat().st_size for f in folder.iterdir() if f.is_file())
+        except Exception as e:  # noqa: BLE001 - one broken folder must not take the model list down
+            note = f"Skipped trained model {folder.name!r}: {e}"
+            if note not in _skipped:
+                _skipped.add(note)
+                print(note, flush=True)
+            continue
+        out.append(replace(
+            base, id=f"local-{folder.name}", name=meta["name"].strip(), repo=LOCAL + folder.name,
+            description="Your trained model, built on Studio (VoxCPM2). Follows direction (whispers, excited...).",
+            license=meta["license"].strip(), languages=meta["languages"], size_gb=round(size / 1e9, 1),
+            recommended=False,
+        ))
+    return out
+
+
+def install_local(source: Path, folder_id: str, name: str, languages: list[str], license: str) -> Path:
+    """Copy a converted MLX folder in as a trained model. Never replaces one that is already there."""
+    meta = {"name": name, "base": "voxcpm2", "languages": languages, "license": license}
+    _check_id(folder_id)
+    _check_meta(meta)
+    _check_weights(source)
+    dest = config.MODELS_DIR / folder_id
+    if dest.exists():
+        raise ValueError(f"{dest} already exists. Pick another id, or move that folder away first.")
+    config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    partial = config.MODELS_DIR / f".{folder_id}.partial"  # hidden, so a half copy is never listed
+    shutil.rmtree(partial, ignore_errors=True)  # an earlier install that didn't finish
+    try:
+        shutil.copytree(source, partial)
+        (partial / "engine.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        partial.rename(dest)
+    finally:
+        shutil.rmtree(partial, ignore_errors=True)
+    return dest
+
+
 # ------------------------------------------------------------------ downloads
 
 
 def local_path(repo: str, patterns: list[str] | None = None) -> Path | None:
-    """Cached snapshot path, resolved without touching the network."""
+    """Cached snapshot path (or a trained model's folder), resolved without touching the network."""
+    if repo.startswith(LOCAL):
+        try:
+            _read_local(repo[len(LOCAL):])
+        except (OSError, ValueError):
+            return None
+        return config.MODELS_DIR / repo[len(LOCAL):]
     from huggingface_hub import snapshot_download
     from mlx_audio.utils import DEFAULT_ALLOW_PATTERNS
 
@@ -245,6 +342,10 @@ def repo_cache_bytes(repo: str) -> int:
 
 
 def download(repo: str, retries: int = 4) -> None:
+    if repo.startswith(LOCAL):  # nothing to fetch: the folder is there or it isn't
+        if local_path(repo) is None:
+            raise RuntimeError("This trained model's folder is missing or incomplete. Install it again.")
+        return
     import time
 
     from huggingface_hub import snapshot_download

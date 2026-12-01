@@ -744,7 +744,10 @@ def run_generation(gen_id: str, cancel, only_chunks: list[int] | None = None) ->
         db.put_profile(profile)
     todo = only_chunks if only_chunks is not None else [c["i"] for c in gen["chunks"] if c["status"] != "ok"]
     gen["status"] = "running"
-    spec = engines.get_spec(gen["engine"])
+    try:
+        spec = engines.get_spec(gen["engine"])
+    except KeyError:
+        raise ValueError("This narration's model is no longer installed. Install it again or pick another model.") from None
     try:
         if not engines.is_downloaded(spec.repo):
             gen["message"] = f"Downloading {spec.name} ({spec.size_gb} GB, first time only)"

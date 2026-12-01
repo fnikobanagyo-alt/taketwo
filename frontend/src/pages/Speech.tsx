@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Drama, FileUp, Loader2, Mic2, Play, RotateCcw, Sparkles, TriangleAlert, Trash2 } from "lucide-react";
-import { accentOf, api, CATEGORIES, categoryOf, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
+import { hasTemperature, accentOf, api, CATEGORIES, categoryOf, ApiError, DEFAULT_VS, fmtDuration, fmtTime, langName, timeAgo, useLanguages, wordCount, type Engine, type Found, type Generation, type Profile, type Settings, type VoiceSettings } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import { Empty, Segmented, Select, Slider, Switch, useOutside, useToast } from "../components/ui";
 import GenerationView from "../components/GenerationView";
 import { ModelPicker } from "../components/ModelPicker";
-import { modelBadge, modelName } from "../tiers";
+import { isTrained, modelBadge, modelName } from "../tiers";
 import Strip from "../components/Strip";
 import VoicePreview from "../components/VoicePreview";
 import { go } from "../App";
@@ -132,7 +132,8 @@ export default function SpeechPage({ id }: { id?: string }) {
       setSettings(s);
       const pick = ready.find((x) => x.id === id) ?? ready[0];
       if (pick) setProfileId(pick.id);
-      setEngineId(pick?.default_engine || s.default_engine);
+      const want = pick?.default_engine || s.default_engine;
+      setEngineId(e.some((x) => x.id === want) ? want : "qwen3-tts-1.7b");  // a removed trained model falls back to Steady
     });
   }, [id]);
   useEffect(() => { try { localStorage.setItem(DRAFT_KEY, text); } catch { /* ignore */ } }, [text]);
@@ -177,6 +178,7 @@ export default function SpeechPage({ id }: { id?: string }) {
 
   const reloadEngines = useCallback(() => api.engines().then((e) => setEngines(e.filter((x) => x.kind !== "design"))), []);
   const engine = engines.find((e) => e.id === engineId);
+  const showStability = hasTemperature(engine);  // engines without a temperature ignore the Stability slider
   const profile = profiles?.find((p) => p.id === profileId);
   const voiceLang = profile?.language || "en";
   useEffect(() => setLang(voiceLang), [profileId, voiceLang]);
@@ -196,7 +198,7 @@ export default function SpeechPage({ id }: { id?: string }) {
   const suggestion = engines.filter(speaks).sort((a, b) => Number(b.downloaded) - Number(a.downloaded) || Number(b.recommended) - Number(a.recommended) || a.size_gb - b.size_gb)[0];
   const words = useMemo(() => wordCount(text), [text]);
   const audioSec = words / (profile?.speech_rate_wps ?? 2.6) / speed * 1.12; // + pauses
-  const renderSec = audioSec * (RENDER_FACTOR[engineId] ?? 2);
+  const renderSec = audioSec * (RENDER_FACTOR[engine && isTrained(engine) ? engine.family : engineId] ?? 2);
   const parts = Math.max(1, Math.ceil(text.length / (settings?.max_chunk_chars ?? 220)));
   const over = words > MAX_WORDS;
   const running = !!gen && (!!gen.job || gen.status === "running" || gen.status === "queued");
@@ -364,7 +366,7 @@ export default function SpeechPage({ id }: { id?: string }) {
           </p>
         )}
         <p className="mt-3.5 max-w-[76ch] px-[22px] text-[12.5px] leading-[1.6] text-fg-2">
-          Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
+          Long scripts are split into parts at sentence boundaries. Each part gets up to {attempts} takes and must pass the checks: at most {Math.round((settings?.max_wer ?? 0.12) * 100)}% word errors, no cut-off ending, no gaps or noise bursts{vs.style >= 0.3 && (settings?.compare_takes ?? 1) > 1 ? ", and takes that keep the reference's liveliness are preferred" : ""}. A part that still fails waits for you under Needs review.
         </p>
         {engine && !engine.downloaded && (
           <p className="mt-3 px-[22px] text-[12.5px] text-fg-3">{engine.name} downloads once ({engine.size_gb} GB) on first use, then works offline.</p>
@@ -397,14 +399,14 @@ export default function SpeechPage({ id }: { id?: string }) {
               <p className="mt-[7px] text-[12.5px] text-fg-2">How every part should sound. Only models that follow direction use it.</p>
             </div>
             <Disclosure id="tone" title="Delivery & tone" open={showTone} onToggle={() => setShowTone((x) => !x)}
-              summary={`${pct(vs.stability)} stable · ${pct(vs.similarity)} similar${vs.style ? ` · style ${pct(vs.style)}` : ""}${vs.mic_match ? " · mic match" : ""}${vs.studio_finish ? " · studio finish" : ""}`}>
+              summary={`${showStability ? `${pct(vs.stability)} stable · ` : ""}${pct(vs.similarity)} similar${vs.style ? ` · style ${pct(vs.style)}` : ""}${vs.mic_match ? " · mic match" : ""}${vs.studio_finish ? " · studio finish" : ""}`}>
               <div className="space-y-[18px]">
-                <SliderRow label="Stability" value={vs.stability} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ stability: v })} left="More variable" right="More stable"
-                  help="Lower gives a livelier, more varied read. Higher keeps every line even and consistent." />
+                {showStability && <SliderRow label="Stability" value={vs.stability} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ stability: v })} left="More variable" right="More stable"
+                  help="Lower gives a livelier, more varied read. Higher keeps every line even and consistent." />}
                 <SliderRow label="Similarity" value={vs.similarity} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ similarity: v })} left="Low" right="High"
                   help={`Higher stays closer to the recording; lower leaves the voice more natural flexibility. Every part must match the voice fingerprint by at least ${Math.round((0.7 + 0.2 * vs.similarity) * 100)}% or it is re-recorded.`} />
                 <SliderRow label="Style exaggeration" value={vs.style} min={0} max={1} step={0.05} fmt={pct} onChange={(v) => updateVs({ style: v })} left="None" right="Exaggerated"
-                  help={styleHelp(vs.style, profile, engineId)} />
+                  help={styleHelp(vs.style, profile, engine)} />
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="text-[13px] font-medium">Mic match</div>
@@ -485,15 +487,18 @@ function Disclosure({ id, title, summary, open, onToggle, children }: { id: stri
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-function styleHelp(style: number, profile: Profile | undefined, engineId: string) {
+function styleHelp(style: number, profile: Profile | undefined, engine: Engine | undefined) {
   const vs = profile?.variants ?? [];
   const hasTags = vs.some((v) => v.delivery);
+  const loose = hasTemperature(engine);
   const base = style < 0.2
     ? "Uses the reference clip you picked for this voice, delivered as recorded."
-    : style < 0.5
-      ? "Moves to a livelier reference clip and loosens the read for more emotion."
-      : "Uses your most expressive reference clip and a looser, more emotional read.";
-  const extra = engineId.startsWith("chatterbox") ? " Also drives Chatterbox's built-in emotion intensity." : "";
+    : !loose
+      ? "Only changes the reference clip, to one rated livelier if the voice has one. That doesn't always sound livelier."
+      : style < 0.5
+        ? "Moves to a livelier reference clip and loosens the read for more emotion."
+        : "Uses your most expressive reference clip and a looser, more emotional read.";
+  const extra = engine?.id.startsWith("chatterbox") ? " Also drives Chatterbox's built-in emotion intensity." : "";
   const note = !hasTags && style >= 0.2 ? " (Delivery tags are added to this voice on first use.)" : "";
   return base + extra + note;
 }

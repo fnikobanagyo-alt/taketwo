@@ -5,6 +5,7 @@ export type Engine = {
   languages: string[]; needs_ref_text: boolean; recommended: boolean; params: Param[]; custom: boolean;
   downloaded: boolean; loaded: boolean; download?: { status: string; error?: string } | null; kind: "clone" | "design"; follows_direction?: boolean;
 };
+export const hasTemperature = (engine: Engine | undefined) => !!engine?.params.some((p) => p.key === "temperature");  // Stability only sets temperature
 export type Variant = { index: number; file: string; start: number; end: number; duration: number; score: number; text: string; expressiveness?: number; delivery?: "expressive" | "balanced" | "calm"; pitch_range?: number };
 export type VoiceSettings = { stability: number; similarity: number; style: number; mic_match: boolean; studio_finish: boolean };
 export const DEFAULT_VS: VoiceSettings = { stability: 0.5, similarity: 0.75, style: 0, mic_match: true, studio_finish: true };

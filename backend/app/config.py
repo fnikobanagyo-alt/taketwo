@@ -20,6 +20,7 @@ PROFILES_DIR = DATA_DIR / "profiles"
 GENERATIONS_DIR = DATA_DIR / "generations"
 DESIGNS_DIR = DATA_DIR / "designs"
 TRANSCRIPTS_DIR = DATA_DIR / "transcripts"
+MODELS_DIR = DATA_DIR / "models"  # models trained on this computer (engines.install_local); made on first install
 DB_PATH = DATA_DIR / "voiceforge.db"
 SETTINGS_PATH = DATA_DIR / "settings.json"
 FRONTEND_DIST = ROOT / "frontend" / "dist"

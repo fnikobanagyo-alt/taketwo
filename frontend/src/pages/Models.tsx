@@ -3,7 +3,7 @@ import { ArrowUpCircle, Check, Download, ExternalLink, Loader2, Plus, Search, St
 import { api, type Discovered, type Engine } from "../api";
 import { PageHeader, Progress, Segmented, useToast } from "../components/ui";
 import { useDownload } from "../components/useDownload";
-import { TIERS } from "../tiers";
+import { isTrained, TIERS } from "../tiers";
 
 export default function ModelsPage() {
   const toast = useToast();
@@ -51,8 +51,17 @@ export default function ModelsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {engines.map((e) => <EngineCard key={e.id} e={e} onChange={load} />)}
+        {engines.filter((e) => !isTrained(e)).map((e) => <EngineCard key={e.id} e={e} onChange={load} />)}
       </div>
+
+      {engines.some(isTrained) && (
+        <>
+          <h2 className="mt-12 text-[16px] font-semibold">Your trained models</h2>
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {engines.filter(isTrained).map((e) => <EngineCard key={e.id} e={e} onChange={load} />)}
+          </div>
+        </>
+      )}
 
       <div className="mt-12 flex flex-wrap items-end justify-between gap-3">
         <div>

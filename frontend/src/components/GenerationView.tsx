@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, Download, Gauge, Info, Loader2, Play, RefreshCw, RotateCcw, Square, Star } from "lucide-react";
-import { api, fmtDuration, fmtTime, type Generation } from "../api";
+import { api, fmtDuration, fmtTime, hasTemperature, type Engine, type Generation } from "../api";
 import VoiceOrb from "../lib/orb";
 import { usePlayer } from "../lib/player";
 import ReviewRoom from "./ReviewRoom";
 import { InlineEdit, Progress, useOutside, useToast } from "./ui";
-import { TIERS } from "../tiers";
+import { isTrained, TIERS } from "../tiers";
 
 export default function GenerationView({ id, bare = false }: { id: string; bare?: boolean }) {
   const [g, setG] = useState<Generation | null>(null);
@@ -14,6 +14,8 @@ export default function GenerationView({ id, bare = false }: { id: string; bare?
   const toast = useToast();
   const wasRunning = useRef(false);
   const [fixing, setFixing] = useState(false);
+  const [engines, setEngines] = useState<Engine[]>([]);
+  useEffect(() => { api.engines().then(setEngines).catch(() => {}); }, []);
 
   useEffect(() => {
     let alive = true;
@@ -78,11 +80,11 @@ export default function GenerationView({ id, bare = false }: { id: string; bare?
           <div className="min-w-0 flex-1">
             <InlineEdit value={g.title || "Untitled narration"} inputClass="text-[17px] font-semibold" onSave={async (t) => { await api.patchGeneration(g.id, { title: t }); refresh(); }} />
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3">
-              <span>{g.profile_name}</span>·<span>{TIERS[g.engine]?.name ?? g.engine}</span>
+              <span>{g.profile_name}</span>·<span>{TIERS[g.engine]?.name ?? engines.find((e) => e.id === g.engine && isTrained(e))?.name ?? g.engine}</span>
               {g.status === "done" && <>·<span>{fmtTime(g.duration)}</span>{g.speed && g.speed !== 1 ? <>·<span>{g.speed}×</span></> : null}</>}
               {g.outcome === "needs_listen" && <>·<span className="font-medium text-warn-ink">Needs review</span></>}
               {g.outcome === "clean" && <>·<span className="text-ok-ink">Done</span></>}
-              {g.voice_settings && <>·<span title="Stability · Similarity · Style">stab {Math.round(g.voice_settings.stability * 100)} · sim {Math.round(g.voice_settings.similarity * 100)} · style {Math.round(g.voice_settings.style * 100)}{g.mic_eq ? " · mic matched" : ""}</span></>}
+              {g.voice_settings && <>·<span title="Voice settings">{hasTemperature(engines.find((e) => e.id === g.engine)) ? `stab ${Math.round(g.voice_settings.stability * 100)} · ` : ""}sim {Math.round(g.voice_settings.similarity * 100)} · style {Math.round(g.voice_settings.style * 100)}{g.mic_eq ? " · mic matched" : ""}</span></>}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
