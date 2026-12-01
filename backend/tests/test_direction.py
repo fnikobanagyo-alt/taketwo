@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -176,6 +177,7 @@ class CheckTests(unittest.TestCase):
         a = voiced() if audio is None else audio
         words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, w in enumerate(heard.split())]
         with patch.object(pipeline.ml, "transcribe", return_value={"text": heard, "segments": [{"words": words}]}), \
+             patch.object(pipeline.ml, "normalize_for_wer", side_effect=lambda t: re.sub(r"[^\w\s]", "", t.lower()).strip()), \
              patch.object(pipeline.ml, "speaker_embedding", return_value=np.ones(1)), \
              patch.object(pipeline.ml, "cosine", return_value=sim):
             return pipeline.evaluate(a, SR, self.text, np.ones(1), 1.0, 2.5, S, "en", directed=directed)

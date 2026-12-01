@@ -1,9 +1,11 @@
 """The language catalog, per-engine language lists and the narration Language control. No model is loaded."""
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,6 +25,7 @@ H = {"Origin": LOCAL}
 
 
 class CatalogTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("mlx_audio"), "mlx-audio is macOS-only")
     def test_every_code_is_a_whisper_language(self):
         from mlx_audio.stt.models.whisper.tokenizer import LANGUAGES as WHISPER
 
@@ -90,7 +93,13 @@ class SynthesizeTests(unittest.TestCase):
                 seen.update(kw)
                 return [type("R", (), {"audio": np.zeros(240, dtype=np.float32), "sample_rate": 24000, "token_count": 0})()]
 
-        with patch.object(engines, "load", lambda _id: Model()), patch.object(engines, "_omni_duration", lambda *a: 2.0):
+        mx = types.ModuleType("mlx.core")
+        mx.random = types.SimpleNamespace(seed=lambda seed: None)
+        utils = types.ModuleType("mlx_audio.utils")
+        utils.load_audio = lambda *a, **k: np.ones(10)
+        modules = {"mlx": types.ModuleType("mlx"), "mlx.core": mx,
+                   "mlx_audio": types.ModuleType("mlx_audio"), "mlx_audio.utils": utils}
+        with patch.dict(sys.modules, modules), patch.object(engines, "load", lambda _id: Model()), patch.object(engines, "_omni_duration", lambda *a: 2.0):
             engines.synthesize("omnivoice", "Kumusta", Path("r.wav"), "r", "tl", {}, 1, 2.0)
         self.assertEqual(seen["language"], "fil")
 

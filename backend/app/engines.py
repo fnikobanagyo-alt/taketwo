@@ -283,6 +283,20 @@ def install_local(source: Path, folder_id: str, name: str, languages: list[str],
 # ------------------------------------------------------------------ downloads
 
 
+_FALLBACK_ALLOW_PATTERNS = [
+    "*.json", "*.safetensors", "*.py", "*.model", "*.tiktoken",
+    "*.txt", "*.jinja", "*.jsonl", "*.yaml", "*.npz", "*.pth",
+]
+
+
+def _allow_patterns() -> list[str]:
+    try:
+        from mlx_audio.utils import DEFAULT_ALLOW_PATTERNS
+        return list(DEFAULT_ALLOW_PATTERNS)
+    except ModuleNotFoundError:
+        return list(_FALLBACK_ALLOW_PATTERNS)
+
+
 def local_path(repo: str, patterns: list[str] | None = None) -> Path | None:
     """Cached snapshot path (or a trained model's folder), resolved without touching the network."""
     if repo.startswith(LOCAL):
@@ -292,10 +306,9 @@ def local_path(repo: str, patterns: list[str] | None = None) -> Path | None:
             return None
         return config.MODELS_DIR / repo[len(LOCAL):]
     from huggingface_hub import snapshot_download
-    from mlx_audio.utils import DEFAULT_ALLOW_PATTERNS
 
     try:
-        path = Path(snapshot_download(repo, local_files_only=True, allow_patterns=patterns or DEFAULT_ALLOW_PATTERNS))
+        path = Path(snapshot_download(repo, local_files_only=True, allow_patterns=patterns or _allow_patterns()))
     except Exception:
         return None
     if not (path / "config.json").exists() or not any(path.rglob("*.safetensors")):
@@ -349,11 +362,11 @@ def download(repo: str, retries: int = 4) -> None:
     import time
 
     from huggingface_hub import snapshot_download
-    from mlx_audio.utils import DEFAULT_ALLOW_PATTERNS
 
+    allow = _allow_patterns()
     for attempt in range(retries):
         try:
-            snapshot_download(repo, allow_patterns=DEFAULT_ALLOW_PATTERNS)
+            snapshot_download(repo, allow_patterns=allow)
             return
         except Exception:
             if attempt == retries - 1:
