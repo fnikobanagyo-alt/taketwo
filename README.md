@@ -3,7 +3,7 @@
 
 A private voice-cloning studio that runs locally on your Mac or Windows PC. It focuses on one thing: long narration
 that sounds like the cloned voice, with every part checked for dropouts, cut-off endings and wrong words.
-Inspired by [Voicebox](https://github.com/jamiepine/voicebox).
+Inspired by [ElevenLabs](https://elevenlabs.io), but everything runs on your own computer.
 
 ![Checks](https://github.com/fnikobanagyo-alt/taketwo/actions/workflows/check.yml/badge.svg)
 
@@ -118,7 +118,7 @@ failed for it. Direction works best when it fits the voice's recording. Use tags
 phonetic symbols: use the pronunciation list with a respelling.
 
 ## Privacy and safety
-- Voices, scripts and audio stay in `data/` on your Mac. Nothing is uploaded. Model downloads and the Models
+- Voices, scripts and audio stay on your computer. Nothing is uploaded. Model downloads and the Models
   page contact Hugging Face and PyPI. Once at launch TakeTwo asks GitHub whether a newer release exists; turn
   this off in Settings → Updates. Nothing about you, your voices or your scripts is sent.
 - The engine listens only on this computer and refuses changes from other websites. It has no password, so
