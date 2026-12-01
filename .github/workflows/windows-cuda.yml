@@ -1,13 +1,17 @@
 # Step S02 / gate G6 (rust/PLAN.md): do taketwo-engine and taketwo-mcp, linking Candle (qwen_tts),
 # whisper.cpp and ONNX Runtime, build with CUDA on Windows? GitHub's Windows runners have no NVIDIA GPU,
 # so this proves the build and link only; sound needs a real NVIDIA PC. rust/scripts/g6.sh reads the result.
+# The CUDA job also makes the Windows tester zip (packaging/windows). Compiling takes over an hour, so its
+# outputs are cached by the Rust sources and CUDA settings; a packaging-only change takes minutes.
 name: Windows CUDA build
 on:
   push:
-    branches: [rust/taketwo]
+    branches: [main, windows-build, rust/taketwo]
     paths:
       - "rust/**"
       - "!rust/**/*.md"   # a PROGRESS.md entry starts no build
+      - "frontend/**"     # the built interface ships in the Windows zip
+      - "packaging/windows/**"
       - ".gitmodules"
       - ".github/workflows/windows-cuda.yml"
   workflow_dispatch:
@@ -15,29 +19,38 @@ permissions:
   contents: read
 jobs:
   build:
-    name: build (${{ matrix.features }})   # g6.sh matches "build (cuda)" exactly
+    name: build (cuda)   # g6.sh matches this name exactly
     runs-on: windows-2022
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        features: ["cuda", "cuda,flash-attn"]
+    timeout-minutes: 300
+    concurrency:   # a second push waits for the first compile, then takes it from the cache
+      group: cuda-build-${{ github.ref }}
+      cancel-in-progress: false
     env:
-      CUDA_COMPUTE_CAP: "86"   # no GPU on the runner to detect; 86 = RTX 30-series
+      CUDA_VERSION: "12.8.1"                       # first line with RTX 50 (sm_120) support
+      CUDA_COMPUTE_CAP: "86"                       # Candle: PTX for RTX 30; the driver compiles it for 40 and 50
+      TAKETWO_CUDA_ARCHS: "86;89-real;120a-real"   # whisper.cpp: RTX 30, 40, 50 (86 keeps PTX for later cards)
       CMAKE_GENERATOR: Ninja   # whisper.cpp's CUDA build: the Visual Studio generator needs VS CUDA build customizations
     steps:
-      - name: Allow long paths (flash-attn's cutlass checkout has very long file names)
-        run: git config --system core.longpaths true
       - uses: actions/checkout@v4
         with:
           submodules: true   # rust/third_party/whisper.cpp
-      - uses: Jimver/cuda-toolkit@v0.2.21
-        id: cuda
+      - name: Name the compile cache (the Rust sources and the CUDA settings)
+        id: key
+        shell: bash
+        run: echo "key=cuda-v1-${CUDA_VERSION}-${CUDA_COMPUTE_CAP}-${TAKETWO_CUDA_ARCHS//;/_}-${{ hashFiles('rust/**', '!rust/**/*.md', '.gitmodules') }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: built
         with:
-          cuda: "12.6.0"
+          path: rust/out/cuda-build
+          key: ${{ steps.key.outputs.key }}
+      - uses: Jimver/cuda-toolkit@v0.2.36
+        if: steps.built.outputs.cache-hit != 'true'
+        with:
+          cuda: ${{ env.CUDA_VERSION }}
           method: network
           sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev", "curand", "curand_dev", "nvrtc", "nvrtc_dev", "visual_studio_integration"]'
       - name: ONNX Runtime 1.31.1 DLL from Microsoft's NuGet package (pinned SHA-512)
+        if: steps.built.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           # pyke's prebuilt static ONNX Runtime for Windows is /MD; the exe is /MT (rust/.cargo/config.toml),
@@ -51,8 +64,10 @@ jobs:
           "ORT_LIB_PATH=$env:RUNNER_TEMP\ort\runtimes\win-x64\native" >> $env:GITHUB_ENV
           "ORT_PREFER_DYNAMIC_LINK=1" >> $env:GITHUB_ENV
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.built.outputs.cache-hit != 'true'
       - uses: ilammy/msvc-dev-cmd@v1   # puts cl.exe (MSVC), and VS's cmake and ninja, on PATH; nvcc needs cl as host compiler
-      - name: Build (${{ matrix.features }})
+      - name: Build (cuda)
+        if: steps.built.outputs.cache-hit != 'true'
         working-directory: rust
         shell: pwsh   # not bash: Git's /usr/bin/link.exe would shadow MSVC's linker
         run: |
@@ -60,9 +75,10 @@ jobs:
           (Get-Command link.exe).Source
           if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) { choco install ninja -y --no-progress }
           ninja --version
-          cargo build --release -p taketwo-engine -p taketwo-mcp --features "${{ matrix.features }}" 2>&1 | Tee-Object -FilePath build.log
+          cargo build --release -p taketwo-engine -p taketwo-mcp --features cuda 2>&1 | Tee-Object -FilePath build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Import table and --version of both programs (nvcuda.dll is delay-loaded; reported, not yet a gate)
+        if: steps.built.outputs.cache-hit != 'true'
         continue-on-error: true   # the runner has the CUDA toolkit, not the NVIDIA driver; the lead decides in S21
         working-directory: rust
         shell: pwsh
@@ -79,11 +95,33 @@ jobs:
             "$p.exe --version exit code: $code"
           }
           if ($codes["taketwo-engine"] -ne 0 -or $codes["taketwo-mcp"] -ne 0) { exit 1 }
+      - name: Gather the program, the redistributable DLLs and their licence texts
+        if: steps.built.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $o = "rust/out/cuda-build"
+          New-Item -ItemType Directory -Force "$o/cuda", "$o/licenses" | Out-Null
+          Copy-Item rust/target/release/taketwo-engine.exe $o
+          Copy-Item "$env:ORT_LIB_PATH/onnxruntime.dll" $o
+          # only files named in Attachment A of NVIDIA's CUDA EULA; collect.ps1 later ships just the ones needed
+          foreach ($f in "cudart64_*.dll", "cublas64_*.dll", "cublasLt64_*.dll", "curand64_*.dll", "nvrtc64_*.dll", "nvrtc-builtins64_*.dll") {
+            Copy-Item "$env:CUDA_PATH/bin/$f" "$o/cuda" -ErrorAction SilentlyContinue
+          }
+          Get-ChildItem $env:CUDA_PATH -File | Where-Object Name -match "EULA|LICENSE" | ForEach-Object { Copy-Item $_.FullName "$o/licenses/NVIDIA-CUDA-$($_.Name)" }
+          foreach ($f in "LICENSE", "ThirdPartyNotices.txt") {
+            if (Test-Path "$env:RUNNER_TEMP/ort/$f") { Copy-Item "$env:RUNNER_TEMP/ort/$f" "$o/licenses/ONNXRuntime-$f" }
+          }
+          Get-ChildItem -Recurse $o | Format-Table Name, Length
+      - uses: actions/cache/save@v4
+        if: steps.built.outputs.cache-hit != 'true'
+        with:
+          path: rust/out/cuda-build
+          key: ${{ steps.key.outputs.key }}
       - name: Keep the build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log-${{ strategy.job-index }}
+          name: build-log
           path: rust/build.log
           if-no-files-found: ignore
   check:

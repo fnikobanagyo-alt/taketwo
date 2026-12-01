@@ -11,6 +11,7 @@ fn main() {
         println!("cargo:rerun-if-changed={}", src.join(p).display());
     }
     println!("cargo:rerun-if-env-changed=CUDA_COMPUTE_CAP");
+    println!("cargo:rerun-if-env-changed=TAKETWO_CUDA_ARCHS");
     let commit = std::process::Command::new("git")
         .args(["-C", src.to_str().unwrap(), "rev-parse", "--short=12", "HEAD"])
         .output()
@@ -52,8 +53,11 @@ fn main() {
             .define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreaded");
     }
     if cuda {
-        let cap = std::env::var("CUDA_COMPUTE_CAP").unwrap_or_else(|_| "86".into());
-        cfg.define("CMAKE_CUDA_ARCHITECTURES", cap);
+        // whisper.cpp takes a CMake list ("86;89-real"); Candle takes only the one number CUDA_COMPUTE_CAP.
+        let archs = std::env::var("TAKETWO_CUDA_ARCHS")
+            .or_else(|_| std::env::var("CUDA_COMPUTE_CAP"))
+            .unwrap_or_else(|_| "86".into());
+        cfg.define("CMAKE_CUDA_ARCHITECTURES", archs);
     }
     let out = cfg.build();
 
