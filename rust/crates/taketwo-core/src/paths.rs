@@ -3,7 +3,7 @@
 //! Every function takes its base folders as parameters, so tests run on temporary folders and never
 //! reach Franz's real app-data folders. Only `live_app_data_root` looks at the real home folder.
 
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::Write;
 use std::ops::RangeInclusive;
@@ -151,6 +151,42 @@ pub fn parse_max_takes(value: Option<&OsStr>) -> Result<Option<u32>, String> {
         Some(n) if n >= 1 => Ok(Some(n)),
         _ => Err(format!("TAKETWO_MAX_TAKES must be a whole number of at least 1, got {v:?}")),
     }
+}
+
+/// Resolve a helper binary (`ffmpeg`, `ffprobe`) across Mac and Windows:
+/// 1. Explicit env override (`TAKETWO_FFMPEG` / `TAKETWO_FFPROBE`), if non-empty.
+/// 2. Bundled next to the running executable (`<exe_dir>/ffmpeg/<bin>`, `<exe_dir>/vendor/<bin>`, `<exe_dir>/<bin>`).
+/// 3. Standard macOS Homebrew locations (`/opt/homebrew/bin`, `/usr/local/bin`) for GUI launches without shell PATH.
+/// 4. Plain `<name>` on `PATH`.
+pub fn find_tool(env_var: &str, name: &str) -> OsString {
+    let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
+    let extra: &[&Path] = if cfg!(target_os = "macos") {
+        &[Path::new("/opt/homebrew/bin"), Path::new("/usr/local/bin")]
+    } else {
+        &[]
+    };
+    find_tool_in(std::env::var_os(env_var).as_deref(), exe_dir.as_deref(), extra, name, cfg!(windows))
+}
+
+fn find_tool_in(env_val: Option<&OsStr>, exe_dir: Option<&Path>, extra_dirs: &[&Path], name: &str, is_windows: bool) -> OsString {
+    if let Some(v) = env_val.filter(|v| !v.is_empty()) {
+        return v.to_os_string();
+    }
+    let bin = if is_windows && !name.ends_with(".exe") { format!("{name}.exe") } else { name.to_string() };
+    if let Some(dir) = exe_dir {
+        for cand in [dir.join("ffmpeg").join(&bin), dir.join("vendor").join(&bin), dir.join(&bin)] {
+            if cand.is_file() {
+                return cand.into_os_string();
+            }
+        }
+    }
+    for dir in extra_dirs {
+        let cand = dir.join(&bin);
+        if cand.is_file() {
+            return cand.into_os_string();
+        }
+    }
+    OsString::from(name)
 }
 
 /// One engine at a time: an OS file lock on `engine.lock`, held for as long as this value lives.
@@ -355,5 +391,31 @@ mod tests {
         for bad in ["0", "-1", "abc", "2.5", "20 takes"] {
             assert!(parse_max_takes(Some(&OsString::from(bad))).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn find_tool_prefers_env_then_bundled_then_extra_dirs_then_path() {
+        let tmp = tempfile::tempdir().unwrap();
+        let exe = tmp.path().join("app");
+        let extra = tmp.path().join("homebrew");
+        std::fs::create_dir_all(exe.join("ffmpeg")).unwrap();
+        std::fs::create_dir_all(&extra).unwrap();
+
+        // Fallback to bare name when nothing exists
+        assert_eq!(find_tool_in(None, Some(&exe), &[extra.as_path()], "ffmpeg", false), OsString::from("ffmpeg"));
+
+        // macOS extra dir (e.g. /opt/homebrew/bin) found when no bundled copy exists
+        let extra_bin = extra.join("ffmpeg");
+        std::fs::write(&extra_bin, b"").unwrap();
+        assert_eq!(find_tool_in(None, Some(&exe), &[extra.as_path()], "ffmpeg", false), extra_bin.as_os_str());
+
+        // Bundled copy beside executable beats extra dir (both Unix and Windows .exe)
+        let bundled_win = exe.join("ffmpeg").join("ffmpeg.exe");
+        std::fs::write(&bundled_win, b"").unwrap();
+        assert_eq!(find_tool_in(None, Some(&exe), &[extra.as_path()], "ffmpeg", true), bundled_win.as_os_str());
+
+        // Explicit env var beats everything
+        let custom = OsStr::new("/custom/ffmpeg");
+        assert_eq!(find_tool_in(Some(custom), Some(&exe), &[extra.as_path()], "ffmpeg", true), custom);
     }
 }

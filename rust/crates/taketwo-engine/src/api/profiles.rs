@@ -143,7 +143,7 @@ pub(super) fn upload_ext(filename: &str) -> String {
 
 /// main.py `_probe_duration`: ffprobe's duration rounded to 2 places, or None.
 fn probe_duration(path: &FsPath) -> Option<f64> {
-    let out = std::process::Command::new(std::env::var_os("TAKETWO_FFPROBE").unwrap_or_else(|| "ffprobe".into()))
+    let out = std::process::Command::new(taketwo_core::paths::find_tool("TAKETWO_FFPROBE", "ffprobe"))
         .args(["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0"])
         .arg(path)
         .output()

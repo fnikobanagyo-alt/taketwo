@@ -169,7 +169,7 @@ def evaluate(a: np.ndarray, sr: int, text: str, fp: np.ndarray, self_sim: float,
         return {"audio": a, "sr": sr, "issues": ["empty"], "score": 99.0, "wer": 1.0, "sim": 0.0, "max_gap": 0.0, "dur": 0.0, "advisory": []}
 
     # --- ASR on the untouched take.
-    tr = transcript if transcript is not None else ml.transcribe(a, sr, language=language, words=True)
+    tr = transcript if transcript is not None else ml.transcribe(a, sr, language=language, words=True, temperature=(0.0, 0.2))
     words = [w for seg in tr["segments"] for w in seg["words"]]
     raw_audio = a
     raw_dur = len(a) / sr
@@ -353,7 +353,7 @@ def _guarded_take(text, engine, ref_wav, ref_text, language, params, seed, wps, 
             report = engines.synthesis_report()
             if cancel():
                 raise Cancelled()
-            tr = ml.transcribe(raw, sr, language=language, words=True)
+            tr = ml.transcribe(raw, sr, language=language, words=True, temperature=(0.0, 0.2))
             try:
                 retained, tr, info = ending_guard.remove_context(raw, sr, sentence, tr)
             except ending_guard.UnsafeBoundary as exc:

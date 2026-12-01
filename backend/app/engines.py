@@ -418,6 +418,39 @@ def loaded_model_for_repo(repo: str):
     return _loaded["model"] if _loaded["repo"] == repo else None
 
 
+def _install_voxcpm2_ref_cache(model, max_entries: int = 16) -> None:
+    """Memoize VoxCPM2._encode_wav on file paths so repeated parts/retries don't re-encode the reference WAV twice per take."""
+    orig = getattr(model, "_encode_wav", None)
+    if orig is None or getattr(orig, "_taketwo_cached", False):
+        return
+    cache: dict[tuple, object] = {}
+
+    def cached_encode(audio_input, padding_mode: str = "right", trim_silence_vad: bool = False):
+        if not isinstance(audio_input, str):
+            return orig(audio_input, padding_mode=padding_mode, trim_silence_vad=trim_silence_vad)
+        try:
+            st = Path(audio_input).stat()
+            key = (audio_input, st.st_mtime_ns, st.st_size, padding_mode, bool(trim_silence_vad))
+        except OSError:
+            return orig(audio_input, padding_mode=padding_mode, trim_silence_vad=trim_silence_vad)
+        if key in cache:
+            return cache[key]
+        feat = orig(audio_input, padding_mode=padding_mode, trim_silence_vad=trim_silence_vad)
+        try:
+            import mlx.core as mx
+
+            mx.eval(feat)
+        except Exception:
+            pass
+        if len(cache) >= max_entries:
+            cache.pop(next(iter(cache)))
+        cache[key] = feat
+        return feat
+
+    cached_encode._taketwo_cached = True  # type: ignore[attr-defined]
+    model._encode_wav = cached_encode
+
+
 def load(engine_id: str):
     spec = get_spec(engine_id)
     if _loaded["id"] == engine_id:
@@ -430,6 +463,8 @@ def load(engine_id: str):
         from .qwen_compat import install
 
         install(model)
+    elif spec.family == "voxcpm2":
+        _install_voxcpm2_ref_cache(model)
     _loaded.update(id=engine_id, repo=spec.repo, model=model)
     return model
 
@@ -575,6 +610,11 @@ def synthesize(
         sr = int(getattr(res, "sample_rate", sr) or sr)
         tokens += int(getattr(res, "token_count", 0) or 0)
     audio = np.concatenate(pieces) if pieces else np.zeros(0, dtype=np.float32)
+    # Release temporary KV-cache / DiT Metal buffers before Whisper runs on the same unified memory.
+    try:
+        mx.clear_cache()
+    except Exception:
+        pass
     cap = kw.get("max_tokens", kw.get("max_new_tokens"))
     _last_synthesis.update(tokens=tokens, token_limit=cap, raw_samples=len(audio), sample_rate=sr,
                            stop_reason="length_limit_reached" if cap and tokens >= cap else "ended_before_limit" if cap else "not_reported")

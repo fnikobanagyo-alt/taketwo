@@ -1,7 +1,8 @@
-//! `taketwo-engine serve [--port N] [--ui DIR] [--stub-renderer] [--idle-exit SECONDS] [--exit-with-stdin]`:
-//! isolated mode only (`--live` is refused until the shell step).
-//! `--stub-renderer` wires the stub renderer (its gate is the folder `TAKETWO_STUB_GATE`); without it the real
-//! renderer renders (models from `TAKETWO_MODELS`, loaded on the first job; `TAKETWO_MAX_TAKES` caps the takes).
+//! `taketwo-engine serve [--live] [--port N] [--ui DIR] [--stub-renderer] [--idle-exit SECONDS] [--exit-with-stdin]`:
+//! Isolated mode (`TAKETWO_DATA=<dir>`, dev ports 8790-8799) or live mode (`--live`, OS app-data library under
+//! `~/Library/Application Support/TakeTwo/library` on Mac / `%LOCALAPPDATA%\TakeTwo\library` on Windows, ports 8766-8785).
+//! `--stub-renderer` wires the stub renderer (isolated mode only; its gate is `TAKETWO_STUB_GATE`); without it the real
+//! renderer renders (models from `TAKETWO_MODELS` or `<app-data>/TakeTwo/models`, loaded on the first job).
 //! One engine per library (the lock file). `--idle-exit` stops after that long with no job and no request
 //! (MCP passes 900); `--exit-with-stdin` stops when standard input closes (the parent went away).
 //! On those, Ctrl-C and SIGTERM: the running job's cancel flag is set, the worker gets a few seconds,
@@ -24,7 +25,7 @@ const STOP_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, PartialEq)]
 pub struct ServeArgs {
-    pub data: PathBuf,
+    pub mode: Mode,
     pub port: Option<u16>,
     pub ui: Option<PathBuf>,
     pub stub_renderer: bool,
@@ -43,13 +44,11 @@ pub fn parse_for(args: &[String], mode: &Mode) -> Result<ServeArgs, String> {
     if mode.is_live() && args.iter().any(|a| a == "--stub-renderer") {
         return Err("--stub-renderer is only allowed in isolated mode (TAKETWO_DATA set, no --live)".into());
     }
-    let Mode::Isolated { data } = mode.clone() else {
-        return Err("serve --live is not built yet; set TAKETWO_DATA to a temporary folder".into());
-    };
     let (mut port, mut ui, mut stub_renderer, mut idle_exit, mut exit_with_stdin) = (None, None, false, None, false);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
+            "--live" => {}
             "--port" => {
                 let v = it.next().ok_or("--port needs a number")?;
                 let p: u16 = v.parse().map_err(|_| format!("--port: not a port number: {v}"))?;
@@ -67,13 +66,13 @@ pub fn parse_for(args: &[String], mode: &Mode) -> Result<ServeArgs, String> {
             other => return Err(format!("serve: unknown argument {other}")),
         }
     }
-    Ok(ServeArgs { data, port, ui, stub_renderer, idle_exit, exit_with_stdin })
+    Ok(ServeArgs { mode: mode.clone(), port, ui, stub_renderer, idle_exit, exit_with_stdin })
 }
 
 fn bind(a: &ServeArgs) -> Result<TcpListener, String> {
     let ports = match a.port {
         Some(p) => vec![p],
-        None => Mode::Isolated { data: a.data.clone() }.default_ports(),
+        None => a.mode.default_ports(),
     };
     for p in &ports {
         if let Ok(l) = TcpListener::bind(("127.0.0.1", *p)) {
@@ -81,6 +80,15 @@ fn bind(a: &ServeArgs) -> Result<TcpListener, String> {
         }
     }
     Err(format!("no free port among {ports:?}"))
+}
+
+/// Resolve the UI folder: explicit `--ui`, else a sibling `ui/` folder next to the executable (with `index.html`).
+fn resolve_ui(explicit: Option<PathBuf>, exe_dir: Option<&Path>) -> Option<PathBuf> {
+    if let Some(dir) = explicit {
+        return dir.is_dir().then_some(dir);
+    }
+    let cand = exe_dir?.join("ui");
+    cand.join("index.html").is_file().then_some(cand)
 }
 
 async fn stop_signal() {
@@ -104,17 +112,23 @@ pub fn publish(mode: &Mode, app_data_root: &Path, port: u16, started: f64) -> us
 
 pub fn run(args: &[String]) -> Result<(), String> {
     let a = parse(args, std::env::var_os("TAKETWO_DATA").as_deref())?;
-    let mode = Mode::Isolated { data: a.data.clone() };
+    let app_data_root = if a.mode.is_live() {
+        paths::live_app_data_root().ok_or("cannot determine local app-data folder for --live mode")?
+    } else {
+        PathBuf::new()
+    };
     // First, before the library is repaired or a port is bound: one engine per library.
-    let lock = EngineLock::acquire(&mode.lock_file(Path::new("")))?;
-    let lib = Library::open(&a.data)?;
+    let lock = EngineLock::acquire(&a.mode.lock_file(&app_data_root))?;
+    let data_dir = a.mode.library_dir(&app_data_root);
+    let lib = Library::open(&data_dir)?;
     for gid in library::startup_repairs(&lib)? {
         eprintln!("removed narration {gid} (deleted more than 7 days ago)");
     }
     let listener = bind(&a)?;
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
-    let ui = a.ui.filter(|d| d.is_dir());
+    let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
+    let ui = resolve_ui(a.ui, exe_dir.as_deref());
     let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
     let cap = paths::parse_max_takes(std::env::var_os("TAKETWO_MAX_TAKES").as_deref())?;
     let (renderer, real): (Arc<dyn Renderer>, Option<Arc<RealRenderer>>) = if a.stub_renderer {
@@ -135,7 +149,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         Err(e) => eprintln!("taketwo-engine: voice previews not queued: {e}"),
     }
     let app = api::router(state.clone());
-    publish(&mode, Path::new(""), port, started);
+    publish(&a.mode, &app_data_root, port, started);
     let stop = Arc::new(tokio::sync::Notify::new());
     if a.exit_with_stdin {
         let stop = stop.clone();
@@ -173,8 +187,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !state.worker.stop(STOP_WAIT) {
         eprintln!("taketwo-engine: the running job did not stop within {} s", STOP_WAIT.as_secs());
     }
-    // The isolated address file goes before the lock, so a second engine never sees our stale address.
-    let _ = std::fs::remove_file(a.data.join(paths::ADDRESS_FILE));
+    // Remove our address file(s) before the lock, so a second engine never sees our stale address.
+    for f in a.mode.address_files(&app_data_root) {
+        let _ = std::fs::remove_file(f);
+    }
     // The lock file stays (lead decision 11): released here, so the next engine on this library takes it.
     drop(lock);
     served
@@ -191,17 +207,39 @@ mod tests {
     #[test]
     fn serve_refuses_without_taketwo_data_and_franz_ports() {
         assert!(parse(&args(&[]), None).unwrap_err().contains("refusing to start"));
-        assert!(parse(&args(&["--live"]), None).unwrap_err().contains("not built yet"));
         let d = OsStr::new("/tmp/x");
         assert!(parse(&args(&["--live"]), Some(d)).is_err());
         for p in ["8765", "8766", "8785"] {
             assert!(parse(&args(&["--port", p]), Some(d)).unwrap_err().contains("reserved"), "{p}");
         }
         let ok = parse(&args(&["--port", "8790", "--ui", "ui"]), Some(d)).unwrap();
-        assert_eq!(ok, ServeArgs { data: "/tmp/x".into(), port: Some(8790), ui: Some("ui".into()), stub_renderer: false, idle_exit: None, exit_with_stdin: false });
+        assert_eq!(ok, ServeArgs { mode: Mode::Isolated { data: "/tmp/x".into() }, port: Some(8790), ui: Some("ui".into()), stub_renderer: false, idle_exit: None, exit_with_stdin: false });
         assert!(parse(&args(&["--stub-renderer"]), Some(d)).unwrap().stub_renderer);
         assert!(parse(&args(&["--port", "x"]), Some(d)).is_err());
         assert!(parse(&args(&["--bogus"]), Some(d)).is_err());
+    }
+
+    #[test]
+    fn live_mode_accepts_live_ports_and_refuses_stub_renderer() {
+        let live = parse(&args(&["--live"]), None).unwrap();
+        assert_eq!(live, ServeArgs { mode: Mode::Live, port: None, ui: None, stub_renderer: false, idle_exit: None, exit_with_stdin: false });
+        let live_port = parse(&args(&["--live", "--port", "8766"]), None).unwrap();
+        assert_eq!((live_port.mode, live_port.port), (Mode::Live, Some(8766)));
+        let e = parse_for(&args(&["--stub-renderer"]), &Mode::Live).unwrap_err();
+        assert!(e.contains("only allowed in isolated mode"), "{e}");
+    }
+
+    #[test]
+    fn resolve_ui_falls_back_to_sibling_ui_folder_next_to_exe() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert_eq!(resolve_ui(None, Some(tmp.path())), None);
+        let ui = tmp.path().join("ui");
+        std::fs::create_dir_all(&ui).unwrap();
+        std::fs::write(ui.join("index.html"), b"<!doctype html>").unwrap();
+        assert_eq!(resolve_ui(None, Some(tmp.path())), Some(ui.clone()));
+        let explicit = tmp.path().join("custom");
+        std::fs::create_dir_all(&explicit).unwrap();
+        assert_eq!(resolve_ui(Some(explicit.clone()), Some(tmp.path())), Some(explicit));
     }
 
     #[test]
@@ -234,10 +272,5 @@ mod tests {
         assert_eq!(text, format!("{{\"url\": \"http://127.0.0.1:8790\", \"pid\": {}, \"started\": 1.5}}", std::process::id()));
     }
 
-    #[test]
-    fn stub_renderer_is_refused_in_live_mode() {
-        let e = parse_for(&args(&["--stub-renderer"]), &Mode::Live).unwrap_err();
-        assert!(e.contains("only allowed in isolated mode"), "{e}");
-        assert!(parse_for(&args(&[]), &Mode::Live).unwrap_err().contains("not built yet"));
-    }
+    // `--stub-renderer` refusal in live mode is covered by `live_mode_accepts_live_ports_and_refuses_stub_renderer`.
 }

@@ -52,16 +52,24 @@ def normalize_for_wer(text: str) -> str:
 
 
 @worker.phase("transcription")
-def transcribe(a: np.ndarray, sr: int, language: str | None = "en", words: bool = False) -> dict:
+def transcribe(
+    a: np.ndarray,
+    sr: int,
+    language: str | None = "en",
+    words: bool = False,
+    temperature: float | tuple[float, ...] | None = None,
+) -> dict:
     """Returns {"text", "segments": [{start,end,text,avg_logprob,no_speech_prob,words:[{word,start,end,probability}]}]}"""
     x = au.resample(a, sr, 16000)
-    r = stt_model().generate(
-        x,
+    kw: dict = dict(
         language=language or None,
         word_timestamps=words,
         condition_on_previous_text=False,  # prevents hallucinated carry-over on long refs
         verbose=False,
     )
+    if temperature is not None:
+        kw["temperature"] = temperature
+    r = stt_model().generate(x, **kw)
     segs = []
     for s in r.segments or []:
         segs.append(

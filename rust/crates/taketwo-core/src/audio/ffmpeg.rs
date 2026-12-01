@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::Command;
 
 pub fn program() -> OsString {
-    std::env::var_os("TAKETWO_FFMPEG").filter(|p| !p.is_empty()).unwrap_or_else(|| "ffmpeg".into())
+    crate::paths::find_tool("TAKETWO_FFMPEG", "ffmpeg")
 }
 
 fn os(v: &[&str]) -> Vec<OsString> {
