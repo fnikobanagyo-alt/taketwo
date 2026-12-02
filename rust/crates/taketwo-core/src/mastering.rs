@@ -112,9 +112,14 @@ pub fn de_ess(y: &[f32], sr: u32, strength: f64) -> Result<Vec<f32>, PyError> {
 }
 
 /// `master_chain(a, sr)`: 75 Hz high-pass, de-ess, 2:1 compression above -24 dBFS (30 ms RMS, smoothed gain), expander.
-pub fn master_chain(a: &[f32], sr: u32) -> Result<Vec<f32>, PyError> {
+/// `compress_first`: studio.master_chain's flag; the compressor otherwise undoes the de-esser (blind test 2026-12-02).
+pub fn master_chain(a: &[f32], sr: u32, compress_first: bool) -> Result<Vec<f32>, PyError> {
     let y = audio::highpass(a, sr, 75.0)?;
-    let y = de_ess(&y, sr, 1.0)?;
+    let y = if compress_first { de_ess(&compress(&y, sr)?, sr, 1.0)? } else { compress(&de_ess(&y, sr, 1.0)?, sr)? };
+    Ok(expander(&y, sr, 45.0, 8.0, 300))
+}
+
+fn compress(y: &[f32], sr: u32) -> Result<Vec<f32>, PyError> {
     let n = (0.03 * sr as f64) as usize;
     let k = box_kernel(n);
     let y2: Vec<f64> = y.iter().map(|v| (v * v) as f64).collect();
@@ -128,6 +133,5 @@ pub fn master_chain(a: &[f32], sr: u32) -> Result<Vec<f32>, PyError> {
         .collect();
     let g = np::convolve_same(&g, &k);
     same_shape(y.len(), g.len())?;
-    let y: Vec<f32> = y.iter().zip(&g).map(|(&v, gv)| (v as f64 * gv) as f32).collect();
-    Ok(expander(&y, sr, 45.0, 8.0, 300))
+    Ok(y.iter().zip(&g).map(|(&v, gv)| (v as f64 * gv) as f32).collect())
 }

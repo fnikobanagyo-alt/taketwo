@@ -13,6 +13,14 @@ import { go } from "../App";
 
 import { DRAFT_KEY, DRAFT_TITLE_KEY, splitName } from "../lib/groups";
 const MAX_WORDS = 10_000;
+// The model picked for a voice stays with that voice, so Studio picked for a Tagalog voice doesn't switch every English voice to Studio.
+const ENGINE_KEY = "tt-voice-engine";
+const savedEngines = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(ENGINE_KEY) || "{}"); } catch { return {}; } };
+const rememberEngine = (pid: string, eid: string) => { try { localStorage.setItem(ENGINE_KEY, JSON.stringify({ ...savedEngines(), [pid]: eid })); } catch { /* private mode */ } };
+const engineFor = (p: Profile | undefined, e: Engine[], s: Settings) => {
+  const want = (p && savedEngines()[p.id]) || p?.default_engine || s.default_engine;
+  return e.some((x) => x.id === want) ? want : "qwen3-tts-1.7b";  // a removed trained model falls back to Steady
+};
 // rough wall-clock seconds of rendering (incl. QC) per second of audio, per engine
 const RENDER_FACTOR: Record<string, number> = { "qwen3-tts-1.7b": 1.7, "qwen3-tts-0.6b": 1.1, voxcpm2: 4.5, chatterbox: 1.4, "chatterbox-multilingual": 1.5, "fish-s2-pro": 3, omnivoice: 1.4 };
 
@@ -132,8 +140,7 @@ export default function SpeechPage({ id }: { id?: string }) {
       setSettings(s);
       const pick = ready.find((x) => x.id === id) ?? ready[0];
       if (pick) setProfileId(pick.id);
-      const want = pick?.default_engine || s.default_engine;
-      setEngineId(e.some((x) => x.id === want) ? want : "qwen3-tts-1.7b");  // a removed trained model falls back to Steady
+      setEngineId(engineFor(pick, e, s));
     });
   }, [id]);
   useEffect(() => { try { localStorage.setItem(DRAFT_KEY, text); } catch { /* ignore */ } }, [text]);
@@ -384,7 +391,7 @@ export default function SpeechPage({ id }: { id?: string }) {
           <div className="space-y-[22px]">
             <div>
               <span className="label" id="voice-label">Voice</span>
-              <Select value={profileId} options={voiceOptions} onChange={setProfileId} placeholder="Choose a voice" label="Voice" searchable className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
+              <Select value={profileId} options={voiceOptions} onChange={(v) => { setProfileId(v); if (settings) setEngineId(engineFor(profiles?.find((x) => x.id === v), engines, settings)); }} placeholder="Choose a voice" label="Voice" searchable className="[&>.field]:!h-[46px] [&>.field]:!rounded-[11px]" />
               {profile && <p className="mt-[7px] text-[12.5px] tabular-nums text-fg-2">{fmtTime(profile.usable_speech_seconds ?? 0)} of clean speech · {delivery} delivery</p>}
             </div>
             <div>
@@ -439,7 +446,7 @@ export default function SpeechPage({ id }: { id?: string }) {
                     <ChevronDown size={15} aria-hidden="true" className="shrink-0 text-fg-3" />
                   </button>
                   <ModelPicker open={picker} onClose={() => setPicker(false)} engines={engines} value={engineId} lang={language} onChange={reloadEngines}
-                    onPick={(id) => { setEngineId(id); api.saveSettings({ default_engine: id }).catch((e) => toast(`Couldn't save it as the default: ${(e as Error).message}`, "error")); }} />
+                    onPick={(id) => { setEngineId(id); if (profileId) rememberEngine(profileId, id); }} />
                   {engine && <p className="mt-2 text-[12.5px] leading-relaxed text-fg-2">{engine.description}</p>}
                 </div>
                 {engine && engine.params.length > 0 && (

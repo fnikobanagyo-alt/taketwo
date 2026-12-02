@@ -123,7 +123,7 @@ pub fn make_preview(r: &mut Render, lib: &Library, pid: &str, downloaded: bool) 
     if mic.exists() {
         a = delivery::mic_match(&a, sr, &delivery::read_mic_bands(&mic)?, 6.0).0;
     }
-    a = mastering::master_chain(&a, sr).map_err(|e| RenderError::Other(format!("{}: {}", e.kind, e.message)))?;
+    a = mastering::master_chain(&a, sr, false).map_err(|e| RenderError::Other(format!("{}: {}", e.kind, e.message)))?;
     a = audio::normalize_lufs(&a, sr, -16.0, -1.0);
     let mut padded = vec![0.0f32; (0.1 * sr as f64) as usize];
     padded.extend_from_slice(&a);

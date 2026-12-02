@@ -167,11 +167,7 @@ def de_ess(y: np.ndarray, sr: int, strength: float = 1.0) -> np.ndarray:
     return (y - s * reduce).astype(np.float32)
 
 
-def master_chain(a: np.ndarray, sr: int) -> np.ndarray:
-    """Broadcast-style voice finish: rumble cut, de-ess, light compression, clean gaps.
-    Deliberately subtle: it should sound like a good mic, not like an effect."""
-    y = au.highpass(a, sr, 75)
-    y = de_ess(y, sr)
+def _compress(y: np.ndarray, sr: int) -> np.ndarray:
     # light 2:1 compression above -24 dBFS (RMS, 30 ms), smooth gain
     n = int(0.03 * sr)
     rms = np.sqrt(np.convolve(y**2, np.ones(n) / n, mode="same") + 1e-12)
@@ -179,5 +175,14 @@ def master_chain(a: np.ndarray, sr: int) -> np.ndarray:
     over = np.maximum(0, lvl - (-24))
     g = 10 ** (-(over * 0.5) / 20)
     g = np.convolve(g, np.ones(n) / n, mode="same")
-    y = (y * g).astype(np.float32)
+    return (y * g).astype(np.float32)
+
+
+def master_chain(a: np.ndarray, sr: int, compress_first: bool = False) -> np.ndarray:
+    """Broadcast-style voice finish: rumble cut, de-ess, light compression, clean gaps.
+    Deliberately subtle: it should sound like a good mic, not like an effect.
+    compress_first: the compressor otherwise undoes the de-esser. Franz's blind test (2026-12-02) preferred it on
+    Qwen3 narrations: harsh S 1.5 vs 2.5, natural 4.75 vs 3.5 (of 5). Studio (VoxCPM2) was not tested."""
+    y = au.highpass(a, sr, 75)
+    y = de_ess(_compress(y, sr), sr) if compress_first else _compress(de_ess(y, sr), sr)
     return expander(y, sr)

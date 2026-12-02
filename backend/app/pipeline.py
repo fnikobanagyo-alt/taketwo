@@ -635,7 +635,8 @@ def assemble(gen: dict, s: dict) -> None:
         full, curve = delivery.mic_match(full, sr_out, _json.loads(mic.read_text())["bands"])
         gen["mic_eq"] = curve or None
     if vs.get("studio_finish"):
-        full = studio.master_chain(full, sr_out)
+        qwen = any(e.id == gen["engine"] and e.family == "qwen3" for e in engines.all_engines())  # a removed model still assembles
+        full = studio.master_chain(full, sr_out, compress_first=qwen)
     full = au.normalize_lufs(full, sr_out, s["target_lufs"], peak_db=-1.0)
     speed = float(gen.get("speed") or 1.0)
     tmp_master = gdir / "master.tmp.wav"

@@ -316,7 +316,7 @@ fn assemble_now(cx: &mut Ctx, doc: &mut Doc, s: &Doc) -> Result<(), RenderError>
         doc.insert("mic_eq".into(), if curve.is_empty() { Value::Null } else { curve.into() });
     }
     if vs.get("studio_finish").is_some_and(py::truthy) {
-        full = mastering::master_chain(&full, sr_out).map_err(|e| other(format!("{}: {}", e.kind, e.message)))?;
+        full = mastering::master_chain(&full, sr_out, true /* only Qwen3 renders here */).map_err(|e| other(format!("{}: {}", e.kind, e.message)))?;
     }
     let full = audio::normalize_lufs(&full, sr_out, py::num(get(s, "target_lufs")?)?, -1.0);
     let speed = speed_of(doc)?;

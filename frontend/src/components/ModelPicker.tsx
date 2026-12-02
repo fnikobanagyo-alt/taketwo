@@ -80,7 +80,7 @@ export function ModelPicker({ open, onClose, engines, value, lang, onPick, onCha
             {all ? "Hide other models" : `Show all models (${others.length} more)`} <ChevronDown size={14} className={all ? "rotate-180" : ""} />
           </button>
         )}
-        <p className="mt-2 text-[12px] text-fg-3">Your pick becomes the default for new narrations, including ones started from Claude.</p>
+        <p className="mt-2 text-[12px] text-fg-3">TakeTwo remembers your pick for this voice.</p>
       </div>
     </Modal>
   );

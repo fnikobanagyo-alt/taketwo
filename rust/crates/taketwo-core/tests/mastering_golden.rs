@@ -245,7 +245,7 @@ fn mastering_master_chain() {
             let y = mastering::expander(&f32s(&st["compressed"]), sr, 45.0, 8.0, 300);
             report("master_chain stage expander (on Python's compressed)", max_diff("exp", &y, &f32s(&c["out"])), 1e-6);
         }
-        match check_result("master_chain", mastering::master_chain(&a, sr), c) {
+        match check_result("master_chain", mastering::master_chain(&a, sr, false), c) {
             None => errors += 1,
             Some((y, want)) => worst = worst.max(max_diff(c["case"].as_str().unwrap(), &y, &want)),
         }

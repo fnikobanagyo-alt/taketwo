@@ -21,8 +21,6 @@ jobs:
     name: build (cuda)   # g6.sh matches this name exactly
     runs-on: windows-2022
     timeout-minutes: 300
-    permissions:
-      contents: write    # needed to upload TakeTwo-win-x64-cuda.zip to the `edge` release on main
     concurrency:
       group: cuda-build-${{ github.ref }}
       cancel-in-progress: false
@@ -177,19 +175,26 @@ jobs:
         with:
           name: TakeTwo-win-x64-cuda
           path: dist-windows/TakeTwo-win-x64-cuda.zip
+  publish:
+    # Only this job can write releases, and it runs no third-party action: the build job's actions never see the token.
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TakeTwo-win-x64-cuda
       - name: Publish TakeTwo-win-x64-cuda.zip to the edge pre-release
-        if: github.ref == 'refs/heads/main'
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release view edge *> $null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create edge --prerelease --target "${{ github.sha }}" `
-              --title "TakeTwo edge (updates on every merge)" `
-              --notes "Rolling pre-release for Mac (Apple Silicon) and Windows (NVIDIA RTX 30/40/50)."
-          }
-          gh release upload edge dist-windows/TakeTwo-win-x64-cuda.zip --clobber
+          gh release view edge >/dev/null 2>&1 || gh release create edge --prerelease --target "${{ github.sha }}" \
+            --title "TakeTwo edge (updates on every merge)" \
+            --notes "Rolling pre-release for Mac (Apple Silicon) and Windows (NVIDIA RTX 30/40/50)."
+          gh release upload edge TakeTwo-win-x64-cuda.zip --clobber
   check:
     name: check
     runs-on: windows-2022
